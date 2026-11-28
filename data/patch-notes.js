@@ -13,7 +13,8 @@ export const patchNotes = [
     ],
     'fixes': [
       'Farming Rank Optimizer: clearer message when Product Doubler already puts every plot at the crop value cap, and Double Petal now counts toward crop value',
-      'Printer: an info icon explains that slot values include the multi, while the game shows them without it'
+      'Printer: an info icon explains that slot values include the multi, while the game shows them without it',
+      'Laboratory: Purple Tube now uses the same player as the game, so players linked through it and their bonuses show correctly'
     ]
   },
   {

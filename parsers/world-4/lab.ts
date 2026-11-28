@@ -124,10 +124,11 @@ const parseLab = (labRaw: any, charactersData: any, account: any, updatedCharact
     }
   });
   const calculatedTaskConnectionRange = (account?.tasks?.[2]?.[3]?.[4] ?? 0) * merits?.[3]?.[4]?.bonusPerLevel;
-  const buboPlayers = charactersData.filter(({ CharacterClass }: any) => CharacterClass === 36);
-  let buboPlayer = buboPlayers?.reduce((prev: any, current: any) => {
-    return prev?.SkillLevels[536] > current?.SkillLevels[536] ? prev : current;
-  }, buboPlayers?.[0]);
+  // Game: Purple Tube anchors on the LAST player index with talent 535 above 0, whatever the class
+  let buboPlayer = charactersData?.reduce((anchor: any, character: any) => {
+    if (!(character?.SkillLevels?.[535] > 0)) return anchor;
+    return !anchor || character?.playerId > anchor?.playerId ? character : anchor;
+  }, null);
   if (buboPlayer) {
     buboPlayer = { ...buboPlayer, ...playersCords?.[buboPlayer?.playerId] }
   }
