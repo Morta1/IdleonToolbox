@@ -143,6 +143,11 @@ const SOURCES = {
   summoning: page(`${W6}/summoning`, 'Upgrades'),
   'Winner bonus': page(`${W6}/summoning`, 'Winner Bonuses'),
   'Winner bonuses': page(`${W6}/summoning`, 'Winner Bonuses'),
+  'Summoning winner bonus': page(`${W6}/summoning`, 'Winner Bonuses'),
+  'crop scientist': page(`${W6}/farming`, 'Crop'),
+  'gold coin': page(`${W6}/sneaking`, 'Inventory'),
+  'gold envelope': page(`${W6}/sneaking`, 'Inventory'),
+  'jade mint stamp': page('/account/world-1/stamps'),
   beanstalk: page(`${W6}/beanstalk`),
   emperor: page(`${W6}/emperor`),
 
