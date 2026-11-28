@@ -11,7 +11,7 @@ import { cleanUnderscore, formatDuration, formatNum, shownDifference } from 'uti
 import { formatGame } from '@utility/gameNotation';
 import Timer from 'components/common/Timer';
 import { NextSeo } from 'next-seo';
-import { calcTotals } from '@parsers/world-3/printer';
+import { calcTotals, canBePrinted } from '@parsers/world-3/printer';
 import Box from '@mui/material/Box';
 import { MissingData, isParseFailed, isSectionFailed } from '@components/common/styles';
 import PageSummary from '@components/common/cards/PageSummary';
@@ -99,11 +99,11 @@ const Refinery = () => {
       const costPerHour = cycleCost * 3600 / combustionTime;
       const nextLevelPerHour = nextLevelCost * 3600 / combustionTime;
       const isSalt = rawName?.includes('Refinery');
-      const isCritter = rawName?.includes('Critter');
-      // What keeps coming in per hour: the salt above for a salt, the printer for the rest. Traps aren't counted.
-      const gainPerHour = isCritter ? null : isSalt ? previousSaltPerHour : (activePrints?.[rawName]?.boostedValue || 0);
+      const printable = canBePrinted(rawName);
+      // What keeps coming in per hour: the salt above for a salt, the printer for the rest. "-" for what can't be printed.
+      const gainPerHour = isSalt ? previousSaltPerHour : printable ? (activePrints?.[rawName]?.boostedValue || 0) : null;
       // A failed printer section: what a material gets printed is unknown, so its rate is "-" and no short rests on it
-      const printUnknown = printerFailed && !isSalt && !isCritter;
+      const printUnknown = printerFailed && printable;
       const short = cycleCost > totalAmount;
       const gain = gainPerHour ?? 0;
       const uncovered = (amount) => !printUnknown && short && gain < amount;

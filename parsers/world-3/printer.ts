@@ -205,11 +205,16 @@ const calcAtoms = (totals: Record<string, any> = {}, atomThreshold: number, show
 // refinery salt cost - the refinery eats those continuously, so their atom alerts are noise.
 const DEFAULT_PRINTER_EXCLUSIONS = ['Copper', 'OakTree', 'Grasslands1', 'Bug1', 'Fish1'];
 
+// Samples come from ore, logs, fish, bugs and monster drops: salts, bars (forge), souls (worship) and critters (traps)
+// never reach the printer
+const UNPRINTABLE_TYPES = ['bBar', 'dSouls', 'dCritters'];
+export const canBePrinted = (rawName: string) => !/^Refinery\d+$/.test(rawName)
+  && rawName !== 'FillerMaterial' // placeholder cost on unreleased salts
+  && !UNPRINTABLE_TYPES.includes((items as any)?.[rawName]?.typeGen);
+
 export const getPrinterExclusions = () => {
   const refineryCosts = Object.values(refinery as any)
     .flatMap((salt: any) => (salt?.cost ?? []).map(({ rawName }: any) => rawName))
-    .filter((rawName: string) => !/^Refinery\d+$/.test(rawName) // the salts themselves can't be printed
-      && rawName !== 'FillerMaterial' // placeholder cost on unreleased salts
-      && (items as any)?.[rawName]?.typeGen !== 'bBar'); // bars come from the forge, never from a sample
+    .filter(canBePrinted);
   return ([...new Set([...DEFAULT_PRINTER_EXCLUSIONS, ...refineryCosts])] as any).toSimpleObject();
 }
