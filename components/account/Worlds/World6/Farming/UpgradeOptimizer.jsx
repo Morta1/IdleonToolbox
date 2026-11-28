@@ -257,7 +257,7 @@ const UpgradeOptimizer = () => {
                      rankOf={(upgrade) => upgrade.displayPosition} surface={'card'}/>
       : hasLandRank ? <Notice>
         {goal === 'cropValue' && isCropValueCapped(account)
-          ? "Every plot is already at the game's crop multiplier cap, so more crop value bonus buys nothing. Spend the points on another category."
+          ? 'Every plot is at the crop value cap once Product Doubler is counted: spend the points on another category.'
           : 'No viable upgrades found for this category: each is maxed or locked behind a higher total rank.'}
       </Notice> : null}
   </Stack>

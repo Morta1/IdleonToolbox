@@ -68,7 +68,7 @@ describe('Land rank upgrade optimizer', () => {
   it('says why crop value has nothing to recommend once the plots are capped', () => {
     withGoal('cropValue');
     renderOptimizer();
-    expect(screen.getByText(/already at the game's crop multiplier cap/)).toBeTruthy();
+    expect(screen.getByText(/at the crop value cap once Product Doubler is counted/)).toBeTruthy();
   });
 
   it('renders without an account instead of throwing', () => {

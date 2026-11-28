@@ -1072,7 +1072,9 @@ export const isCropValueCapped = (account: any) => {
  */
 // game: "CropsBonusValue"
 const getPlotCropMultiParts = (account: any, market: any, ranks: any) => ({
-  constantMulti: Math.max(1, Math.floor(1 + (getProductDoubler(market)?.productDoubler ?? 0) / 100))
+  // Double Petal I/II (exotic 28/29) add to Product Doubler inside the same floor
+  constantMulti: Math.max(1, Math.floor(1 + ((getProductDoubler(market)?.productDoubler ?? 0)
+      + getExoticMarketBonus(account, 28) + getExoticMarketBonus(account, 29)) / 100))
     * Math.max(1, getMarketBonus(market, 'VALUE_GMO', 'value')),
   ranksMulti: 1 + getRanksTotalBonus(ranks, 1) / 100,
   productionBoost: getLandRank(ranks, 1),
