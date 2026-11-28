@@ -195,10 +195,12 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
                     iconPath={iconPath}/>)
                 : null}
               {alerts?.General?.etc?.dungeonTraits?.length > 0
-                ?
-                alerts?.General?.etc?.dungeonTraits?.map((traitName, index) => <Alert target={'General.etc.dungeonTraits'} key={'dungeonTraits' + index}
-                                                                                      title={`You haven't selected a trait for ${traitName}`}
-                                                                                      iconPath={`data/DungTraitB0`}/>)
+                ? <Alert target={'General.etc.dungeonTraits'}
+                  ariaLabel={`${counted(alerts?.General?.etc?.dungeonTraits?.length, 'dungeon')} without a selected trait`}
+                  title={<AlertList
+                    headline={`You haven't selected a trait for ${counted(alerts?.General?.etc?.dungeonTraits?.length, 'dungeon')}`}
+                    entries={alerts?.General?.etc?.dungeonTraits?.map((traitName) => ({ key: traitName, text: traitName }))}/>}
+                  iconPath={`data/DungTraitB0`}/>
                 : null}
               {alerts?.General?.shops?.items?.length > 0 ?
                 alerts?.General?.shops?.items?.map((shop, index) => shop?.length > 0 ?
@@ -329,11 +331,13 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
                                                                                  iconPath={`data/Liquid${index + 1}_x1`}/>)
                 : null}
               {alerts?.['World 2']?.postOffice?.dailyShipments?.length > 0
-                ?
-                alerts?.['World 2']?.postOffice?.dailyShipments?.map(({ index }) => <Alert target={'World 2.postOffice.dailyShipments'} key={'shipment' + index}
-                                                                                           items={[{ key: index + 1, label: `shipment #${index + 1}` }]}
-                                                                                           title={`You haven't completed an order for shipment #${index + 1} today`}
-                                                                                           iconPath={`data/UIlilbox`}/>)
+                ? <Alert target={'World 2.postOffice.dailyShipments'}
+                  items={alerts?.['World 2']?.postOffice?.dailyShipments?.map(({ index }) => ({ key: index + 1, label: `shipment #${index + 1}` }))}
+                  ariaLabel={`${counted(alerts?.['World 2']?.postOffice?.dailyShipments?.length, 'shipment')} without a completed order today`}
+                  title={<AlertList
+                    headline={`You haven't completed an order today for ${counted(alerts?.['World 2']?.postOffice?.dailyShipments?.length, 'shipment')}`}
+                    entries={alerts?.['World 2']?.postOffice?.dailyShipments?.map(({ index }) => ({ key: index, text: `Shipment #${index + 1}` }))}/>}
+                  iconPath={`data/UIlilbox`}/>
                 : null}
               {alerts?.['World 2']?.alchemy?.vialsAttempts ? <Alert target={'World 2.alchemy.vialsAttempts'} key={'vialsAttempts'}
                                                                     title={`You have available vial attempts`}
@@ -626,10 +630,12 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
                   iconPath={`etc/Villager_${index}`}/>)
                 : null}
               {alerts?.['World 5']?.hole?.studyLevelUp?.length > 0
-                ? alerts?.['World 5']?.hole?.studyLevelUp?.map(({ name, index }) => <Alert target={'World 5.hole.studyLevelUp'}
-                  key={name + index}
-                  title={`${cleanUnderscore(name)} study is ready to level up`}
-                  iconPath={`etc/Study_Rate`}/>)
+                ? <Alert target={'World 5.hole.studyLevelUp'}
+                  ariaLabel={`${counted(alerts?.['World 5']?.hole?.studyLevelUp?.length, 'study', 'studies')} ready to level up`}
+                  title={<AlertList
+                    headline={`${counted(alerts?.['World 5']?.hole?.studyLevelUp?.length, 'study', 'studies')} ${alerts?.['World 5']?.hole?.studyLevelUp?.length === 1 ? 'is' : 'are'} ready to level up`}
+                    entries={alerts?.['World 5']?.hole?.studyLevelUp?.map(({ name, index }) => ({ key: name + index, text: cleanUnderscore(name) }))}/>}
+                  iconPath={`etc/Study_Rate`}/>
                 : null}
               {alerts?.['World 5']?.hole?.lanterns > 0 ?
                 <Alert target={'World 5.hole.lanterns'}
@@ -1000,14 +1006,14 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
               {alerts?.['World 7']?.menagerie?.claimableMissions?.length > 0 ?
                 <Alert target={'World 7.menagerie.claimableMissions'}
                   ariaLabel={`${formatNum(alerts?.['World 7']?.menagerie?.claimableMissions?.length)} Menagerie missions ready to claim`}
-                  title={<MenagerieAlertList
+                  title={<AlertList
                     headline={`${formatNum(alerts?.['World 7']?.menagerie?.claimableMissions?.length)} Menagerie mission${alerts?.['World 7']?.menagerie?.claimableMissions?.length === 1 ? ' is' : 's are'} ready to claim`}
                     entries={alerts?.['World 7']?.menagerie?.claimableMissions?.map(({ index, name }) => ({ key: index, text: name }))}/>}
                   iconPath={`data/MenaIconY${alerts?.['World 7']?.menagerie?.claimableMissions?.[0]?.index}`}/> : null}
               {alerts?.['World 7']?.menagerie?.affordableUnlocks?.length > 0 ?
                 <Alert target={'World 7.menagerie.affordableUnlocks'}
                   ariaLabel={`${formatNum(alerts?.['World 7']?.menagerie?.affordableUnlocks?.length)} Menagerie unlocks affordable`}
-                  title={<MenagerieAlertList
+                  title={<AlertList
                     headline={`You can afford ${formatNum(alerts?.['World 7']?.menagerie?.affordableUnlocks?.length)} Menagerie unlock${alerts?.['World 7']?.menagerie?.affordableUnlocks?.length === 1 ? '' : 's'}`}
                     entries={alerts?.['World 7']?.menagerie?.affordableUnlocks?.map(({ index, name, cost }) => ({
                       key: index,
@@ -1102,7 +1108,7 @@ const MENAGERIE_DOUBLER_ALERTS = {
   omnijade: { name: 'Omnijade', plural: 'Omnijade', iconPath: 'etc/Omnijade' }
 };
 
-const MenagerieAlertList = ({ headline, entries = [] }) => <Stack gap={.5}>
+const AlertList = ({ headline, entries = [] }) => <Stack gap={.5}>
   <Typography variant={'body2'}>{headline}</Typography>
   {entries.map(({ key, text }) => <Typography key={key} variant={'body2'}>{text}</Typography>)}
 </Stack>;
