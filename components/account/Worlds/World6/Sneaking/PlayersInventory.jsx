@@ -8,6 +8,8 @@ import GameIcon from '@components/common/GameIcon';
 import { NoteTrigger } from '@components/common/InfoButton';
 import { formatDetection } from './Detection';
 import Notice from '@components/common/Notice';
+import { Breakdown } from '@components/common/Breakdown/Breakdown';
+import Num from '@components/common/Num';
 
 const getActivityIcon = (activityInfo, weaponType, hasDoor) => {
   if (activityInfo < 0) {
@@ -76,6 +78,9 @@ const PlayersInventory = ({ players, characters, account, dropList, inventory, d
                          meta={`${activityIcon} · Floor ${floor + 1}`}>
           <ItemCard.Facts rows={[
             ninjaDetection ? ['Detection', formatDetection(ninjaDetection.detection)] : null,
+            ninjaDetection ? ['Jade coins per action', <Breakdown key={'jade'} asValue data={ninjaDetection.jadeCoinsBreakdown}>
+              <Num value={ninjaDetection.jadeCoins} game={'Ninja.coin'}/>
+            </Breakdown>] : null,
             hasDoor ? ['Door HP', `${formatGame(doorHp, 'Ninja.DoorMaxHP')} / ${formatGame(doorMaxHps?.[floor], 'Ninja.DoorMaxHP')}`] : null
           ]}/>
           <ItemCard.Section label={'Equipped'}>

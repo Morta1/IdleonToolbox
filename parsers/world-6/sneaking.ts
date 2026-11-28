@@ -7,8 +7,19 @@ import {
   multiplier,
   NUMBERED_GROUP,
   percent,
+  sourceName,
   sumGroup
 } from '@parsers/breakdown';
+import { getMonumentBonus } from '@parsers/world-5/caverns/bravery';
+import { getExoticMarketBonus } from '@parsers/world-6/farming';
+import { getKillRoyShopBonus, isMasteryBonusUnlocked } from '@parsers/misc';
+import { getMealsBonusByEffectOrStat } from '@parsers/world-4/cooking';
+import { getSigilBonus, getVialsBonusByStat } from '@parsers/world-2/alchemy';
+import { getSlabBonus } from '@parsers/world-5/sailing';
+import { getStampNode, getStampsBonusByStat } from '@parsers/world-1/stamps';
+import { getWinnerBonus } from '@parsers/world-6/summoning';
+import { getArcadeBonus } from '@parsers/world-2/arcade';
+import { getMeritocracyBonus } from '@parsers/world-2/voteBallot';
 import type { BreakdownNode } from '@parsers/breakdown';
 import {
   classes,
@@ -709,6 +720,76 @@ const getNinjaStealthBreakdown = (ninja: any, flowers: number, flowerBonus: numb
   ]);
 };
 
+// NinjaInfo[10]: Jade coins per action on each floor. A selected mastery rescales it in place (changemonsterDEF).
+const JADE_FLOOR_SCALE_INDEX = 11;
+const getFloorJadeCoins = (floor: number, mastery: number) => {
+  const base = ninjaExtraInfo?.[10] ?? [];
+  if (!mastery) return Number(base?.[floor] ?? 0);
+  return 0.1 * Number(base?.[floor] ?? 0) * Math.pow(Number(base?.[JADE_FLOOR_SCALE_INDEX]), mastery);
+};
+
+const charmName = (subType: number) => cleanUnderscore((ninjaEquipment as Record<string, any>)?.[`NjTr${subType}`]?.name ?? '');
+const charmLine = (account: any, playerIndex: number, subTypes: number[], shinySmokeDoubled = false) => {
+  const total = subTypes.reduce((sum, subType) => {
+    const bonus = getNinjaCharmBonus(account, playerIndex, subType);
+    return sum + (subType === SHINY_SMOKE_SUBTYPE && shinySmokeDoubled ? 2 * bonus : bonus);
+  }, 0);
+  return multiplier(`Charm (${subTypes.map(charmName).join(', ')})`, 1 + total / 100);
+};
+
+// game: Ninja("coin", t) - the Jade coins ninja t finds per action on its floor
+const getNinjaJadeCoinsBreakdown = (account: any, characters: any[], playerIndex: number, floor: number, mastery: number, detection: number) => {
+  const sneakingLevel = characters?.[playerIndex]?.skillsInfo?.sneaking?.level ?? 0;
+  const upgrades = account?.sneaking?.upgrades;
+  const upgradeLine = (index: number, value: number) => multiplier(sourceName('Upgrade', upgrades?.[index]?.name), value);
+  const activeCharacter = getBestActiveCharacter(characters);
+  const meritLevel = Number(account?.tasks?.[2]?.[5]?.[3]) || 0;
+  const meritPerLevel = account?.meritsDescriptions?.[5]?.[3]?.bonusPerLevel ?? 0;
+  const goldEnvelope = getInventoryNinjaItem(account, 'Gold_Envelope');
+  const tree = [
+    flat(`Floor ${floor + 1}`, getFloorJadeCoins(floor, mastery)),
+    upgradeLine(CURRENCY_CONDUIT_INDEX, 1 + num(upgrades?.[CURRENCY_CONDUIT_INDEX]?.value) * sneakingLevel / 100),
+    multiplier('Gem shop', Math.max(1, Math.pow(2, num(account?.gemShopPurchases?.[10])))),
+    charmLine(account, playerIndex, [14, 19]),
+    multiplier('Monument', 1 + getMonumentBonus({ holesObject: account?.hole?.holesObject, t: 2, i: 2 }) / 100),
+    multiplier(sourceName('Pristine charm', 'Treat_Sack'), 1 + getCharmBonus(account, 'Treat_Sack') / 100),
+    upgradeLine(28, 1 + num(upgrades?.[28]?.value) / 100),
+    multiplier('Gold Coin', 1 + getInventoryNinjaItem(account, 'Gold_Coin') / 100),
+    multiplier('Killroy', Math.max(1, num(getKillRoyShopBonus(account, 2)))),
+    additiveGroup(NUMBERED_GROUP, [
+      percent('Vial', num(getVialsBonusByStat(account?.alchemy?.vials, '6Jade'))),
+      percent('Meal', num(getMealsBonusByEffectOrStat(account, null, 'zJade'))),
+      percent(sourceName('Card', 'Leek_Spirit'), 4 * num(getCardLevel(account?.cards, 'w6b4')))
+    ]),
+    charmLine(account, playerIndex, [6, 7, 15], detection === 0),
+    additiveGroup(NUMBERED_GROUP, [
+      percent('Slab', num(getSlabBonus(account, 4))),
+      getStampNode(account, { stat: 'JadeCoin' }, num(getStampsBonusByStat(account, 'JadeCoin')))
+    ]),
+    multiplier('Crop Scientist', 1 + num(account?.farming?.cropDepot?.jadeCoin?.value) / 100),
+    multiplier('Summoning winner bonus', 1 + num(getWinnerBonus(account, '<x Jade Gain')) / 100),
+    additiveGroup(NUMBERED_GROUP, [
+      percent('MSA', num(account?.msaTotalizer?.jadeCoin?.value)),
+      percent(sourceName('Sigil', 'COOL_COIN'), num(getSigilBonus(account?.alchemy?.p2w?.sigils, 'COOL_COIN'))),
+      percent('Arcade', num(getArcadeBonus(account?.arcade?.shop, 35)?.bonus)),
+      percent('Upgrade Vault', num(getUpgradeVaultBonus(account?.upgradeVault?.upgrades, 81)))
+    ]),
+    multiplier(sourceName('Star sign', 'Jadaciussi'), 1 + num(getStarSignBonus(activeCharacter, account, 'Jade_Gain')) / 100),
+    multiplier('Merit', 1 + meritPerLevel * meritLevel / 100),
+    multiplier('Skill mastery', 1 + 10 * (isMasteryBonusUnlocked(account?.rift, account?.totalSkillsLevels?.sneaking?.rank, 1) ? 1 : 0) / 100),
+    multiplier('Compass', 1 + getCompassBonus(account, 41) / 100),
+    multiplier(companionLineName(163), 1 + 99 * (isCompanionBonusActive(account, 163) ? 1 : 0)),
+    multiplier('Achievements', 1 + (3 * getAchievementStatus(account?.achievements, 366)
+      + 5 * getAchievementStatus(account?.achievements, 369) + 7 * getAchievementStatus(account?.achievements, 367)) / 100),
+    multiplier('Gemstone', 1 + num(account?.sneaking?.gemStones?.[1]?.bonus) / 100),
+    multiplier('Meritocracy', 1 + num(getMeritocracyBonus(account, 6)) / 100),
+    multiplier('Exotic market', 1 + num(getExoticMarketBonus(account, 58)) / 100),
+    multiplier('Gold Envelope', 1 + goldEnvelope * Math.floor(sneakingLevel / 10) / 100)
+  ];
+  const value = tree.reduce((product: number, node) => product * evaluateBreakdownNode(node), 1);
+  return { value, breakdown: createBreakdown('Jade coins per action', notateNumber(value, 'Big'), tree) };
+};
+
 // Funeral Flower stacks needed for `ninja` to reach `target` detection; 0 if already there, Infinity if unreachable.
 export const getFlowersForDetection = (ninja: any, target: number, difficulty: number, flowerBonus: number, floorMates: any[]) => {
   const required = getStealthForDetection(target, difficulty);
@@ -736,7 +817,10 @@ export const getSneakingDetection = (idleonData: any, account: any, characters: 
     const difficulty = getFloorDifficulty(ninja.floor, mastery);
     const detection = getDetectionChance(stealth, difficulty);
     const dodge = getNinjaCharmBonus(account, ninja.playerIndex, 0);
+    const jadeCoins = getNinjaJadeCoinsBreakdown(account, characters, ninja.playerIndex, ninja.floor, mastery, detection);
     return {
+      jadeCoins: jadeCoins.value,
+      jadeCoinsBreakdown: jadeCoins.breakdown,
       ...ninja,
       stealth,
       stealthBreakdown: getNinjaStealthBreakdown(ninja, flowers, flowerBonus, floorMates),
