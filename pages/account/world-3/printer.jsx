@@ -20,6 +20,7 @@ import IconTile from '@components/common/cards/IconTile';
 import Panel from '@components/common/cards/Panel';
 import SheetContext from '@components/common/cards/SheetContext';
 import StatusText from '@components/common/StatusText';
+import InfoButton from '@components/common/InfoButton';
 
 const itemName = (rawName) => cleanUnderscore(itemsTable?.[rawName]?.displayName ?? rawName);
 // An owner-approved exception to the decimals rule: a tile has no room for 264,736.87 beside its row, and its note keeps them.
@@ -142,7 +143,12 @@ const Printer = () => {
                 sub={printerFailed ? undefined : `${formatNum(atoms * 24, 'amount', { precise: true })} per day`}/>
     </PageSummary>
     {Object.keys(totals).length ? <>
-      <Typography variant={'sectionTitle'} component={'h2'} sx={{ mb: 1.5 }}>Printing per hour</Typography>
+      <Stack direction={'row'} alignItems={'center'} gap={0.5} sx={{ mb: 1.5 }}>
+        <Typography variant={'sectionTitle'} component={'h2'}>Printing per hour</Typography>
+        <InfoButton label={'Printing per hour'}>
+          Values include each character&apos;s multi. The game&apos;s printer shows them without it, so its numbers are lower.
+        </InfoButton>
+      </Stack>
       <CardGrid size={'icon'} sx={{ mb: 3 }}>
         {Object.entries(totals).map(([item, total]) => <IconTile key={item} icon={`data/${item}.png`} alt={itemName(item)}
                                                                value={tileValue(total?.boostedValue)}

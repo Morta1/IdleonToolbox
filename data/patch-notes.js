@@ -12,7 +12,8 @@ export const patchNotes = [
       'Dashboard: shipments, Hole studies and dungeon traits now show one alert each with a count, instead of one icon per item'
     ],
     'fixes': [
-      'Farming Rank Optimizer: clearer message when Product Doubler already puts every plot at the crop value cap, and Double Petal now counts toward crop value'
+      'Farming Rank Optimizer: clearer message when Product Doubler already puts every plot at the crop value cap, and Double Petal now counts toward crop value',
+      'Printer: an info icon explains that slot values include the multi, while the game shows them without it'
     ]
   },
   {
