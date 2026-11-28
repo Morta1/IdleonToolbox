@@ -10,7 +10,8 @@ export const patchNotes = [
     'date': '28/11/2026',
     'features': [
       'Dashboard: shipments, Hole studies and dungeon traits now show one alert each with a count, instead of one icon per item',
-      'Sneaking: each ninja card shows its Jade coins per action, with a breakdown'
+      'Sneaking: each ninja card shows its Jade coins per action, with a breakdown',
+      'Stamps: Page settings can price max level materials as if the Meritocracy stamp or sigil bonus were active'
     ],
     'fixes': [
       'Farming Rank Optimizer: clearer message when Product Doubler already puts every plot at the crop value cap, and Double Petal now counts toward crop value',

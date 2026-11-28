@@ -30,6 +30,8 @@ import {
   getStamps,
   getStampsPerDay,
   MAX_STAMP_REDUCTION,
+  SIGIL_MERIT_INDEX,
+  STAMP_MERIT_INDEX,
   unobtainableStamps,
   updateStamps
 } from '@parsers/world-1/stamps';
@@ -131,7 +133,13 @@ const Stamps = () => {
   const stampReducer = account?.atoms?.stampReducer ?? 0;
   const steps = reducerSteps(account);
   // gilded follows the account until the player changes it: a default that moves with the save, stored only as an edit
-  const stampDefaults = { gilded: gildedStamps > 0, reducer: null, keepGreenstacks: false, bestCarry: false, showGained: true, showMaterial: false };
+  // The two Meritocracy what-ifs follow the merit you have active, like gilded follows your gilded stamps
+  const merits = account?.voteBallot?.meritocracyBonuses;
+  const stampDefaults = {
+    gilded: gildedStamps > 0, stampMerit: Boolean(merits?.[STAMP_MERIT_INDEX]?.selected),
+    sigilMerit: Boolean(merits?.[SIGIL_MERIT_INDEX]?.selected), reducer: null, keepGreenstacks: false, bestCarry: false,
+    showGained: true, showMaterial: false
+  };
   const [settings, setSettings, resetSettings] = usePageSettings('stamps', stampDefaults);
   // A failed section's page has no settings, so a saved reducer prices nothing there
   const reducerSet = !stampsFailed && settings?.reducer !== null && settings?.reducer !== undefined;
@@ -146,7 +154,8 @@ const Stamps = () => {
   const detailsRef = useRef(null);
   const isPhone = useMediaQuery((theme) => theme.breakpoints.down('sm'));
   const stampsPerDay = getStampsPerDay(account);
-  const localStamps = updateStamps(account, state?.characters, settings?.gilded, reducer, settings?.bestCarry, true);
+  const pricedMerits = { stamp: Boolean(settings?.stampMerit), sigil: Boolean(settings?.sigilMerit) };
+  const localStamps = updateStamps(account, state?.characters, settings?.gilded, reducer, settings?.bestCarry, true, pricedMerits);
   const exaltedMulti = getExaltedStampBonus(account);
   const exaltedFailed = atomsFailed || compassFailed;
   const remainingExalted = account?.compass?.remainingExaltedStamps ?? 0;
@@ -154,7 +163,7 @@ const Stamps = () => {
 
   const stateOptions = {
     keepGreenstacks: settings?.keepGreenstacks, steps, reducer, account, characters: state?.characters,
-    gilded: settings?.gilded, bestCarry: settings?.bestCarry
+    gilded: settings?.gilded, bestCarry: settings?.bestCarry, merits: pricedMerits
   };
   // Each stamp's state by category and index; the failed section's catalog has none, and shows whole
   const states = Object.fromEntries(Object.entries(localStamps ?? {}).map(([category, list]) => [category,
@@ -261,6 +270,10 @@ const Stamps = () => {
                                            onReset={resetSettings}>
         <PageSettings.Toggle name={'gilded'} label={'Price with gilded stamps'}
                              help={`Costs as if each upgrade uses a gilded stamp.${riftFailed ? '' : ` You have ${formatNum(gildedStamps)}.`}`}/>
+        <PageSettings.Toggle name={'stampMerit'} label={'Price with the Meritocracy stamp bonus'}
+                             help={meritHelp(merits?.[STAMP_MERIT_INDEX], (mult) => `Max level material costs are ${mult} lower.`)}/>
+        <PageSettings.Toggle name={'sigilMerit'} label={'Price with the Meritocracy sigil bonus'}
+                             help={meritHelp(merits?.[SIGIL_MERIT_INDEX], (mult) => `Sigils give a ${mult} higher bonus, so Envelope Pile cuts max level material costs more.`)}/>
         <PageSettings.Number name={'reducer'} label={'Stamp reducer'} defaultValue={stampReducer} min={0} max={MAX_STAMP_REDUCTION}
                              integer
                              help={`Material costs at this reducer.${atomsFailed ? '' : ` Yours is ${formatNum(stampReducer, 'pct')}.`}`}/>
@@ -537,8 +550,14 @@ const stampDetails = (stamp, { keepGreenstacks, reducer, reducerUnknown, exalted
 // which is the real "no reducer value fits this in carry capacity" answer.
 const isOutOfReach = (minReduction) => Boolean(minReduction) && minReduction.reduction == null;
 
+// A Meritocracy what-if's help: the merit's size at your Meritocracy multi, and whether it is the one active now
+const meritHelp = (merit, effect) => {
+  const size = merit?.bonus ? ` ${effect(formatNum(1 + merit.bonus / 100, 'mult'))}` : '';
+  return `Costs as if this Meritocracy bonus were the active one.${size}${merit?.selected ? ' It is active now.' : ''}`;
+};
+
 // One of STAMP_STATES for a stamp; mode is 'money' below its max level, 'material' at it.
-const stampState = (stamp, mode, { keepGreenstacks, steps, reducer, account, characters, gilded, bestCarry }) => {
+const stampState = (stamp, mode, { keepGreenstacks, steps, reducer, account, characters, gilded, bestCarry, merits }) => {
   const { materials, level, hasMoney, hasMaterials, greenStackHasMaterials, enoughPlayerStorage, minReduction } = stamp;
   if (level <= 0) return 'level';
   if (!hasMoney && mode === 'money') return 'money';
@@ -559,7 +578,7 @@ const stampState = (stamp, mode, { keepGreenstacks, steps, reducer, account, cha
   // The step below the reducer in use: a typed reducer between two steps still has one before it
   const previous = steps.filter((step) => step < reducer).at(-1);
   const atPrevious = reducer !== 0 && previous !== undefined
-    ? evaluateStamp(stamp, account, characters, gilded, previous, bestCarry)
+    ? evaluateStamp(stamp, account, characters, gilded, previous, bestCarry, false, merits)
     : null;
   if (atPrevious?.materials?.length === 0 && atPrevious?.hasMaterials && atPrevious?.enoughPlayerStorage && atPrevious?.hasMoney) {
     return 'reduction';

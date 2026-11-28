@@ -20,6 +20,9 @@ import { getSushiBonus } from '@parsers/world-7/sushiStation';
 import { getJellyBonus } from '@parsers/world-7/jellyOperator';
 
 export const MAX_STAMP_REDUCTION = 90;
+// Meritocracy: "Stamp Max LV material costs are lower" and "All of your Sigils give higher bonuses"
+export const STAMP_MERIT_INDEX = 14;
+export const SIGIL_MERIT_INDEX = 21;
 
 export const stampsMapping = { 0: 'combat', 1: 'skills', 2: 'misc' };
 export const altStampsMapping = { _: 'combat', a: 'skills', b: 'misc' };
@@ -78,13 +81,17 @@ export const getStampsPerDay = (account: any) => {
   };
 }
 
-export const evaluateStamp = (stamp: any, account: any, characters: any, gildedStamp = true, forcedStampReducer: any, forceMaxCapacity = false, withMinReduction = false) => {
+// A what-if for the two Meritocracy bonuses that cut stamp material costs: true prices as if that merit were the active
+// one, false as if it weren't, undefined follows the save
+export type StampMerits = { stamp?: boolean, sigil?: boolean };
+
+export const evaluateStamp = (stamp: any, account: any, characters: any, gildedStamp = true, forcedStampReducer: any, forceMaxCapacity = false, withMinReduction = false, merits?: StampMerits) => {
   const rawStampReducer = forcedStampReducer ?? account?.atoms?.stampReducer;
   const stampReducer = Number.isFinite(rawStampReducer) ? rawStampReducer : 0;
   const bestCharacter = getHighestCapacityCharacter(items?.[stamp?.itemReq?.rawName], characters, account, forceMaxCapacity);
   const goldCost = getGoldCost(stamp?.level, stamp, account);
   const hasMoney = account?.currencies?.rawMoney >= goldCost;
-  const materialCost = Math.floor(getMaterialCost(stamp?.level, stamp, account, stampReducer, gildedStamp));
+  const materialCost = Math.floor(getMaterialCost(stamp?.level, stamp, account, stampReducer, gildedStamp, merits));
 
   let hasMaterials, greenStackHasMaterials;
   if (stamp?.materials?.length > 0) {
@@ -102,7 +109,7 @@ export const evaluateStamp = (stamp: any, account: any, characters: any, gildedS
   // serialization (which runs updateStamps once per pass) skips it.
   let minReduction = null;
   if (withMinReduction) {
-    minReduction = getMinReduction(stamp, account, gildedStamp, bestCharacter?.maxCapacity ?? 0);
+    minReduction = getMinReduction(stamp, account, gildedStamp, bestCharacter?.maxCapacity ?? 0, merits);
   }
 
   const newStampData = {
@@ -117,14 +124,14 @@ export const evaluateStamp = (stamp: any, account: any, characters: any, gildedS
     minReduction
   };
 
-  const futureCosts = getFutureCosts(newStampData, account, stampReducer, gildedStamp);
+  const futureCosts = getFutureCosts(newStampData, account, stampReducer, gildedStamp, merits);
   return { ...newStampData, futureCosts };
 }
 
 // Updated version of updateStamps that uses the new evaluateStamp function
-export const updateStamps = (account: any, characters: any, gildedStamp = true, forcedStampReducer?: any, forceMaxCapacity?: any, withMinReduction = false) => {
+export const updateStamps = (account: any, characters: any, gildedStamp = true, forcedStampReducer?: any, forceMaxCapacity?: any, withMinReduction = false, merits?: StampMerits) => {
   const flatten = Object.values(account?.stamps || {}).flat().map(stamp =>
-    evaluateStamp(stamp, account, characters, gildedStamp, forcedStampReducer, forceMaxCapacity, withMinReduction)
+    evaluateStamp(stamp, account, characters, gildedStamp, forcedStampReducer, forceMaxCapacity, withMinReduction, merits)
   );
   return groupByKey(flatten, ({ category }: any) => category);
 }
@@ -145,14 +152,14 @@ const checkHasMaterials = (materials: any, materialCost: any, account: any, subt
 // carry capacity is a wall no reducer value can climb. Reduction is a single linear factor inside
 // getMaterialCost, so the value is solved directly instead of scanning every reducer step. A null
 // reduction means even the game's 90% cap leaves the cost above capacity.
-const getMinReduction = (stamp: any, account: any, gildedStamp: any, storageLimit: number) => {
+const getMinReduction = (stamp: any, account: any, gildedStamp: any, storageLimit: number, merits?: StampMerits) => {
   const limit = Number.isFinite(storageLimit) ? Math.max(0, storageLimit) : 0;
-  const costAt = (reduction: number) => Math.floor(getMaterialCost(stamp?.level, stamp, account, reduction, gildedStamp));
+  const costAt = (reduction: number) => Math.floor(getMaterialCost(stamp?.level, stamp, account, reduction, gildedStamp, merits));
 
   if (costAt(MAX_STAMP_REDUCTION) > limit) return { reduction: null };
   if (costAt(0) <= limit) return { reduction: 0 };
 
-  const estimate = Math.ceil(100 * (1 - limit / getMaterialCost(stamp?.level, stamp, account, 0, gildedStamp)));
+  const estimate = Math.ceil(100 * (1 - limit / getMaterialCost(stamp?.level, stamp, account, 0, gildedStamp, merits)));
   let reduction = Math.min(MAX_STAMP_REDUCTION, Math.max(0, estimate));
   // The Math.floor/Math.max clamps inside getMaterialCost can shift the analytic result by a step.
   while (reduction > 0 && costAt(reduction - 1) <= limit) reduction--;
@@ -160,9 +167,9 @@ const getMinReduction = (stamp: any, account: any, gildedStamp: any, storageLimi
   return { reduction };
 }
 
-const getFutureCosts = (stamp: any, account: any, stampReducer: any, gildedStamp: any) => {
+const getFutureCosts = (stamp: any, account: any, stampReducer: any, gildedStamp: any, merits?: StampMerits) => {
   let maxCarryLevel = stamp?.maxLevel;
-  while (getMaterialCost(maxCarryLevel, stamp, account, stampReducer, gildedStamp) < stamp?.bestCharacter?.maxCapacity) {
+  while (getMaterialCost(maxCarryLevel, stamp, account, stampReducer, gildedStamp, merits) < stamp?.bestCharacter?.maxCapacity) {
     maxCarryLevel += stamp?.reqItemMultiplicationLevel;
   }
   const reductionIncrement = account?.atoms?.atoms?.[0]?.baseBonus * account?.atoms?.atoms?.[0]?.level;
@@ -173,12 +180,12 @@ const getFutureCosts = (stamp: any, account: any, stampReducer: any, gildedStamp
       ? stampReducer
       : 0; j <= 90; j = Math.min(90, j + reductionIncrement)) {
       let materialCost, goldCost;
-      const futureCost = getMaterialCost(tier - stamp?.reqItemMultiplicationLevel, stamp, account, j, gildedStamp);
+      const futureCost = getMaterialCost(tier - stamp?.reqItemMultiplicationLevel, stamp, account, j, gildedStamp, merits);
       if (j === 90) {
         if (futureCost < stamp?.bestCharacter?.maxCapacity) {
           materialCost = (tier - stamp?.reqItemMultiplicationLevel === stamp?.level
             ? futureCost
-            : getMaterialCostToLevel(stamp?.level, tier, stamp, account, j, gildedStamp));
+            : getMaterialCostToLevel(stamp?.level, tier, stamp, account, j, gildedStamp, merits));
           goldCost = getGoldCostToLevel(stamp?.level, tier, stamp, account);
           futureCosts.push({
             ...stamp?.itemReq,
@@ -193,7 +200,7 @@ const getFutureCosts = (stamp: any, account: any, stampReducer: any, gildedStamp
       if (futureCost < stamp?.bestCharacter?.maxCapacity) {
         materialCost = (tier - stamp?.reqItemMultiplicationLevel === stamp?.level
           ? futureCost
-          : getMaterialCostToLevel(stamp?.level, tier, stamp, account, j, gildedStamp));
+          : getMaterialCostToLevel(stamp?.level, tier, stamp, account, j, gildedStamp, merits));
         goldCost = getGoldCostToLevel(stamp?.level, tier, stamp, account);
         futureCosts.push({
           ...stamp?.itemReq,
@@ -210,7 +217,7 @@ const getFutureCosts = (stamp: any, account: any, stampReducer: any, gildedStamp
     }
   }
   if (futureCosts.length === 0) {
-    const materialCost = getMaterialCost(maxCarryLevel, stamp, account, stampReducer, gildedStamp);
+    const materialCost = getMaterialCost(maxCarryLevel, stamp, account, stampReducer, gildedStamp, merits);
     const goldCost = getGoldCost(maxCarryLevel, stamp, account);
     futureCosts.push({ ...stamp?.itemReq, level: maxCarryLevel, goldCost, materialCost, reduction: stampReducer });
   }
@@ -265,20 +272,30 @@ export const getGoldCostToMaxLevel = (stamp: any, account: any) => {
   return total;
 }
 
-const getMaterialCostToLevel = (level: any, maxLevel: any, stamp: any, account: any, reduction = 0, gildedStamp: any) => {
+const getMaterialCostToLevel = (level: any, maxLevel: any, stamp: any, account: any, reduction = 0, gildedStamp: any, merits?: StampMerits) => {
   let total = 0;
   for (let i = level; i < maxLevel; i += stamp?.reqItemMultiplicationLevel) {
-    total += getMaterialCost(i, stamp, account, reduction, gildedStamp);
+    total += getMaterialCost(i, stamp, account, reduction, gildedStamp, merits);
   }
   return total
 }
 
-const getMaterialCost = (level: any, stamp: any, account: any, reduction = 0, gildedStamp: any) => {
+// The merit's bonus as the save has it, or as if it were (or weren't) the active one
+const meritBonus = (account: any, index: number, active?: boolean) => {
+  if (active === undefined) return getMeritocracyBonus(account, index) ?? 0;
+  return active ? account?.voteBallot?.meritocracyBonuses?.[index]?.bonus ?? 0 : 0;
+}
+
+const getMaterialCost = (level: any, stamp: any, account: any, reduction = 0, gildedStamp: any, merits?: StampMerits) => {
   const reductionVial = getVialsBonusByEffect(account?.alchemy?.vials, 'material_cost_for_stamps');
-  const sigilBonus = getSigilBonus(account?.alchemy?.p2w?.sigils, 'ENVELOPE_PILE') ?? 0;
+  // The parse already multiplied every sigil by the active sigil merit: swap that factor for the what-if one
+  const savedSigilBonus = getSigilBonus(account?.alchemy?.p2w?.sigils, 'ENVELOPE_PILE') ?? 0;
+  const sigilBonus = merits?.sigil === undefined ? savedSigilBonus
+    : savedSigilBonus / (1 + (getMeritocracyBonus(account, SIGIL_MERIT_INDEX) ?? 0) / 100)
+    * (1 + meritBonus(account, SIGIL_MERIT_INDEX, merits.sigil) / 100);
   const sigilReduction = (1 / (1 + sigilBonus / 100));
   const stampReducerVal = Math.max(0.1, 1 - reduction / 100);
-  const meritocracyBonus = 1 / (1 + getMeritocracyBonus(account, 14) / 100);
+  const meritocracyBonus = 1 / (1 + meritBonus(account, STAMP_MERIT_INDEX, merits?.stamp) / 100);
   const vialReduction = Math.max(0.1, 1 - (reductionVial / 100));
 
   const tierExponent = Math.max(0, Math.round(level / stamp?.reqItemMultiplicationLevel) - 1);
