@@ -5,6 +5,15 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.19',
+    'gameVer': '2.3.561',
+    'date': '28/11/2026',
+    'features': [
+      'Dashboard: shipments, Hole studies and dungeon traits now show one alert each with a count, instead of one icon per item'
+    ],
+    'fixes': []
+  },
+  {
     'ver': '4.0.18',
     'gameVer': '2.3.561',
     'date': '27/11/2026',
