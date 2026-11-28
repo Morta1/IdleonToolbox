@@ -171,7 +171,8 @@ export const capRoyalGuardianAddedLevels = (skillIndex: any, addedLevels: number
 // now. The added-levels sum still comes off the character being played (the game reads Lv0/Dream/
 // Divinity of the live character), while AllTalWhichPlayer - and with it the super talent lookup - is
 // the character the loop is on.
-export const getAllTalentAddedLevels = (talentId: number, activeCharacter: any, ownerCharacter?: any) => {
+// anyPreset false = AllTalentLV (GetTalentNumber of one character), which searches only the selected preset.
+export const getAllTalentAddedLevels = (talentId: number, activeCharacter: any, ownerCharacter?: any, anyPreset = true) => {
   if (isTalentBannedForAllLevels(talentId)) return 0;
   const addedLevels = capRoyalGuardianAddedLevels(
     talentId,
@@ -182,8 +183,12 @@ export const getAllTalentAddedLevels = (talentId: number, activeCharacter: any, 
   // talent counts here whichever preset it was bought on - unlike applyTalentAddedLevels, which is
   // showing one preset and therefore filters by it.
   const superTalentOwner = ownerCharacter ?? activeCharacter;
-  const isSuper = superTalentOwner?.superTalentsInfo?.talents?.some(({ talentIndex }: any) => talentIndex === talentId);
-  return isSuper ? addedLevels + (superTalentOwner?.superTalentsInfo?.bonus ?? 0) : addedLevels;
+  const info = superTalentOwner?.superTalentsInfo;
+  if (!anyPreset) {
+    const isSelectedSuper = info?.talents?.some(({ talentIndex }: any) => talentIndex === talentId);
+    return isSelectedSuper ? addedLevels + (info?.bonus ?? 0) : addedLevels;
+  }
+  return info?.anyPresetTalentIndexes?.includes(talentId) ? addedLevels + (info?.anyPresetBonus ?? 0) : addedLevels;
 };
 
 // getbonus2 reads the added levels off whichever character is being played, so an account-wide
@@ -332,10 +337,20 @@ export const getTalentAddedLevels = (talents: any, presetIndex: any, familyEffBo
   let superTalentsInfo: any = {
     talents: [] as any[],
     bonus: 0,
+    anyPresetTalentIndexes: [] as number[],
+    anyPresetBonus: 0,
   }
   const talentSpelunkArrays = account?.spelunking?.talentSpelunkArrays;
   if (character?.playerId !== undefined && talentSpelunkArrays && Array.isArray(talentSpelunkArrays)) {
     const characterIndex = character.playerId;
+    // getbonus2's AllTalentLVz searches both presets (Spelunk[20 + i] and Spelunk[32 + i]), so an
+    // account-wide lookup counts a super talent whichever preset it was picked on.
+    superTalentsInfo.anyPresetTalentIndexes = [0, 1]
+      .flatMap((preset) => talentSpelunkArrays[characterIndex + 12 * preset] ?? [])
+      .filter((talentIndex: any) => talentIndex !== undefined && talentIndex !== null && talentIndex !== -1);
+    if (superTalentsInfo.anyPresetTalentIndexes.length > 0) {
+      superTalentsInfo.anyPresetBonus = superTalentBonus;
+    }
     const spelunkArrayIndex = Math.round(characterIndex + 12 * presetIndex);
 
     const spelunkArray = talentSpelunkArrays[spelunkArrayIndex];

@@ -108,8 +108,9 @@ describe('getbonus2 added-talent-levels', () => {
       expect(getAllTalentAddedLevels(5000, { addedLevels: 1 })).toBe(0);
     });
 
-    it('adds the super talent bonus when the talent id is in the holder list', () => {
-      const holder = { superTalentsInfo: { talents: [{ talentIndex: 143 }], bonus: 121 } };
+    it('adds the super talent bonus when the talent id is in the holder list of either preset', () => {
+      // 143 picked on the preset not selected: getbonus2 still counts it
+      const holder = { superTalentsInfo: { talents: [], bonus: 0, anyPresetTalentIndexes: [143], anyPresetBonus: 121 } };
       const active = { addedLevels: 148 };
       expect(getAllTalentAddedLevels(143, active, holder)).toBe(269);
       expect(getAllTalentAddedLevels(144, active, holder)).toBe(148);

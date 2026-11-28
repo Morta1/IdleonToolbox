@@ -17,7 +17,8 @@ export const patchNotes = [
       'Farming Rank Optimizer: clearer message when Product Doubler already puts every plot at the crop value cap, and Double Petal now counts toward crop value',
       'Printer: an info icon explains that slot values include the multi, while the game shows them without it',
       'Laboratory: Purple Tube now uses the same player as the game, so players linked through it and their bonuses show correctly',
-      'Refinery: souls and bars show "-" for printing per hour, like critters, since they cannot be printed'
+      'Refinery: souls and bars show "-" for printing per hour, like critters, since they cannot be printed',
+      'Fixed talents picked as super talents on your other talent preset not counting toward account-wide bonuses (e.g. Spelunking upgrade costs, lab connection range)'
     ]
   },
   {

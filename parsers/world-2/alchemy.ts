@@ -644,12 +644,13 @@ export const getExpectedNewBubbles = (brew: number, unlockedBubbles: number, mul
   return expected;
 }
 
-// Bubble Breakthrough is read off the character doing the brewing, so show the best one the account has.
+// Bubble Breakthrough is read off the character doing the brewing (GetTalentNumber, selected preset
+// only), so show the best one the account has.
 const getBestBubbleBreakthrough = (characters: any) => {
   return (characters ?? []).reduce((best: any, character: any) => {
     const talent = character?.flatTalents?.find(({ talentId }: any) => talentId === 492);
     if (!talent?.baseLevel) return best;
-    const level = talent.baseLevel + getAllTalentAddedLevels(talent.talentId, character, character);
+    const level = talent.baseLevel + getAllTalentAddedLevels(talent.talentId, character, character, false);
     const value = growth(talent.funcY, level, talent.y1, talent.y2, false) ?? 0;
     return value > best.value ? { value, characterName: character?.name } : best;
   }, { value: 0, characterName: null });
