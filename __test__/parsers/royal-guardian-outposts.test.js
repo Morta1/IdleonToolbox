@@ -368,7 +368,7 @@ describe('royal guardian outposts', () => {
     expect(parsed.outpostStats.savageMulti).toBe(5);
   });
 
-  it('rates each rank bar per hour, replicating the purity quirk verbatim', () => {
+  it('rates each rank bar per hour, purity read from the outpost map', () => {
     const parsed = parse();
     const froggy = outpostOn(parsed, 2);
 
@@ -401,29 +401,24 @@ describe('royal guardian outposts', () => {
     expect(noSurveyor.rankBars[1].expPerHour).toBe(0);
     expect(noSurveyor.rankBars[1].hoursToNextRank).toBe(0);
 
-    // QUIRK: the game passes the RANK TYPE to isMapPurified, which expects a MAP, so the 200%
-    // purity term reads maps 0-4. Map 0 is the Savage Stronghold in this fixture and is not
-    // purified, but map 4 does not exist, so every bar here keeps a 1x purity term.
-    // Proving it: purifying map 3 must move ONLY the Military bar (type 3), not the outpost's own.
+    // The 200% purity term reads the outpost's own map (BarExpRate passes the map index to
+    // isMapPurified; checked live on 2.3.561): purifying another map (3) moves none of Froggy's
+    // bars. Compared per unit, so the rate formula is read on its own.
     const maps = buildRoyalMaps();
     maps[3] = [0, 0, 0, 0, 0, 0, 0, 150000, -1, -1, 0, 111111111, 0];
-    const quirk = getRoyalGuardian(
+    const other = outpostOn(getRoyalGuardian(
       { RoyalG: JSON.stringify(buildRoyalG()), RoyalMaps: JSON.stringify(maps) },
       { bundles: [] },
       []
-    );
-    // Compared per unit, so the rate formula is read on its own rather than through whatever
-    // units happen to be posted to the bar.
-    const quirkFroggy = outpostOn(quirk, 2);
-    close(quirkFroggy.rankBars[3].expPerUnit, froggy.rankBars[3].expPerUnit * 3);
-    close(quirkFroggy.rankBars[0].expPerUnit, froggy.rankBars[0].expPerUnit);
-    // And Froggy itself is not purified, so an outpost-keyed reading would have moved nothing.
-    expect(quirkFroggy.purified).toBe(false);
+    ), 2);
+    expect(other.purified).toBe(false);
+    close(other.rankBars[3].expPerUnit, froggy.rankBars[3].expPerUnit);
+    close(other.rankBars[0].expPerUnit, froggy.rankBars[0].expPerUnit);
 
     // The Glorified 2x used to be dead code: it doubled rBarXPdn, which BarExpRate_Base then
     // reassigned. 2.3.527 moved it onto rBarXPdn2, so map 50 (RoyalMaps[50][12] === 1) really
-    // does earn double rank EXP now.
-    close(outpostOn(parsed, 50).rankBars[0].expPerUnit, 2);
+    // does earn double rank EXP now. YumYum Grotto is also purified, so its own 3x purity applies.
+    close(outpostOn(parsed, 50).rankBars[0].expPerUnit, 2 * 3);
     // A map without the flag is untouched, so the doubling is keyed off the outpost, not global.
     close(outpostOn(parsed, 0).rankBars[0].expPerUnit, 1);
 
@@ -434,7 +429,7 @@ describe('royal guardian outposts', () => {
     educated[50][2] = 2;
     const schooled = parseWith(buildRoyalG(), educated);
     close(outpostOn(schooled, 2).rankBars[0].expPerUnit, 9 * 1.3);
-    close(outpostOn(schooled, 50).rankBars[0].expPerUnit, 1.2 * 2);
+    close(outpostOn(schooled, 50).rankBars[0].expPerUnit, 1.2 * 2 * 3);
   });
 
   it('caps outpost types per world, not per account', () => {

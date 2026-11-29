@@ -784,11 +784,9 @@ export const getRoyalGuardian = (idleonData: IdleonData, account: Account, chara
     * (1 + getJellyBonus(account, 2) / 100);
   const militiaClearRate = 4000 * (1 + armoryBonus(23) / 100) * xtraClearKillz; // game: "UnitSpecEffect"(4)
 
-  // game: "BarExpRate" - EXP/hr into one rank bar of one outpost. The purity term still looks
-  // wrong and still is deliberate: the game passes the RANK TYPE to isMapPurified, which takes a
-  // MAP, so it reads maps 0-4 rather than the outpost's own. Replicated so the site matches what
-  // the game prints. The Glorified 2x used to be dead here (it doubled rBarXPdn, which
-  // BarExpRate_Base then reassigned); 2.3.527 moved it onto rBarXPdn2 so it now applies.
+  // game: "BarExpRate" - EXP/hr into one rank bar of one outpost. The Glorified 2x used to be
+  // dead here (it doubled rBarXPdn, which BarExpRate_Base then reassigned); 2.3.527 moved it onto
+  // rBarXPdn2 so it now applies.
   const getBarExpRate = (rankType: number, mapIndex: number): number => {
     const intelRank = getOutpostExpRank(rawMaps?.[mapIndex], 1);
     const glorified = toNum(rawMaps?.[mapIndex]?.[12]) >= 1 ? 2 : 1;
@@ -799,7 +797,7 @@ export const getRoyalGuardian = (idleonData: IdleonData, account: Account, chara
     return getBarExpRateBase(rankType)
       * greaterEducation
       * glorified
-      * (1 + (200 * isMapPurified(rawMaps?.[rankType])) / 100)
+      * (1 + (200 * isMapPurified(rawMaps?.[mapIndex])) / 100)
       * (1 + (intelRank * armoryBonus(72)) / 100)
       * (1 + (supportBonus * (supportCounts.get(mapIndex) ?? 0)) / 100)
       * (1 + getJellyBonus(account, 1) / 100);
