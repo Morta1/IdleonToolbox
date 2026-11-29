@@ -646,7 +646,7 @@ const getFinalBoatSpeed = ({ speedLevel, captainSpeedBonus, baseSpeed }: any) =>
   return (10 + (5 + Math.pow(Math.floor(speedLevel / 7), 2)) * speedLevel) * (1 + captainSpeedBonus / 100) * baseSpeed;
 }
 
-// game: BoatSpeed(boat, island, preview); the third argument previews the next level, it is not the boat frame
+// game: Sailing("BoatSpeed", boat, island, preview); the third argument previews the next level, it is not the boat frame
 const getBoatSpeedValue = (captain: any, island: any, speedLevel: any, baseSpeed: any, minimumTravelTime: any) => {
   let captainSpeedBonus = 0;
   if (captain?.firstBonusDescription?.includes('Boat_Speed')) {
@@ -725,7 +725,7 @@ const getFinalBoatLoot = ({
     * daveyJonesBonus
     * lootMulti;
 }
-// game: BoatValue(boat, island, preview); the third argument previews the next level, it is not the boat frame
+// game: Sailing("BoatValue", boat, island, preview); the third argument previews the next level, it is not the boat frame
 const getBoatLootValue = (characters: any, account: any, artifactsList: any, boat: any, captain: any, daveyJonesBonus?: any, tierSixCaptains = 0, lootMulti?: number) => {
   const nextBreakpoint = boat?.lootLevel + (8 - (boat?.lootLevel % 8));
   const lootLevel = boat?.lootLevel;
