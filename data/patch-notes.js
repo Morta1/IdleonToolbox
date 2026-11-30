@@ -12,7 +12,9 @@ export const patchNotes = [
       'Dashboard: the unspent Land Rank points alert now has a minimum points setting',
       'Weekly Bosses: each shop item shows when it is next back in the shop'
     ],
-    'fixes': []
+    'fixes': [
+      'Equinox: finished challenges now show on the dashboard without opening the Equinox in game first'
+    ]
   },
   {
     'ver': '4.0.19',

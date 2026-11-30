@@ -244,6 +244,7 @@ export const OPT = {
   petMartGemsClaimedDay: 516,
   buttonPresses: 594,
   buttonInstaSkipsLeft: 595,
+  depthChargeInstantBombs: 596,
   fountainDuckStacks: 601,
   sixStarCards: 603,
   cglunkoUpgradesBoughtToday: 604,
