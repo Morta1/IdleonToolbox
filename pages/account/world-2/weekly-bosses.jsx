@@ -33,8 +33,8 @@ const WeeklyBosses = () => {
   const schedule = getWeeklyBoss(account, weeks);
   const week = schedule[picked];
   const buffs = getWeeklyBossBuffs(account);
-  // A year ahead, so a prize drawn rarely still finds its next week
-  const prizeSchedule = getWeeklyBoss(account, PRIZE_HORIZON);
+  // A year past the picked week, so a prize drawn rarely still finds its next week
+  const prizeSchedule = getWeeklyBoss(account, picked + 1 + PRIZE_HORIZON);
 
   return <>
     <NextSeo
@@ -73,7 +73,7 @@ const WeeklyBosses = () => {
           Show 10 more weeks
         </Button>
         {week ? <WeeklyBoss {...week} bossIndex={picked} account={account} characters={state?.characters}
-                            trophies={trophies}/> : null}
+                            trophies={trophies} schedule={prizeSchedule} horizon={PRIZE_HORIZON}/> : null}
       </> : <>
         {/* A guest has no clock until they sign in; a save can come without one */}
         {state?.emptyAccount ? <Notice tone={'signin'} sx={{ mb: 2 }}>

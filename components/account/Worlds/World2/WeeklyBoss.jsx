@@ -1,5 +1,5 @@
 import { Stack, Typography } from '@mui/material';
-import { isValid } from 'date-fns';
+import { format, isValid } from 'date-fns';
 import { cleanUnderscore, formatNum } from '@utility/helpers';
 import { getTaskQuantity, isWeeklyUiOwned } from '@parsers/world-2/weeklyBosses';
 import StatusText from '@components/common/StatusText';
@@ -23,18 +23,32 @@ export const prizeIcon = ({ name, rawName }, size = 32) => (name?.includes('_UI'
   ? skinIcon(`data/${prizeRawName(rawName)}.png`, size)
   : `data/${prizeRawName(rawName)}.png`);
 
+// A week ahead of now as its date (an unambiguous month name, as the week tiles) and how far off it is
+export const weeksAheadText = (date, weeksAhead) => `${format(date, 'MMM d')} (in ${formatNum(weeksAhead)} week${weeksAhead === 1 ? '' : 's'})`;
+
 // One week: its shop priced in trophies, and the turn each character takes (only this week has a current turn)
-const WeeklyBoss = ({ bossIndex, bossName, shopItems, triplets, date, account, characters, trophies }) => {
+const WeeklyBoss = ({ bossIndex, bossName, shopItems, triplets, date, account, characters, trophies, schedule, horizon }) => {
   const formatDate = useFormatDate();
   const currentTurn = bossIndex === 0 ? Number(account?.accountOptions?.[OPT.weeklyBossTurn]) : null;
   const turns = (triplets ?? []).slice(0, characters?.length ?? 0);
   const toBuy = (shopItems ?? []).filter(({ rawName }) => !isWeeklyUiOwned(account, rawName));
   const toBuyCost = toBuy.reduce((sum, { x1 }) => sum + (Number(x1) || 0), 0);
 
+  // The first week after this one that sells the prize, counted from now as the Prizes tab does
+  const nextInShop = (name) => {
+    const after = (schedule ?? []).slice(bossIndex + 1, bossIndex + 1 + horizon);
+    const offset = after.findIndex(({ shopItems: items }) => (items ?? []).some((item) => item.name === name));
+    if (offset < 0) return `Not in the next ${formatNum(horizon)} weeks`;
+    const weeksAhead = bossIndex + 1 + offset;
+    return `Next in shop: ${weeksAheadText(schedule[weeksAhead].date, weeksAhead)}`;
+  };
+
   const shopCard = (prize, index) => {
     const { name, rawName, x1 } = prize;
+    const owned = isWeeklyUiOwned(account, rawName);
     return <ItemCard key={`shop-${index}`} title={cleanUnderscore(name)} icon={prizeIcon(prize)}
-                     footer={isWeeklyUiOwned(account, rawName) ? <StatusText status={'done'}>Owned</StatusText>
+                     meta={owned || !horizon ? undefined : nextInShop(name)}
+                     footer={owned ? <StatusText status={'done'}>Owned</StatusText>
                        : <ItemCard.Cost icon={TROPHY_ICON} iconAlt={'Trophies'} need={x1 ?? 0} have={trophies}
                                         format={(value) => formatNum(value, 'whole')}/>}/>;
   };

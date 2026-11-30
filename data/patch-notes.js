@@ -9,7 +9,8 @@ export const patchNotes = [
     'gameVer': '2.3.561',
     'date': '30/11/2026',
     'features': [
-      'Dashboard: the unspent Land Rank points alert now has a minimum points setting'
+      'Dashboard: the unspent Land Rank points alert now has a minimum points setting',
+      'Weekly Bosses: each shop item shows when it is next back in the shop'
     ],
     'fixes': []
   },
