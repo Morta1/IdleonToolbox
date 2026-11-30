@@ -370,6 +370,17 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
                 <Alert target={'World 3.atomCollider.stampReducer'}
                   title={`Stamp reducer has reached your threshold (${formatNum(alerts?.['World 3']?.atomCollider?.stampReducerValue, 'pct')})`}
                   iconPath={'data/Atom0'}/> : null}
+              {alerts?.['World 3']?.atomCollider?.upgradeable ?
+                <Alert target={'World 3.atomCollider.upgradeable'}
+                  title={<RoyalGuardianList
+                    headline={`Your ${formatGame(Math.floor(alerts?.['World 3']?.atomCollider?.upgradeable?.particles), 'AtomCollider.AtomCost', { whole: true })} particles can upgrade ${counted(alerts?.['World 3']?.atomCollider?.upgradeable?.atoms?.length, 'atom')}`}
+                    entries={alerts?.['World 3']?.atomCollider?.upgradeable?.atoms?.map(({ name, rawName, level, cost }) => ({
+                      mapIndex: rawName,
+                      name: `${cleanUnderscore(name)} Lv ${formatNum(level + 1)}`,
+                      detail: `${formatGame(cost, 'AtomCollider.AtomCost', { whole: true })} particles`
+                    }))}/>}
+                  iconPath={`data/${alerts?.['World 3']?.atomCollider?.upgradeable?.atoms?.[0]?.rawName}`}
+                  maxWidth={RG_LIST_TOOLTIP_WIDTH}/> : null}
               {alerts?.['World 3']?.construction?.idleShrines?.map(({ name, rawName, losesProgress }) => <Alert key={rawName}
                 target={'World 3.construction.idleShrines'}
                 title={`Your ${cleanUnderscore(name)} is not being levelled by anyone: no character is AFK on its map${losesProgress ? '. Moving it loses its progress toward the next level' : ''}`}

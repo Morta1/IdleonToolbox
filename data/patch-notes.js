@@ -10,7 +10,8 @@ export const patchNotes = [
     'date': '30/11/2026',
     'features': [
       'Dashboard: the unspent Land Rank points alert now has a minimum points setting',
-      'Weekly Bosses: each shop item shows when it is next back in the shop'
+      'Weekly Bosses: each shop item shows when it is next back in the shop',
+      'Dashboard: alert when your particles can upgrade an Atom Collider atom, with a pick of which atoms to watch'
     ],
     'fixes': [
       'Equinox: finished challenges now show on the dashboard without opening the Equinox in game first'

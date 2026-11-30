@@ -59,7 +59,7 @@ describe('buildModel', () => {
   });
 
   it('pairs a tracker whose only option is its inline number: on needs both', () => {
-    ['account.World 3.library', 'account.World 3.atomCollider', 'account.World 6.etc', 'characters.postOffice'].forEach((path) => {
+    ['account.World 3.library', 'account.World 6.etc', 'characters.postOffice'].forEach((path) => {
       expect(tracker(modelFor(), path)?.paired, path).toBe(true);
     });
     const thresholdOff = tracker(modelFor({ 'account.World 3.library.books': { checked: false } }), 'account.World 3.library');

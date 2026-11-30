@@ -4,6 +4,7 @@ import { getPrinterExclusions } from '@parsers/world-3/printer';
 import { getClassTalentPicker, getCrystalCountdownSkills } from '@parsers/talents';
 import { MINE_CURRENCY_UPGRADE_INDICES } from '@parsers/world-7/minehead';
 import { ORBLET_UPGRADE_KEYS } from '@parsers/class-specific/royalGuardian';
+import { ATOM_KEYS } from '@parsers/world-3/atomCollider';
 import { bellOptions } from '@utility/migrations';
 
 export const baseTrackers = {
@@ -332,6 +333,12 @@ export const baseTrackers = {
           name: 'stampReducer',
           type: 'input',
           props: { label: 'Threshold', value: 90, maxValue: 90, minValue: 0, endAdornment: '%' },
+          checked: true
+        }, {
+          name: 'upgradeable',
+          type: 'array',
+          category: 'Alert when your particles can upgrade these atoms',
+          props: { value: Object.fromEntries(ATOM_KEYS.map((key) => [key, true])) },
           checked: true
         }]
       },

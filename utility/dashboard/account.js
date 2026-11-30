@@ -25,6 +25,7 @@ import {
   hasMissingMats
 } from '@parsers/world-3/refinery';
 import { calcTotals } from '@parsers/world-3/printer';
+import { atomKey } from '@parsers/world-3/atomCollider';
 import {
   addEquippedItems,
   findItemInInventory,
@@ -920,11 +921,24 @@ export const getWorld3Alerts = (account, fields, options, characters) => {
   }
   if (fields?.atomCollider?.checked) {
     const atomCollider = {};
-    const { stampReducer: stampReducerOption } = options?.atomCollider || {};
+    const { stampReducer: stampReducerOption, upgradeable: upgradeableOption } = options?.atomCollider || {};
     const stampReducerValue = stampReducerOption?.props?.value;
     if (stampReducerOption?.checked && account?.atoms?.stampReducer >= stampReducerValue) {
       atomCollider.stampReducer = true;
       atomCollider.stampReducerValue = stampReducerValue;
+    }
+    if (upgradeableOption?.checked) {
+      const selected = upgradeableOption?.props?.value;
+      const particles = account?.atoms?.particles ?? 0;
+      // game: the panel's upgrade arrow, Divinity[39] >= AtomCost && level < AtomMaxLevel
+      const upgradeable = (account?.atoms?.atoms ?? [])
+        .filter(({ name, locked, level, maxLevel, cost }) => selected?.[atomKey(name)] && !locked && level < maxLevel && particles >= cost);
+      if (upgradeable.length > 0) {
+        atomCollider.upgradeable = {
+          particles,
+          atoms: upgradeable.map(({ name, rawName, level, cost }) => ({ name, rawName, level, cost }))
+        };
+      }
     }
     if (Object.keys(atomCollider).length > 0) {
       alerts.atomCollider = atomCollider;

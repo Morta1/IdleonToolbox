@@ -433,6 +433,10 @@ export const alertMeta = {
         label: 'Stamp Reducer reached',
         help: 'Alerts when the Stamp Reducer atom reaches this percent. The max is 90.',
         unit: '%'
+      },
+      upgradeable: {
+        label: 'Upgradeable atoms',
+        help: 'Alerts when your particles can buy the next level of a ticked atom. Locked and maxed atoms never alert.'
       }
     }
   },

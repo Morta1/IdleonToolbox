@@ -158,6 +158,11 @@ const getCostToMax = (costObject: any) => {
 }
 
 // game: AtomCollider("AtomBonuses", index), looked up by atom name
+// The dashboard picker's key per atom: the element name, the word the in-game panel leads with
+export const atomKey = (name: string): string => `${name ?? ''}`.split('_-_')[0].toLowerCase();
+
+export const ATOM_KEYS: string[] = (atomsInfo ?? []).map((atom: any) => atomKey(atom?.name));
+
 export const getAtomBonus = (account: Account, name: string): number => {
   const atom: any = account?.atoms?.atoms?.find((atom: any) => atom?.name === name);
   return atom?.value ?? 0;
