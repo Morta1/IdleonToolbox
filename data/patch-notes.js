@@ -5,6 +5,15 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.20',
+    'gameVer': '2.3.561',
+    'date': '30/11/2026',
+    'features': [
+      'Dashboard: the unspent Land Rank points alert now has a minimum points setting'
+    ],
+    'fixes': []
+  },
+  {
     'ver': '4.0.19',
     'gameVer': '2.3.561',
     'date': '28/11/2026',

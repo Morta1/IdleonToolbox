@@ -1455,7 +1455,7 @@ export const getWorld6Alerts = (account, fields, options, characters, lastUpdate
   if (fields?.farming?.checked) {
     const farming = {};
     const { plots, finishedPlots, totalCrops, missingPlots, beanTrade, exoticPurchases, rankPoints } = options?.farming || {};
-    if (rankPoints?.checked && (account?.farming?.availablePoints ?? 0) > 0) {
+    if (rankPoints?.checked && (account?.farming?.availablePoints ?? 0) >= Math.max(1, rankPoints?.props?.value ?? 1)) {
       farming.rankPoints = account.farming.availablePoints;
     }
     if (plots?.checked) {

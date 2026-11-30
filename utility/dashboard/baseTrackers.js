@@ -561,7 +561,12 @@ export const baseTrackers = {
             checked: false
           },
           { name: 'exoticPurchases', checked: true },
-          { name: 'rankPoints', checked: true }
+          {
+            name: 'rankPoints',
+            type: 'input',
+            props: { label: 'Points Threshold', value: 1, minValue: 1, helperText: '' },
+            checked: true
+          }
         ]
       },
       summoning: {

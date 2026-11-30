@@ -706,7 +706,12 @@ export const alertMeta = {
       missingPlots: { label: 'Empty plots' },
       beanTrade: { label: 'Bean trade value reached', help: 'Alerts when your bean trade reaches this value.' },
       exoticPurchases: { label: 'Exotic market purchases left', page: { query: { t: 'Exotic Market' }, label: 'Exotic Market' } },
-      rankPoints: { label: 'Unspent Land Rank points', page: { query: { t: 'Rank database' }, label: 'Rank database' } }
+      rankPoints: {
+        label: 'Unspent Land Rank points',
+        help: 'Alerts when you have at least this many unspent points.',
+        unit: 'points',
+        page: { query: { t: 'Rank database' }, label: 'Rank database' }
+      }
     }
   },
   'account.World 6.summoning': {
