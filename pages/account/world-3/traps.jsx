@@ -118,8 +118,10 @@ const Traps = () => {
       }
     }), {});
     const charShinies = sumTrapShinies(trapSlots, shiny);
+    const totalExp = Object.values(charTotals).reduce((sum, { exp }) => sum + exp, 0);
     const meta = [`Trapping Lv ${formatNum(character?.skillsInfo?.trapping?.level ?? 0)}`,
-      trap?.rawName ? itemName(trap.rawName) : null].filter(Boolean).join(' · ');
+      trap?.rawName ? itemName(trap.rawName) : null,
+      trapSlots.length ? `${formatGame(totalExp, 'TrappingStuffs.TotalEXP')} EXP` : null].filter(Boolean).join(' · ');
     return <Panel key={`traps-${index}`} icon={`data/ClassIcons${character?.classIndex}.png`}
                   title={cleanUnderscore(character?.name) || `Character ${index + 1}`} meta={meta}>
       <Box sx={{ p: 2 }}>
