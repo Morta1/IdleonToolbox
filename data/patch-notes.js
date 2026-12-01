@@ -5,6 +5,15 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.21',
+    'gameVer': '2.3.561',
+    'date': '01/12/2026',
+    'features': [
+      'Active Stuff Calculator: redesigned around runs. Rates now count from your last cloud save, gains include the storage chest and kills on every map, each item can have its own goal, and past runs are kept so you can compare against your best'
+    ],
+    'fixes': []
+  },
+  {
     'ver': '4.0.20',
     'gameVer': '2.3.561',
     'date': '30/11/2026',

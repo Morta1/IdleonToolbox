@@ -137,11 +137,10 @@ test.describe('No "NaN"/"undefined"/crash fallback reaches the rendered page for
   }
 });
 
-test('active stuff calculator renders no NaN with a leftover snapshot and no save', async ({ page }) => {
+test('active stuff calculator renders no NaN with a leftover run and no save', async ({ page }) => {
   await page.addInitScript(() => {
-    const snapshotTime = Date.now() - 3600_000;
-    window.localStorage.setItem('activeDropPlayer', JSON.stringify({ playerId: 0, name: 'Someone', snapshotTime }));
-    window.localStorage.setItem('activeDropAcc', JSON.stringify({ snapshotTime }));
+    const start = Date.now() - 3600_000;
+    window.localStorage.setItem('activeRun:run', JSON.stringify({ v: 2, playerId: 0, name: 'Someone', start, mapIndex: 0 }));
   });
   await page.goto('/tools/active-stuff-calculator', { waitUntil: 'domcontentloaded' });
   await waitForRender(page);

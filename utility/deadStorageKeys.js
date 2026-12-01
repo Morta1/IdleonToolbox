@@ -1,11 +1,16 @@
 // Settings no page reads any more, each with the commit that left it. They go once per browser. A later list takes a new
 // guard key, or a browser that already ran this one never sees it.
-const CLEANED_KEY = 'storage-cleaned:1';
+const CLEANED_KEY = 'storage-cleaned:2';
 
 const DEAD_KEYS = [
   ['card-search:hidePassives', 'a26a2394c2'],
   ['activeDropSections', 'd48d72c21a'],
   ['activeDropResultsOnly', 'd48d72c21a'],
+  // The Active Stuff Calculator's run redesign: runs keep counts by name under activeRun:*
+  ['activeDropAcc', 'active-run'],
+  ['activeDropPlayer', 'active-run'],
+  ['activeDropGoal', 'active-run'],
+  ['activeExpTargetLevel', 'active-run'],
   ['voteBallot-hideOffRotation', 'f0f17dfa1e'],
   ['apocalypseCharacters', 'a774fa79e8'],
   ['bubbles:bargainTag', 'a49e910c39'],

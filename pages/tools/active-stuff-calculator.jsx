@@ -1,180 +1,267 @@
 import { NextSeo } from 'next-seo';
-import React, { useContext } from 'react';
-import { Box, Stack, Typography } from '@mui/material';
-import { cleanUnderscore, formatDuration, formatNum, getCoinsArray } from '@utility/helpers';
-import CoinDisplay from '@components/common/CoinDisplay';
-import { compareInventories, getExpDiff } from '@parsers/misc/activeCalculator';
+import React, { useContext, useState } from 'react';
+import { Box, Stack } from '@mui/material';
+import Button from '@mui/material/Button';
+import { useLocalStorage } from '@mantine/hooks';
 import { AppContext } from '@components/common/context/AppProvider';
 import Notice from '@components/common/Notice';
-import { IconCopy, IconDeviceFloppy } from '@tabler/icons-react';
-import Button from '@mui/material/Button';
+import PageSettings, { usePageSettings } from '@components/common/PageSettings';
+import HeaderCharacterPicker from '@components/tools/HeaderCharacterPicker';
+import { MissingSections } from '@components/common/styles';
+import { notify } from '@components/common/Overlays/notify';
 import useFormatDate from '@hooks/useFormatDate';
 import useToolbarState from '@hooks/useToolbarState';
-import { useLocalStorage } from '@mantine/hooks';
-import ExpSection from '@components/tools/active-calculator/ExpSection';
-import DropSection from '@components/tools/active-calculator/DropSection';
-import KillsSection from '@components/tools/active-calculator/KillsSection';
-import CardsSection from '@components/tools/active-calculator/CardsSection';
-import PetSection from '@components/tools/active-calculator/PetSection';
-import { checkCharClass, CLASSES } from '@parsers/talents';
-import CoinsSection from '@components/tools/active-calculator/CoinsSection';
-import CauldronsSection from '@components/tools/active-calculator/CauldronsSection';
-import ObolsSection from '@components/tools/active-calculator/ObolsSection';
-import OrbletsSection from '@components/tools/active-calculator/OrbletsSection';
-import HeaderCharacterPicker from '@components/tools/HeaderCharacterPicker';
-import InfoButton from '@components/common/InfoButton';
-import Toolbar from '@components/common/Toolbar';
-import PageSummary from '@components/common/cards/PageSummary';
-import StatTile from '@components/common/cards/StatTile';
-import { MissingSections } from '@components/common/styles';
-import { CLIPBOARD_ERROR_MESSAGE, copyText } from '@utility/clipboard';
-import { notify } from '@components/common/Overlays/notify';
+import useNow from '@hooks/useNow';
+import { cleanUnderscore } from '@utility/helpers';
+import { format, isSameDay } from 'date-fns';
+import Tracker, { TRACKER_TOOLBAR } from '@components/tools/active-calculator/Tracker';
+import { RunCard, RunHero, RunList } from '@components/tools/active-calculator/RunPanels';
 import {
-  ACCOUNT_SNAPSHOT_KEY,
-  CHARACTER_SNAPSHOT_KEY,
-  toAccountSnapshot,
-  toCharacterSnapshot
-} from '@utility/activeCalculatorSnapshot';
+  bestRunHere,
+  groupOfId,
+  mapNameOf,
+  ownedMatches,
+  getRunRows,
+  runGroups,
+  runHours,
+  saveTimeOf,
+  summarizeRun,
+  takeRunSnapshot,
+  totalKills
+} from '@parsers/misc/activeRun';
+import {
+  fitGoals,
+  fitPins,
+  fitRunsToBudget,
+  GOALS_KEY,
+  PINS_KEY,
+  reachedStorage,
+  RUN_KEY,
+  RUNS_KEY
+} from '@utility/activeRunStorage';
 
-const SECTIONS = [['coins', 'Coins'], ['pets', 'Pets'], ['kills', 'Kills'], ['exp', 'Exp'], ['cards', 'Cards'], ['drops', 'Drops'],
-  ['cauldrons', 'Cauldrons'], ['obols', 'Obols'], ['orblets', 'Orblets']];
-// show: the picked sections, several at once; empty shows them all. details: each section's Snapshot and Now beside what
-// it gained (results first: the page answers "what did I gain, how fast")
-const CALCULATOR_TOOLBAR = { show: [], details: false };
-
-// The small sections in two columns where the page is wide, each column stacking its own (CardGrid's flow): a grid's rows
-// took their tallest section's height and left holes under the short ones. Drops, with its item grids, follows full width
-const SECTIONS_SX = {
-  columnCount: 1, columnGap: '24px',
-  '@container (min-width: 1100px)': { columnCount: 2 },
-  '& > *': { breakInside: 'avoid', mb: 3 }
+// The signed-out page's tracker: what a run tracks, at zero
+const SAMPLE_ROWS = [
+  { id: 'kills', group: 'Kills', name: 'Kills on each map you fight on', icon: 'KillsSkull', fact: 'Includes bonus kills from kills per kill', kind: 'whole', kills: true },
+  { id: 'exp', group: 'EXP', name: 'Class EXP', icon: 'ExpBalloon1', kind: 'amount' },
+  { id: 'items', group: 'Drops', name: 'Items', icon: 'Copper', fact: 'Every item you pick up, bag and chest together', kind: 'whole' },
+  { id: 'card', group: 'Drops', name: 'Cards', icon: 'CardsA0', fact: 'Each card that dropped, with its next star', kind: 'whole' },
+  { id: 'obolFragments', group: 'Drops', name: 'Obol Fragments', icon: 'ObolFrag', fact: 'Counts every source: auto trash, trashing by hand and the arcade', kind: 'whole' },
+  { id: 'coins', group: 'Drops', name: 'Coins', icon: 'Coins3', kind: 'whole' }
+].map((row) => ({ ...row, before: 0, now: 0, gained: 0 }));
+const SECTION_NAMES = {
+  storage: 'Storage', cards: 'Cards', obols: 'Obols', alchemy: 'Alchemy', breeding: 'Breeding',
+  royalGuardian: 'Royal Guardian', tesseract: 'Tesseract'
 };
-
-const STEPS = ['Save snapshot here before you play.', 'Play, then cloud save in game.', 'Come back: what you gained, and how fast, shows here.'];
-const SECTION_NAMES = { breeding: 'Breeding', cards: 'Cards', alchemy: 'Alchemy', obols: 'Obols', royalGuardian: 'Royal Guardian', tesseract: 'Tesseract' };
+// The groups whose rows come from a section that can fail on its own
+// The sections a group's rows come from that can fail on their own: Drops holds both cards and obols
+const GROUP_SECTIONS = [['Drops', 'cards', 'Cards'], ['Drops', 'obols', 'Obols']];
+const SETTINGS = { compare: 'none', unit: 'hour' };
+// A save older than this when a run starts holds play that would count in the run
+const STALE_MS = 10 * 60 * 1000;
+const COLUMNS_SX = {
+  containerType: 'inline-size',
+  '& > .cols': {
+    display: 'grid', gap: 1, gridTemplateColumns: 'minmax(0, 1fr)',
+    '@container (min-width: 960px)': { gridTemplateColumns: '340px minmax(0, 1fr)', alignItems: 'start', gap: 2.5 }
+  },
+  // Each column's own grid takes its width, never its content's: the runs strip scrolls inside it on a phone
+  '& .side': {
+    display: 'grid', gap: 1, minWidth: 0, gridTemplateColumns: 'minmax(0, 1fr)', alignContent: 'start',
+    '@container (min-width: 960px)': { position: 'sticky', top: 72, gap: 1.25 }
+  },
+  '& .main': { display: 'grid', gap: 1, minWidth: 0, gridTemplateColumns: 'minmax(0, 1fr)', '@container (min-width: 960px)': { gap: 1.25 } }
+};
 
 const ActiveStuffCalculator = () => {
   const { state } = useContext(AppContext);
   const formatDate = useFormatDate();
-  const [snapshottedAcc, setSnapshottedAcc] = useLocalStorage({ key: ACCOUNT_SNAPSHOT_KEY, defaultValue: null });
-  const [snapshottedChar, setSnapshottedChar] = useLocalStorage({ key: CHARACTER_SNAPSHOT_KEY, defaultValue: null });
-  const [toolbar, setToolbar, resetToolbar] = useToolbarState('active-stuff-calculator', CALCULATOR_TOOLBAR);
-  // The pick is remembered; before one, the page follows the snapshot's character
+  const [run, setRun, removeRun] = useLocalStorage({ key: RUN_KEY });
+  const [runs, setRuns] = useLocalStorage({ key: RUNS_KEY, defaultValue: [] });
+  const [pins, setPins] = useLocalStorage({ key: PINS_KEY, defaultValue: [] });
+  const [goals, setGoals] = useLocalStorage({ key: GOALS_KEY, defaultValue: {} });
   const [pickedChar, setPickedChar] = useLocalStorage({ key: 'active-stuff-calculator:character' });
+  const [toolbar, setToolbar] = useToolbarState('active-stuff-calculator', TRACKER_TOOLBAR);
+  const [settings, setSettings, resetSettings] = usePageSettings('active-stuff-calculator', SETTINGS);
+  const [viewing, setViewing] = useState(null);
+  const [measure, setMeasure] = useState('kills');
+  const [storageFull, setStorageFull] = useState(false);
+  // The clock for "3m ago" and the stale save warning
+  const now = useNow(30000);
+
+  const account = state?.account;
   const characters = state?.characters;
-  const selectedChar = String(characters?.[pickedChar] ? pickedChar : snapshottedChar?.playerId ?? characters?.[0]?.playerId ?? 0);
-  const currentCharacter = characters?.[selectedChar];
-  const selectedCharacterClass = currentCharacter?.class;
-  const isBeastMaster = checkCharClass(selectedCharacterClass, CLASSES.Beast_Master)
-    || checkCharClass(selectedCharacterClass, CLASSES.Wind_Walker);
-  const isShaman = checkCharClass(selectedCharacterClass, CLASSES.Shaman);
-  const isRoyalGuardian = checkCharClass(selectedCharacterClass, CLASSES.Royal_Guardian);
-  const offered = SECTIONS.filter(([section]) => (section === 'pets' ? isBeastMaster
-    : section === 'cauldrons' ? isShaman
-      : section === 'orblets' ? isRoyalGuardian : true));
-  // The picked sections this character's class has; none left shows them all. A pick saved before the list ('coins', or
-  // 'all') reads as that one section
-  const saved = Array.isArray(toolbar.show) ? toolbar.show : toolbar.show && toolbar.show !== 'all' ? [toolbar.show] : [];
-  const show = offered.map(([section]) => section).filter((section) => saved.includes(section));
-  const isDisplayed = (section) => offered.some(([name]) => name === section) && (!show.length || show.includes(section));
+  const validRun = run?.v === 2 ? run : null;
+  const selectedChar = String(characters?.[pickedChar] ? pickedChar : validRun?.playerId ?? characters?.[0]?.playerId ?? 0);
+  const character = characters?.[selectedChar];
+  const ownRun = validRun && `${validRun.playerId}` === selectedChar ? validRun : null;
+  const runOwner = validRun ? characters?.[validRun.playerId] : null;
+  const saveTime = saveTimeOf(account);
+  const hours = ownRun ? runHours(ownRun, account) : null;
+  // Pinned rows and rows with a goal stay listed in every run, changed or not
+  const keepIds = [...(Array.isArray(pins) ? pins : []), ...Object.keys(goals ?? {}).filter((id) => id !== 'expLevel')];
+  const rows = ownRun ? getRunRows(ownRun, account, character, keepIds) : [];
+  const kills = totalKills(rows);
+  const live = ownRun && hours ? summarizeRun(ownRun, rows, hours) : null;
+  const pastRuns = Array.isArray(runs) ? runs : [];
+  const viewed = viewing ? pastRuns.find((entry) => entry.id === viewing) : null;
+  const shownRun = viewed ?? live;
+  const allRuns = [...(live ? [live] : []), ...pastRuns];
+  const best = shownRun ? bestRunHere(allRuns, shownRun.playerId, shownRun.mapIndex) : null;
+  const runsHere = shownRun ? allRuns.filter((entry) => entry.playerId === shownRun.playerId && entry.mapIndex === shownRun.mapIndex).length : 0;
+  const compareRun = settings.compare === 'previous' ? pastRuns.find((entry) => entry.playerId === live?.playerId) ?? null
+    : settings.compare === 'best' && best?.id !== live?.id ? best : null;
+  const mode = viewed ? 'past' : !ownRun ? (validRun && runOwner ? 'other' : 'start') : hours ? 'measured' : 'waiting';
+  // Before a run: the tracker as a run would start it now, so pins and goals can be set first
+  const preview = mode === 'start' || mode === 'other';
+  const previewSnapshot = preview && character ? takeRunSnapshot(account, character) : null;
+  const previewRows = previewSnapshot ? getRunRows(previewSnapshot, account, character, keepIds) : [];
+  // Find also lists items the player owns that haven't dropped, so they can be pinned or given a goal before they do
+  const baseRows = preview ? previewRows : rows;
+  const foundRows = !viewed && (ownRun || preview) ? ownedMatches(account, character, toolbar.search ?? '',
+    (ownRun ?? previewSnapshot)?.items ?? null, new Set(baseRows.map(({ id }) => id))) : [];
+  // A run on another character still shows in Your runs
+  const ownerHours = !ownRun && validRun && runOwner ? runHours(validRun, account) : null;
+  const ownerLive = ownerHours ? summarizeRun(validRun, getRunRows(validRun, account, runOwner), ownerHours) : null;
+  const compareNote = settings.compare === 'best' && live && best?.id === live.id
+    ? 'This is your best run here, so there is nothing to compare it with' : null;
 
-  const handleSaveSnapshot = () => {
-    const snapshotTime = new Date().getTime();
-    setSnapshottedChar(toCharacterSnapshot({ ...currentCharacter, snapshotTime }))
-    setSnapshottedAcc(toAccountSnapshot({ ...state?.account, snapshotTime }))
-  }
-
-  const handleCopySnapshot = async () => {
-    if (!snapshottedAcc || !snapshottedChar) return;
-    const snapshotData = {
-      account: snapshottedAcc,
-      character: snapshottedChar
-    };
-    const copied = await copyText(JSON.stringify(snapshotData, null, 2));
-    notify(copied ? 'Copied snapshot to clipboard' : CLIPBOARD_ERROR_MESSAGE);
+  const write = (key, setter, value) => {
+    setter(value);
+    setStorageFull(!reachedStorage(key, value));
+  };
+  const keepRuns = (next) => write(RUNS_KEY, setRuns, fitRunsToBudget(next));
+  const archiveLive = () => {
+    if (!validRun) return;
+    const owner = characters?.[validRun.playerId];
+    const ownerRows = owner ? getRunRows(validRun, account, owner) : [];
+    const summary = summarizeRun(validRun, ownerRows, runHours(validRun, account));
+    if (summary) keepRuns([summary, ...pastRuns.filter((entry) => entry.id !== summary.id)]);
+  };
+  // New run and Cancel both act on one tap, so each can be undone
+  const startRun = () => {
+    const before = { run, runs: pastRuns };
+    archiveLive();
+    setViewing(null);
+    write(RUN_KEY, setRun, takeRunSnapshot(account, character));
+    notify(`Measuring ${character?.name ?? 'this character'} from the ${formatTime(saveTime)} save`, {
+      undo: () => {
+        write(RUN_KEY, setRun, before.run ?? null);
+        keepRuns(before.runs);
+      }
+    });
+  };
+  const cancelRun = () => {
+    const before = run;
+    removeRun();
+    notify('Run cancelled', { undo: () => write(RUN_KEY, setRun, before) });
+  };
+  const removePast = (run) => {
+    setViewing(null);
+    keepRuns(pastRuns.filter((entry) => entry.id !== run.id));
+    notify('Run removed', { undo: () => keepRuns([...pastRuns]) });
+  };
+  // Today 14:02, or Nov 30 21:40: the year only crowds out the run's length
+  const runDate = (time) => `${now && isSameDay(time, now) ? 'Today' : format(time, 'MMM d')} ${formatDate(time, { timeOnly: true, showSeconds: false })}`;
+  const togglePin = (id) => write(PINS_KEY, setPins, fitPins(pins.includes(id) ? pins.filter((pin) => pin !== id) : [...pins, id]));
+  const setGoal = (id, value) => {
+    const { [id]: _, ...rest } = goals ?? {};
+    write(GOALS_KEY, setGoals, fitGoals(value ? { ...rest, [id]: value } : rest));
   };
 
-  const lastUpdatedSeconds = state?.account?.timeAway?.Player;
-  const lastUpdated = Number.isFinite(lastUpdatedSeconds) ? lastUpdatedSeconds * 1000 : null;
-  const snapshotTime = snapshottedChar?.snapshotTime;
-  const elapsedSeconds = snapshotTime && lastUpdated !== null ? (lastUpdated - snapshotTime) / 1000 : null;
-  const hasSnapshot = (snapshottedChar?.playerId + '') === selectedChar;
-  const sectionProps = { selectedChar, lastUpdated, resultsOnly: !toolbar.details };
-
-  // The headline of each section, for the results row: what the page is for, at a glance
-  const hours = elapsedSeconds > 0 ? elapsedSeconds / 3600 : null;
-  const perHour = (gained) => (hours && Number.isFinite(gained) ? gained / hours : null);
-  const coinsPerHour = perHour((currentCharacter?.money ?? NaN) - (snapshottedChar?.money ?? NaN));
-  const mapIndex = snapshottedChar?.mapIndex;
-  const killsPerHour = perHour(Math.floor(currentCharacter?.kills?.[mapIndex] || 0) - Math.floor(snapshottedChar?.kills?.[mapIndex] || 0));
-  const expDiff = hasSnapshot ? getExpDiff(snapshottedChar, currentCharacter, lastUpdated) : null;
-  const levelUpIn = expDiff?.expPerMinute > 0 ? formatDuration((expDiff.expToLevel / expDiff.expPerMinute) * 60) : null;
-  const gainedItems = hasSnapshot ? compareInventories(snapshottedChar?.inventory, currentCharacter?.inventory, lastUpdated, snapshotTime, '') : [];
-  const topItem = gainedItems.toSorted((a, b) => b.difference - a.difference)[0];
+  // A past run keeps gains only: its rows are named from what it kept
+  const pastRows = viewed ? Object.entries(viewed.rows).map(([id, gained]) => {
+    const [name, icon] = viewed.names?.[id] ?? [id, null];
+    return { id, name, icon, group: groupOfId(id), gained, before: null, now: null, kind: 'amount', kills: id.startsWith('kills:'), coins: id === 'coins' };
+  }) : [];
+  const topLoot = (entries) => entries.filter((entry) => entry.id.startsWith('item:') && entry.gained > 0)
+    .toSorted((a, b) => b.gained - a.gained)[0];
+  const topRow = topLoot(viewed ? pastRows : rows);
+  const groups = runGroups(viewed ? characters?.[viewed.playerId]?.class : character?.class)
+    .filter((group) => !viewed || pastRows.some((entry) => entry.group === group));
+  const failedNames = GROUP_SECTIONS
+    .filter(([, section]) => account?.failedSections?.includes(section) || account?.failedSections?.includes('*'))
+    .reduce((res, [group, , name]) => ({ ...res, [group]: res[group] ? `${res[group]} and ${name}` : name }), {});
+  // A save from today reads as its time; any other day carries its date, so a 2 day run doesn't read as one afternoon
+  const formatTime = (time) => {
+    if (!time) return '-';
+    const clock = formatDate(time, { timeOnly: true, showSeconds: false });
+    return now && isSameDay(time, now) ? clock : `${format(time, 'MMM d')} ${clock}`;
+  };
+  const stale = now && saveTime ? now - saveTime > STALE_MS : false;
+  const skillsChar = character?.skillsInfo?.character;
 
   return <>
     <NextSeo
       title="Active Stuff Calculator | Idleon Toolbox"
       description="Calculate active gameplay item drops, resource gains, and efficiency for your Legends of Idleon characters"
     />
-    <MissingSections account={state?.account} names={SECTION_NAMES}/>
-    {state?.emptyAccount ? <Notice tone={'signin'} sx={{ mb: 2 }}>Sign in to compare a snapshot with your save.</Notice> : null}
-    {currentCharacter ? <>
-      <HeaderCharacterPicker characters={characters} value={selectedChar} onChange={setPickedChar}/>
-      {/* Results first: what the measured stretch gained, per hour, before any section */}
-      {hasSnapshot && hours ? <PageSummary label={'Results'}>
-        <StatTile label={'Measured over'} value={formatDuration(elapsedSeconds)}/>
-        <StatTile label={'Coins per hour'} value={coinsPerHour === null ? '-' : <Box component={'span'} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
-          {coinsPerHour < 0 ? '-' : null}<CoinDisplay dense money={getCoinsArray(Math.abs(coinsPerHour))}/>
-        </Box>}/>
-        <StatTile label={'Kills per hour'} value={killsPerHour === null ? '-' : formatNum(killsPerHour)}/>
-        <StatTile label={'EXP per hour'} value={expDiff?.expPerHour > 0 ? formatNum(expDiff.expPerHour) : '-'}
-                  sub={levelUpIn ? `Next level in ${levelUpIn}` : undefined}/>
-        <StatTile label={'Items gained'} value={formatNum(gainedItems.length)}
-                  sub={topItem ? `Most: ${cleanUnderscore(topItem.displayName)} +${formatNum(topItem.difference)}` : undefined}/>
-      </PageSummary> : null}
-      {/* The snapshot's controls and times on one line, under the results they feed */}
-      <Stack direction={'row'} alignItems={'center'} columnGap={1} rowGap={1} flexWrap={'wrap'} sx={{ mb: 2 }}>
-        <Button variant={'contained'} onClick={handleSaveSnapshot} startIcon={<IconDeviceFloppy size={18}/>}>
-          {hasSnapshot ? 'New snapshot' : 'Save snapshot'}
-        </Button>
-        <Button variant={'outlined'} onClick={handleCopySnapshot} startIcon={<IconCopy size={18}/>}
-                disabled={!snapshottedAcc || !snapshottedChar}>
-          Copy snapshot
-        </Button>
-        <InfoButton label={'snapshots'}>One snapshot at a time: a new one replaces the last, for any character.</InfoButton>
-        {snapshotTime ? <Typography variant={'body2'} color={'text.secondary'} sx={{ ml: 1 }}>
-          {`Snapshot ${formatDate(snapshotTime, { showSeconds: false })}${snapshottedChar?.name ? ` (${cleanUnderscore(snapshottedChar.name)})` : ''}`}
-          {lastUpdated !== null ? ` · last save ${formatDate(lastUpdated, { showSeconds: false })}` : ''}
-        </Typography> : null}
-      </Stack>
-      <Box>
-        <Toolbar state={{ ...toolbar, show }} defaults={CALCULATOR_TOOLBAR} onChange={setToolbar} onReset={resetToolbar}
-                 total={offered.length} shown={show.length || offered.length} noun={'sections'}>
-          <Toolbar.Show multiple options={[['all', 'All sections'], ...offered]}/>
-          <Toolbar.Filter name={'details'} label={'Details'} display/>
-        </Toolbar>
-        {!hasSnapshot ? <Notice>
-          <Box component={'ol'} sx={{ m: 0, pl: 2.5 }}>{STEPS.map((step) => <li key={step}>{step}</li>)}</Box>
-        </Notice> : <>
-          {elapsedSeconds !== null && elapsedSeconds <= 0 ? <Notice sx={{ mb: 2 }}>Your last save is older than this snapshot: cloud save in game to see what you gained.</Notice> : null}
-          <Box sx={{ containerType: 'inline-size' }}>
-            <Box sx={SECTIONS_SX}>
-              {isDisplayed('coins') ? <CoinsSection {...sectionProps}/> : null}
-              {isDisplayed('pets') ? <PetSection {...sectionProps}/> : null}
-              {isDisplayed('kills') ? <KillsSection {...sectionProps}/> : null}
-              {isDisplayed('exp') ? <ExpSection {...sectionProps}/> : null}
-              {isDisplayed('cards') ? <CardsSection {...sectionProps}/> : null}
-              {isDisplayed('cauldrons') ? <CauldronsSection {...sectionProps}/> : null}
-              {isDisplayed('obols') && sectionProps.resultsOnly ? <ObolsSection {...sectionProps}/> : null}
-              {isDisplayed('orblets') ? <OrbletsSection {...sectionProps}/> : null}
-            </Box>
-          </Box>
-          {/* Item grids take the full width, each with its own gap: a column's last section loses its margin at the
-              columns' foot. Obols holds two inventories once Details is on. */}
-          {isDisplayed('obols') && !sectionProps.resultsOnly ? <Box sx={{ mt: 3 }}><ObolsSection {...sectionProps}/></Box> : null}
-          {isDisplayed('drops') ? <Box sx={{ mt: 3 }}><DropSection {...sectionProps}/></Box> : null}
-        </>}
+    <MissingSections account={account} names={SECTION_NAMES}/>
+    {storageFull ? <Notice tone={'missing'} sx={{ mb: 2 }}>
+      Your browser&apos;s storage for this site is full, so your last change here may not be kept after you close the page.
+    </Notice> : null}
+    {state?.emptyAccount && !character ? <>
+      <Notice tone={'signin'} sx={{ mb: 2 }}>Sign in to measure what you gain while you play.</Notice>
+      <Box sx={COLUMNS_SX}>
+        <div className={'cols'}>
+          <div className={'side'}><RunCard mode={'signedout'}/></div>
+          <div className={'main'}>
+            <Tracker rows={SAMPLE_ROWS} groups={['Kills', 'EXP', 'Drops']} mode={'sample'} hours={null} kills={0}
+                     toolbar={toolbar} setToolbar={setToolbar} unit={'hour'} pins={[]} togglePin={() => {}} goals={{}}
+                     setGoal={() => {}}/>
+          </div>
+        </div>
+      </Box>
+    </> : null}
+    {character ? <>
+      {/* Its settings change the rates of a measured run: before one they would change nothing */}
+      {mode === 'measured' || mode === 'past' ? <PageSettings state={settings} defaults={SETTINGS} onChange={setSettings} onReset={resetSettings}>
+        <PageSettings.Select name={'compare'} label={'Compare with'} defaultValue={'none'}
+                             options={[['none', 'None'], ['previous', 'Previous run'], ['best', 'Best run here']]}
+                             help={'Each row shows its rate in that run beside this one.'}/>
+        <PageSettings.Select name={'unit'} label={'Rate'} defaultValue={'hour'}
+                             options={[['hour', 'Per hour'], ['kills', 'Per 1,000 kills']]}
+                             help={'Per 1,000 kills compares drops between runs of different speed. Kills stay per hour.'}/>
+      </PageSettings> : null}
+      <HeaderCharacterPicker characters={characters} value={selectedChar} onChange={(next) => {
+        setViewing(null);
+        setPickedChar(next);
+      }}/>
+      <Box sx={COLUMNS_SX}>
+        <div className={'cols'}>
+          <div className={'side'}>
+            <RunCard mode={mode === 'past' ? (ownRun ? (hours ? 'measured' : 'waiting') : validRun && runOwner ? 'other' : 'start') : mode}
+                     name={character?.name} ownerName={runOwner?.name} saveTime={saveTime} startTime={validRun?.start} now={now}
+                     hours={validRun ? runHours(validRun, account) : null} mapIndex={(live ?? ownerLive)?.mapIndex ?? validRun?.mapIndex} formatTime={formatTime}
+                     stale={stale} onStart={startRun} onCancel={cancelRun}
+                     onShowOwner={() => setPickedChar(String(validRun?.playerId))}/>
+            <RunList runs={pastRuns} live={live ?? ownerLive} best={best} viewing={viewed?.id ?? live?.id} formatDate={runDate}
+                     onView={(id) => {
+                       if (id === ownerLive?.id) setPickedChar(String(validRun?.playerId));
+                       setViewing(id === live?.id || id === ownerLive?.id ? null : id);
+                     }}/>
+          </div>
+          <div className={'main'}>
+            {viewed ? <Stack direction={'row'} gap={1.5} rowGap={0.75} alignItems={'center'} flexWrap={'wrap'} justifyContent={'space-between'}
+                             sx={{ bgcolor: 'primary.soft', border: '1px solid', borderColor: 'primary.edge', borderRadius: '10px', p: '8px 12px', fontSize: 13 }}>
+              <span>Viewing a past run of <b>{cleanUnderscore(viewed.name)}</b> on {mapNameOf(viewed.mapIndex)}. Saved runs keep gains only, goals show on the live run.</span>
+              <Stack direction={'row'} gap={1}>
+                <Button size={'small'} color={'error'} onClick={() => removePast(viewed)}>Remove run</Button>
+                <Button size={'small'} variant={'contained'} onClick={() => setViewing(null)}>{live ? 'Back to this run' : 'Close'}</Button>
+              </Stack>
+            </Stack> : null}
+            {shownRun ? <RunHero run={shownRun} measure={measure} setMeasure={setMeasure} topRow={topRow} best={best} runsHere={runsHere}
+                                 compareRun={viewed ? null : compareRun}
+                                 compareLabel={settings.compare === 'previous' ? 'Previous run' : 'Best run here'}/> : null}
+            <Tracker rows={viewed ? pastRows : [...baseRows, ...foundRows]} groups={groups} mode={preview ? 'preview' : mode}
+                     hours={viewed ? viewed.hours : hours} compareNote={compareNote}
+                     kills={viewed ? viewed.kills : kills} toolbar={toolbar} setToolbar={setToolbar}
+                     unit={settings.unit} compareRun={compareRun}
+                     compareLabel={settings.compare === 'previous' ? 'Previous run' : 'Best here'} pins={pins} togglePin={togglePin}
+                     goals={goals} setGoal={setGoal} level={skillsChar?.level} expReq={skillsChar?.expReq}
+                     failedNames={failedNames}/>
+          </div>
+        </div>
       </Box>
     </> : null}
   </>;

@@ -13,7 +13,6 @@ import { releaseBandSlot } from '@utility/band-slot';
 import { readLocalStorageValue } from '@mantine/hooks';
 import { simulatedCompanionsKey } from '@components/constants';
 import { parseSave } from '@utility/parseSave';
-import { shrinkStoredSnapshots } from '@utility/activeCalculatorSnapshot';
 import { removeDeadStorageKeys } from '@utility/deadStorageKeys';
 import { describeLoginError, toLoginError } from '@utility/loginErrors';
 
@@ -317,7 +316,6 @@ const AppProvider = ({ children }) => {
   // The init effect below is held off by its own `state.storageHydrated` guard, not by this
   // effect's position: dispatching here flips the flag and re-runs it with the stored values.
   useEffect(() => {
-    shrinkStoredSnapshots();
     removeDeadStorageKeys();
     dispatch({ type: ACTION_TYPES.HYDRATE_STORAGE, data: readStoredState() });
   }, []);
