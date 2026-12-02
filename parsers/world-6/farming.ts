@@ -1,4 +1,4 @@
-import { notateNumber, tryToParse } from '@utility/helpers';
+import { lavaLog, lavaLog2, notateNumber, tryToParse } from '@utility/helpers';
 import { exoticMarketInfo, gameTables, mapPortals, marketInfo, ninjaExtraInfo, research as researchData, researchGridSquares, seedInfo } from '@website-data';
 import { getCharmBonus, isJadeBonusUnlocked } from '@parsers/world-6/sneaking';
 import { getStarSignBonus } from '@parsers/starSigns';
@@ -167,6 +167,14 @@ const parseFarming = (rawFarmingUpgrades: any, rawFarmingPlot: any, rawFarmingCr
     };
   }).filter(({ name }) => name !== 'NAME_MAGNI');
 
+  // Better Exotic (38) needs every exotic's level first, so the purchase levels come after
+  const betterExotic = exoticMarket.find(({ index }) => index === 38)?.value ?? 0;
+  const legendLevelsBonus = getLegendTalentBonus(account, EXOTIC_LEVELS_LEGEND_TALENT);
+  exoticMarket.forEach((upgrade: any) => {
+    upgrade.purchase = getExoticPurchaseLevels(Number(rawFarmingCrop?.[upgrade.x2]) || 0, betterExotic,
+      legendLevelsBonus, upgrade.isOrganic);
+  });
+
   // Calculate total levels purchased (equivalent to ExoticFarmDN)
   const totalExoticLevels = exoticMarket.reduce((sum, item) => sum + item.level, 0);
 
@@ -291,6 +299,29 @@ const parseFarming = (rawFarmingUpgrades: any, rawFarmingPlot: any, rawFarmingCr
     exoticMarketUpgradesPurchased: account?.accountOptions?.[OPT.exoticMarketPurchases]
   };
 }
+
+// Legend talent Buy One Get One Free
+const EXOTIC_LEVELS_LEGEND_TALENT = 8;
+// An organic label gives 1.5x the levels a purchase gives (its bonus doubling is separate)
+const EXOTIC_ORGANIC_LEVELS_MULTI = 1.5;
+
+/**
+ * Levels one purchase gives, paid with every crop of that exotic's type held now.
+ * game: FarmingStuffs("ExoticLVQTY", crops, index) ceil((Log2(crops) / 2 + getLOG(crops)) * (1 + Exotic38 / 100)
+ *   * (1 + LegendPTS_bonus(8) / 100) * (organic ? 1.5 : 1))
+ */
+export const getExoticPurchaseLevels = (crops: number, betterExotic: number, legendBonus: number, isOrganic: boolean) => {
+  const fromCrops = lavaLog2(crops) / 2 + lavaLog(crops);
+  const organicMulti = isOrganic ? EXOTIC_ORGANIC_LEVELS_MULTI : 1;
+  const levels = Math.ceil(fromCrops * (1 + betterExotic / 100) * (1 + legendBonus / 100) * organicMulti);
+  const breakdown = createBreakdown('Levels a purchase gives', levels, [
+    flat('From crops held', fromCrops, { note: `${notateNumber(crops, 'Big')} crops` }),
+    multiplier('Better Exotic (Exotic)', 1 + betterExotic / 100),
+    multiplier(sourceName('Legend talent', 'Buy_One_Get_One_Free'), 1 + legendBonus / 100),
+    multiplier('Organic label', organicMulti)
+  ], { combine: 'product', round: 'ceil' });
+  return { crops, levels, breakdown };
+};
 
 const EXOTIC_MARKET_WEEK_SECONDS = 604_800;
 

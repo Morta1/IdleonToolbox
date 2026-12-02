@@ -5,6 +5,7 @@ import React, { useContext, useState } from 'react';
 import { AppContext } from '@components/common/context/AppProvider';
 import { EXOTIC_MARKET_RETURN_LOOKAHEAD, getExoticMarketReturnWeeks, getExoticMarketRotations } from '@parsers/world-6/farming';
 import ExoticReturnsIn from './ExoticReturnsIn';
+import { PER_PURCHASE_NOTE, PurchaseLevels } from './ExoticMarket';
 import useFormatDate from '@hooks/useFormatDate';
 import Toolbar from '@components/common/Toolbar';
 import useToolbarState from '@hooks/useToolbarState';
@@ -14,6 +15,7 @@ import ItemCard from '@components/common/cards/ItemCard';
 import DataTable from '@components/common/DataTable';
 import GameIcon from '@components/common/GameIcon';
 import { isSectionFailed } from '@components/common/styles';
+import InfoButton from '@components/common/InfoButton';
 
 const ROTATION_TOOLBAR = { weeks: 10, view: 'table' };
 const WEEKS = [10, 20, 30, 40, 50];
@@ -117,7 +119,7 @@ const WeekTables = ({ rotations, returnsIn, isMatch, sectionFailed, weekDate }) 
   <Box sx={{ containerType: 'inline-size', mt: 2 }}>
     <Box sx={WEEKS_GRID_SX}>
       {rotations.map((rotation) => <Box key={rotation.weekOffset} sx={{ containerType: 'inline-size' }}>
-        <DataTable columns={sectionFailed ? COLUMNS.filter(({ key }) => key !== 'level' && key !== 'bonus') : COLUMNS}
+        <DataTable columns={sectionFailed ? COLUMNS.filter(({ key }) => !SAVE_COLUMNS.includes(key)) : COLUMNS}
                    bands={[{
                      key: rotation.weekOffset,
                      label: weekLabel(rotation),
@@ -145,6 +147,7 @@ const WeekCards = ({ rotations, returnsIn, isMatch, sectionFailed, weekDate }) =
         <Stack direction="row" alignItems="baseline" gap={2} mb={2} flexWrap={'wrap'}>
           <Typography variant={'sectionTitle'} component={'h2'}>{weekLabel(rotation)}</Typography>
           <Typography variant="caption" color="text.secondary">{weekDate(rotation)}</Typography>
+          {sectionFailed ? null : <InfoButton label={weekLabel(rotation)}>{PER_PURCHASE_NOTE}</InfoButton>}
         </Stack>
         <CardGrid size={'m'}>
           {rotation.upgrades.map((upgrade, upgradeIndex) => (
@@ -154,6 +157,7 @@ const WeekCards = ({ rotations, returnsIn, isMatch, sectionFailed, weekDate }) =
                       status={isMatch?.(upgrade) ? 'selected' : undefined} statusLabel={'Matches filter'}
                       footer={<ExoticReturnsIn weeks={returnsIn(upgrade.index, rotation.weekOffset)}/>}>
               {sectionFailed ? null : <ItemCard.Desc text={upgrade.displayText}/>}
+              {sectionFailed ? null : <ItemCard.Facts rows={[['Per purchase', <PurchaseLevels key={'buy'} purchase={upgrade.purchase}/>]]}/>}
             </ItemCard>
           ))}
         </CardGrid>
@@ -176,8 +180,15 @@ const WEEKS_GRID_SX = {
 const WEEK_TABLE_SX = {
   '& tbody td.name, & thead th.name': { whiteSpace: 'nowrap', width: 176 },
   '& td.col-0, & th.col-0': { width: 48 },
-  '& td.col-2, & th.col-2': { width: 96 }
+  '& td.col-2, & th.col-2': { width: 96 },
+  // As narrow as +104 LV, leaving Bonus its room: the heading's i drops under PER PURCHASE
+  '& td.col-3, & th.col-3': { width: 112 },
+  '& thead th.col-3': { whiteSpace: 'normal' },
+  '& thead th.col-3 .head-note': { display: 'inline' }
 };
+
+// Read from the save, so a failed farming section drops them
+const SAVE_COLUMNS = ['level', 'bonus', 'perPurchase'];
 
 const COLUMNS = [
   { key: 'name', label: 'Upgrade', value: upgradeName,
@@ -185,7 +196,10 @@ const COLUMNS = [
   { key: 'level', label: 'Lv', numeric: true, from: { room: 400 }, value: (row) => row.level || 0 },
   { key: 'bonus', label: 'Bonus', from: { room: 520 }, value: (row) => gameLines(row.displayText ?? '').join(' ') },
   { key: 'returnsIn', label: 'Returns in', numeric: true, phone: true, value: (row) => row.returnsIn,
-    render: (row) => (row.returnsIn === null ? `${EXOTIC_MARKET_RETURN_LOOKAHEAD}w+` : `${row.returnsIn}w`) }
+    render: (row) => (row.returnsIn === null ? `${EXOTIC_MARKET_RETURN_LOOKAHEAD}w+` : `${row.returnsIn}w`) },
+  // A phone keeps it in the row's details: beside the name and Returns in, long names would wrap
+  { key: 'perPurchase', label: 'Per purchase', info: PER_PURCHASE_NOTE, numeric: true, from: { room: 480 }, value: (row) => row.purchase?.levels ?? 0,
+    render: (row) => <PurchaseLevels purchase={row.purchase}/> }
 ];
 
 export default ExoticMarketRotation;

@@ -15,7 +15,8 @@ import CardGrid from '@components/common/cards/CardGrid';
 import ItemCard from '@components/common/cards/ItemCard';
 import StatTile from '@components/common/cards/StatTile';
 import GameIcon from '@components/common/GameIcon';
-import StatusText from '@components/common/StatusText';
+import InfoButton from '@components/common/InfoButton';
+import { Breakdown } from '@components/common/Breakdown/Breakdown';
 import Timer from '@components/common/Timer';
 import Toolbar from '@components/common/Toolbar';
 import useToolbarState from '@hooks/useToolbarState';
@@ -78,7 +79,8 @@ const Market = ({ market }) => {
         displayText,
         x2,
         returnWeeks,
-        index
+        index,
+        purchase
       },
       marketIndex
     ) => {
@@ -95,7 +97,12 @@ const Market = ({ market }) => {
                                max={<>{effectText(maxValue)}<Box component={'span'} sx={{ color: 'text.secondary' }}>
                                  {` · ${formatNum(percentOfCap ?? 0, 'pct')}`}
                                </Box></>}/>
-          : <ItemCard.Facts rows={[['Effect', `${effectText(value)}, no cap`]]}/>}
+          : null}
+        <ItemCard.Facts rows={[
+          isCapped ? null : ['Effect', `${effectText(value)}, no cap`],
+          ['Crops held', formatNum(purchase?.crops ?? 0, 'whole')],
+          ['Per purchase', <PurchaseLevels key={'buy'} purchase={purchase}/>]
+        ]}/>
         <ItemCard.Desc text={displayText}/>
         <HiddenCapLine system={'exotic'} index={index} name={title}/>
       </ItemCard>;
@@ -133,7 +140,10 @@ const Market = ({ market }) => {
           </Stack>
 
           <Stack gap={1.5}>
-            <Typography variant={'sectionTitle'} component={'h2'}>Off rotation</Typography>
+            <Stack direction={'row'} alignItems={'center'} gap={0.5}>
+              <Typography variant={'sectionTitle'} component={'h2'}>Off rotation</Typography>
+              <InfoButton label={'Off rotation'}>{PER_PURCHASE_NOTE}</InfoButton>
+            </Stack>
             <Toolbar state={toolbar} defaults={EXOTIC_TOOLBAR} onChange={setToolbar} onReset={resetToolbar}
                      total={offRotation?.length ?? 0} shown={offRotation?.length ?? 0} noun={'upgrades'}>
               <Toolbar.Sort options={SORTS}/>
@@ -147,5 +157,13 @@ const Market = ({ market }) => {
     </Stack>
   );
 };
+
+// Off rotation and later weeks count the crops held today, not what that week will find
+export const PER_PURCHASE_NOTE = 'Per purchase counts the crops you hold now. More crops, or a higher Better Exotic, by then give more levels.';
+
+// The levels one purchase gives with the crops held now, as the game's card prints them (+12 LV)
+export const PurchaseLevels = ({ purchase }) => <Breakdown asValue data={purchase?.breakdown}>
+  {`+${formatNum(purchase?.levels ?? 0, 'whole')} LV`}
+</Breakdown>;
 
 export default Market;
