@@ -81,6 +81,9 @@ const parseKangaroo = (account: any) => {
   // The bank converts into fish caught too, and the game opens upgrades from that (N.js RooCatchREQ conversion)
   const fishCaught = progress == null ? undefined : progress + pendingFish;
 
+  const respec = getBestRespec(account);
+  const currentDiscount = Math.max(1, getResetBonuses(account, 2));
+
   const upgrades = poppyBonuses.map((upgrade, i) => {
     const base = i === 0 ? 1 + (account?.accountOptions?.[OPT.kangarooTastyFishbaitLevel] ?? 0) : 1;
     const commonFactor = base
@@ -108,6 +111,8 @@ const parseKangaroo = (account: any) => {
     return {
       ...upgrade,
       cost,
+      // What it costs after respeccing every reset point into Cheaper and Other, when that is cheaper
+      respecCost: respec && respec.discount > currentDiscount ? cost * currentDiscount / respec.discount : null,
       level,
       nextLvReq,
       desc: newDesc,
@@ -250,8 +255,29 @@ const parseKangaroo = (account: any) => {
     shinyRatePercent,
     fishCaught,
     unspentResetPoints,
-    nextResetPoints
+    nextResetPoints,
+    respec
   }
+}
+
+// game: with 1 Megafish, Poppy's reset menu has a free button that returns every spent reset point (N.js: OLA[290] +=
+// OLA[291 + r], OLA[291 + r] = 0). Upgrades cost / ((1 + 0.15 Cheaper) * (1 + 0.04 Other)), the Other part only while
+// Cheaper > 0, and the Other spiral opens at Megafish 3. The product peaks at Cheaper = (N + 1/0.04 - 1/0.15) / 2.
+const getBestRespec = (account: any) => {
+  if (getMegaFish(account, 0) < 1) return null;
+  const points = [290, 291, 292, 293, 294, 295]
+    .reduce((sum, index) => sum + (account?.accountOptions?.[index] ?? 0), 0);
+  if (!(points > 0)) return null;
+  const otherOpen = getMegaFish(account, 2) > 0;
+  const discountAt = (cheaper: number) => (1 + 0.15 * cheaper) * (cheaper > 0 && otherOpen ? 1 + 0.04 * (points - cheaper) : 1);
+  let cheaper = points;
+  if (otherOpen) {
+    const peak = Math.round((points + 1 / 0.04 - 1 / 0.15) / 2);
+    cheaper = [peak - 1, peak, peak + 1]
+      .map((value) => Math.min(points, Math.max(1, value)))
+      .reduce((best, value) => discountAt(value) > discountAt(best) ? value : best);
+  }
+  return { cheaper, other: points - cheaper, discount: discountAt(cheaper) };
 }
 
 const formatDescription = (account: any, level: any, desc: any, upgradesIndex: any, i: any, data: any) => {

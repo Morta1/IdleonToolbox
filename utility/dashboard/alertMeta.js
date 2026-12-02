@@ -336,7 +336,8 @@ export const alertMeta = {
         unit: '%'
       },
       fisherooReset: { label: 'Fisheroo Reset affordable' },
-      greatestCatch: { label: 'Greatest Catch affordable' }
+      greatestCatch: { label: 'Greatest Catch affordable' },
+      respecCost: { label: 'Count a reset point respec', help: 'Uses the cost after the free respec in the Poppy menu puts every reset point into All upgrades cheaper and Other reset bonuses. Needs 1 Megafish.' }
     }
   },
 
@@ -1345,8 +1346,8 @@ export const alertMeta = {
   // Timers: Clickers
   'timers.Clickers.featherRestart': { label: 'Feather Restart', icon: 'etc/Owl_4', page: { pathname: '/account/clickers/owl', label: 'Owl' }, unit: 'Orion', options: {} },
   'timers.Clickers.megaFeatherRestart': { label: 'Megafeather Restart', icon: 'etc/Owl_8', page: { pathname: '/account/clickers/owl', label: 'Owl' }, unit: 'Orion', options: {} },
-  'timers.Clickers.fisherooReset': { label: 'Fisheroo Reset', icon: 'etc/KUpga_6', page: { pathname: '/account/clickers/kangaroo', label: 'Kangaroo' }, unit: 'Poppy', options: {} },
-  'timers.Clickers.greatestCatch': { label: 'Greatest Catch', icon: 'etc/KUpga_11', page: { pathname: '/account/clickers/kangaroo', label: 'Kangaroo' }, unit: 'Poppy', options: {} },
+  'timers.Clickers.fisherooReset': { label: 'Fisheroo Reset', icon: 'etc/KUpga_6', page: { pathname: '/account/clickers/kangaroo', label: 'Kangaroo' }, unit: 'Poppy', options: { respecCost: { label: 'Count a reset point respec', help: 'Uses the cost after the free respec in the Poppy menu puts every reset point into All upgrades cheaper and Other reset bonuses. Needs 1 Megafish.' } } },
+  'timers.Clickers.greatestCatch': { label: 'Greatest Catch', icon: 'etc/KUpga_11', page: { pathname: '/account/clickers/kangaroo', label: 'Kangaroo' }, unit: 'Poppy', options: { respecCost: { label: 'Count a reset point respec', help: 'Uses the cost after the free respec in the Poppy menu puts every reset point into All upgrades cheaper and Other reset bonuses. Needs 1 Megafish.' } } },
   'timers.Clickers.megaFleshRestart': { label: 'Megaflesh Restart', icon: 'etc/Bubbo_Upgrade_8', page: { pathname: '/account/clickers/bubba', label: 'Bubba' }, unit: 'Bubba', options: {} },
   'timers.Clickers.smokerMax': { label: 'Smoker at max quality', icon: 'data/BubbaSmokedmeat4', page: { pathname: '/account/clickers/bubba', label: 'Bubba' }, unit: 'Bubba', options: {} },
 

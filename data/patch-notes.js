@@ -5,6 +5,15 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.22',
+    'gameVer': '2.3.561',
+    'date': '02/12/2026',
+    'features': [
+      'Poppy: Greatest Catch and Fisheroo Reset show their cost after a respec that puts every reset point into All upgrades cheaper and Other reset bonuses, and the dashboard alert and timers can count it'
+    ],
+    'fixes': []
+  },
+  {
     'ver': '4.0.21',
     'gameVer': '2.3.561',
     'date': '01/12/2026',

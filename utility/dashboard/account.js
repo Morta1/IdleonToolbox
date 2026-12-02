@@ -700,14 +700,16 @@ export const getWorld2Alerts = (account, fields, options, characters) => {
     }) => name === 'Fisheroo_Reset' && unlocked);
     // `totalFish` counts the fish banked since the last Poppy visit; the raw counter only moves
     // when the player opens the Poppy menu in game, so it under-reports for days at a time.
-    if (options?.kangaroo?.fisherooReset?.checked && fisherooReset && account?.kangaroo?.totalFish >= fisherooReset?.cost) {
+    // With the respec option, the cost after Poppy's free respec into the discount spirals (null when it saves nothing)
+    const kangarooCost = (upgrade) => (options?.kangaroo?.respecCost?.checked ? upgrade?.respecCost : null) ?? upgrade?.cost;
+    if (options?.kangaroo?.fisherooReset?.checked && fisherooReset && account?.kangaroo?.totalFish >= kangarooCost(fisherooReset)) {
       kangaroo.fisherooReset = true;
     }
     const greatestCatch = account?.kangaroo?.upgrades?.find(({
       unlocked,
       name
     }) => name === 'Greatest_Catch' && unlocked);
-    if (options?.kangaroo?.greatestCatch?.checked && greatestCatch && account?.kangaroo?.totalFish >= greatestCatch?.cost) {
+    if (options?.kangaroo?.greatestCatch?.checked && greatestCatch && account?.kangaroo?.totalFish >= kangarooCost(greatestCatch)) {
       kangaroo.greatestCatch = true;
     }
     if (Object.keys(kangaroo).length > 0) {

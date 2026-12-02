@@ -90,8 +90,11 @@ export const useTimerRows = ({ characters, account, lastUpdated, trackers, bookA
   // `totalFish` includes the fish banked since the last Poppy visit. Using the raw `fish` counter
   // froze these timers, because it only moves when the player opens the Poppy menu in game.
   const kangarooFish = account?.kangaroo?.totalFish;
-  const nextFisherooReset = now + (account?.kangaroo?.upgrades?.[6]?.cost - kangarooFish) / account?.kangaroo?.fishRate * 60 * 1000;
-  const nextGreatestCatch = now + (account?.kangaroo?.upgrades?.[11]?.cost - kangarooFish) / account?.kangaroo?.fishRate * 60 * 1000;
+  // With the respec option, the cost after Poppy's free respec into the discount spirals (null when it saves nothing)
+  const kangarooCost = (index, tracker) => (trackers?.Clickers?.[tracker]?.options?.find(({ name }) => name === 'respecCost')?.checked
+    ? account?.kangaroo?.upgrades?.[index]?.respecCost : null) ?? account?.kangaroo?.upgrades?.[index]?.cost;
+  const nextFisherooReset = now + (kangarooCost(6, 'fisherooReset') - kangarooFish) / account?.kangaroo?.fishRate * 60 * 1000;
+  const nextGreatestCatch = now + (kangarooCost(11, 'greatestCatch') - kangarooFish) / account?.kangaroo?.fishRate * 60 * 1000;
   const frDuration = getDuration(now, nextFisherooReset);
   const frLongDuration = nextFisherooReset > maxTimeValue || frDuration?.days > 365;
   const gcDuration = getDuration(now, nextGreatestCatch);

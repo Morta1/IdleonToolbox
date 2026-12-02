@@ -100,7 +100,7 @@ const Kangaroo = () => {
                                    titleOf={(entry) => entry?.name}/>}
     </BonusStrip>
     <Tabber tabs={getTabs(PAGES.ACCOUNT['clickers'].categories, 'kangaroo')}>
-      <Upgrades upgrades={kangaroo?.upgrades} failed={failed} fish={kangaroo?.totalFish ?? 0}/>
+      <Upgrades upgrades={kangaroo?.upgrades} failed={failed} fish={kangaroo?.totalFish ?? 0} respec={kangaroo?.respec}/>
       <Upgrades upgrades={kangaroo?.tarUpgrades} isTar failed={failed} tarFish={kangaroo?.totalTarFishOwned ?? 0}/>
       <Stack gap={3}>
         <Box sx={{ containerType: 'inline-size' }}>
