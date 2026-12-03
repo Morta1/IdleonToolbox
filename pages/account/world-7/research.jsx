@@ -28,6 +28,7 @@ const Research = () => {
     occurrencesToBeFound,
     totalOccurrencesFound,
     maxRoll,
+    minRoll,
     rollsPerDay,
     researchEXPmulti,
     researchEXPmultiBreakdown,
@@ -112,11 +113,12 @@ const Research = () => {
         <Stack direction={'row'} gap={1} flexWrap={'wrap'}>
           <StatTile label={'Observations found'} failed={sectionFailed}
                     value={`${formatNum(totalOccurrencesFound ?? 0)} / ${formatNum(occurrencesToBeFound ?? 0)}`}/>
-          <StatTile label={'Max roll'} value={maxRoll ?? 0} kind={'amount'} failed={sectionFailed}/>
+          <StatTile label={'Roll range'} failed={sectionFailed}
+                    value={`${formatNum(minRoll ?? 1)} to ${formatNum(maxRoll ?? 0)}`}/>
           <StatTile label={'Rolls per day'} value={rollsPerDay ?? 3} kind={'amount'} failed={sectionFailed}/>
         </Stack>
         {parseFailed || sectionFailed ? null : <LensHint input={section?.optimizer}/>}
-        {parseFailed ? null : <Observations observations={observations}/>}
+        {parseFailed ? null : <Observations observations={observations} maxRoll={maxRoll}/>}
       </Stack>
       <PostyNotes postyNotes={postyNotes}/>
       {parseFailed || sectionFailed ? null : <Optimizer research={section} squares={gridSquares ?? []}/>}

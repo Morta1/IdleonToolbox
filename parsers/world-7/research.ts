@@ -264,6 +264,8 @@ export const getResearch = (idleonData: any, account: any, characters: any, serv
       unlocked: observationIndex < occurrencesToBeFound,
       name: occurrenceData?.name,
       researchLvReq: occurrenceData?.researchLvReq ?? 0,
+      // game: a roll under Occurrences[i][6] fails, so this is the lowest roll that finds it
+      rollReq: occurrenceData?.threshold ?? 0,
       description: occurrenceData?.description,
       mapName,
       mapMob,
