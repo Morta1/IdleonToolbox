@@ -5,6 +5,15 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.23',
+    'gameVer': '2.3.561',
+    'date': '03/12/2026',
+    'features': [
+      'Bubba: the Megaflesh card shows its cost with Rizz emulsified, and the Megaflesh Restart timer can count it. The Poppy respec cost gets its own section'
+    ],
+    'fixes': []
+  },
+  {
     'ver': '4.0.22',
     'gameVer': '2.3.561',
     'date': '02/12/2026',

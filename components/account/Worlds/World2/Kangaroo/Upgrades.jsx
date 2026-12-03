@@ -1,4 +1,3 @@
-import { Stack, Typography } from '@mui/material';
 import { cleanUnderscore, formatNum } from '@utility/helpers';
 import { formatGame } from '@utility/gameNotation';
 import CardGrid from '@components/common/cards/CardGrid';
@@ -11,13 +10,11 @@ const costText = (key) => (value) => formatGame(Math.ceil(value), key, { whole: 
 // Fisheroo Reset and Greatest Catch: the buys worth a respec of every reset point into the discount spirals
 const RESPEC_UPGRADES = [6, 11];
 
-const RespecCost = ({ respec, cost, fish }) => <Stack gap={0.5}>
-  <Typography variant={'body2'} color={'text.secondary'}>
-    After respec: {formatNum(respec.cheaper, 'whole')} Cheaper{respec.other > 0 ? ` / ${formatNum(respec.other, 'whole')} Other` : ''}
-  </Typography>
+const RespecCost = ({ respec, cost, fish }) => <ItemCard.Section
+  label={`After respec: ${formatNum(respec.cheaper, 'whole')} Cheaper${respec.other > 0 ? ` / ${formatNum(respec.other, 'whole')} Other` : ''}`}>
   <ItemCard.Cost icon={'data/RooReset2.png'} iconAlt={'All upgrades cheaper spiral'} need={cost} have={fish}
                  format={costText('Summoning.RooCost')}/>
-</Stack>;
+</ItemCard.Section>;
 
 const Upgrades = ({ upgrades, isTar, failed, fish, tarFish, respec }) => <CardGrid size={'m'}>
   {(upgrades ?? []).map(({ name, desc, level, cost, respecCost, unlocked, x3 }, index) => <ItemCard key={index}

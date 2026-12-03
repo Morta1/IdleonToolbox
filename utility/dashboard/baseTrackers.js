@@ -1110,7 +1110,7 @@ export const baseTrackers = {
       megaFeatherRestart: { checked: true, options: [] },
       fisherooReset: { checked: true, options: [{ name: 'respecCost', checked: false }], category: 'Poppy' },
       greatestCatch: { checked: true, options: [{ name: 'respecCost', checked: false }] },
-      megaFleshRestart: { checked: true, options: [], category: 'Bubba' },
+      megaFleshRestart: { checked: true, options: [{ name: 'emulsifiedRizz', checked: false }], category: 'Bubba' },
       smokerMax: { checked: true, options: [] },
     },
     'World 3': {

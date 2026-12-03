@@ -13,9 +13,18 @@ const smokerFacts = (smokerSeconds) => <ItemCard.Facts rows={[
 
 // The level is the game's (bought plus prestige levels); the cap and the cost read the bought ones. A locked upgrade waits
 // on the page's next upgrade (the meat made unlocks the next type), so it carries no cost, nor does a maxed one.
+const meatCost = (need, meatSlices) => <ItemCard.Cost icon={'etc/Bubba_0.png'} iconAlt={'Meat slices'}
+                                                     need={need} have={meatSlices}
+                                                     game={'Bubbastuff.UpgCost'}/>;
+
+// Megaflesh: what it costs after a free double tap emulsifies Rizz (null when it already is, or can't be)
+const EmulsifiedCost = ({ cost, meatSlices }) => <ItemCard.Section label={'With Rizz emulsified'}>
+  {meatCost(cost, meatSlices)}
+</ItemCard.Section>;
+
 const Upgrades = ({ upgrades, failed, meatSlices, smokerSeconds = 0 }) => <CardGrid size={'m'}>
   {(upgrades ?? []).map((upgrade, index) => {
-    const { name, description, realLV, maxLevel, cost, unlocked } = upgrade;
+    const { name, description, realLV, maxLevel, cost, emulsifiedCost, unlocked } = upgrade;
     const status = failed ? undefined : upgradeStatus(upgrade);
     return <ItemCard key={index}
                      icon={`etc/Bubbo_Upgrade_${index}.png`}
@@ -23,9 +32,10 @@ const Upgrades = ({ upgrades, failed, meatSlices, smokerSeconds = 0 }) => <CardG
                      level={failed ? undefined : { value: realLV ?? 0, max: maxLevel ?? undefined }}
                      status={status}
                      footer={failed || status ? null
-                       : <ItemCard.Cost icon={'etc/Bubba_0.png'} iconAlt={'Meat slices'}
-                                        need={cost} have={meatSlices}
-                                        game={'Bubbastuff.UpgCost'}/>}>
+                       : <>
+                         {meatCost(cost, meatSlices)}
+                         {emulsifiedCost != null ? <EmulsifiedCost cost={emulsifiedCost} meatSlices={meatSlices}/> : null}
+                       </>}>
       <ItemCard.Desc text={cleanUnderscore(description ?? '').split('\n')}/>
       {!failed && unlocked && index === SMOKER_UPGRADE ? smokerFacts(smokerSeconds) : null}
     </ItemCard>;

@@ -82,7 +82,10 @@ export const useTimerRows = ({ characters, account, lastUpdated, trackers, bookA
   const nextCompanionClaim = getNextCompanionClaim(account);
   const nextFeatherRestart = now + (account?.owl?.upgrades?.[4]?.cost - account?.owl?.feathers) / account?.owl?.featherRate * 1000;
   const nextMegaFeatherRestart = now + (account?.owl?.upgrades?.[8]?.cost - account?.owl?.feathers) / account?.owl?.featherRate * 1000;
-  const nextMegaFleshRestart = now + (account?.bubba?.upgrades?.[8]?.cost - account?.bubba?.meatSlices) / account?.bubba?.meatsliceRate * 60 * 1000;
+  // With the Rizz option, the Megaflesh cost after emulsifying Rizz (null when it already is, or can't be)
+  const megafleshCost = (trackers?.Clickers?.megaFleshRestart?.options?.find(({ name }) => name === 'emulsifiedRizz')?.checked
+    ? account?.bubba?.upgrades?.[8]?.emulsifiedCost : null) ?? account?.bubba?.upgrades?.[8]?.cost;
+  const nextMegaFleshRestart = now + (megafleshCost - account?.bubba?.meatSlices) / account?.bubba?.meatsliceRate * 60 * 1000;
   const fDuration = getDuration(now, nextFeatherRestart);
   const fLongDuration = nextFeatherRestart > maxTimeValue || fDuration?.days > 365;
   const mfDuration = getDuration(now, nextMegaFeatherRestart);

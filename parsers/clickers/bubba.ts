@@ -17,6 +17,12 @@ const MAX_UPGRADE_TYPES = 28;
 // Bubba Boon (upgrade 3): its level unlocks Bubba's IdleOn bonuses one by one
 const BUBBA_BOON = 3;
 export const SMOKER_UPGRADE = 15;
+// The upgrade that buys the next Megaflesh, resetting the run
+const MEGAFLESH_UPGRADE = 8;
+// Charisma attribute that makes every upgrade cheaper
+const RIZZ = 1;
+// game: emulsifying a Charisma attribute (double tap, 3x) opens with the 6th Megaflesh, MegafleshOwned(5)
+const EMULSIFY_MEGAFLESH = 5;
 
 // Minehead opponent whose bonus makes every Bubba upgrade cheaper
 const MINEHEAD_BUBBA_COST_BONUS = 5;
@@ -56,6 +62,10 @@ const getTotalUpgTypesAvailable = (rawBubba: any) => {
 const parseBubba = (rawBubba: any, account: any) => {
   const totalUpgTypesAvailable = getTotalUpgTypesAvailable(rawBubba);
   const megafleshOwned = rawBubba?.[1]?.[8] || 0;
+  // A free double tap emulsifies Rizz right before the buy, so the Megaflesh also gets a cost with Rizz at 3x
+  const canEmulsifyRizz = getMegafleshOwned(rawBubba, EMULSIFY_MEGAFLESH) > 0
+    && (rawBubba?.[3]?.[RIZZ] || 0) > 0
+    && rawBubba?.[0]?.[15] !== RIZZ + 1;
   const upgrades = bubbaUpgrades.map((upgrade, index) => {
     const level = rawBubba?.[1]?.[index] || 0;
     // game: an upgrade buys while Bubba[1][n] < BubbaUpg[n][4], 999 meaning no cap
@@ -68,6 +78,7 @@ const parseBubba = (rawBubba: any, account: any) => {
       prestige: rawBubba?.[2]?.[index] || 0,
       realLV: getRealLV(rawBubba, index),
       cost: getUpgradeCost(rawBubba, account, index),
+      emulsifiedCost: index === MEGAFLESH_UPGRADE && canEmulsifyRizz ? getUpgradeCost(rawBubba, account, index, true) : null,
       bonus: getTotUpgBonus(rawBubba, index),
       description: formatUpgradeDescription(rawBubba, index),
       unlocked: index < totalUpgTypesAvailable
@@ -243,7 +254,7 @@ const getBubbaBonusesObject = (rawBubba: any, account: any) => {
 };
 
 // game: "UpgCost"
-const getUpgradeCost = (rawBubba: any, account: any, upgradeIndex: any) => {
+const getUpgradeCost = (rawBubba: any, account: any, upgradeIndex: any, rizzEmulsified = false) => {
   const level = rawBubba?.[1]?.[upgradeIndex] || 0;
   const upgrade = bubbaUpgrades?.[upgradeIndex];
   const x1 = upgrade?.x1 || 0;
@@ -254,7 +265,7 @@ const getUpgradeCost = (rawBubba: any, account: any, upgradeIndex: any) => {
   const costReduction4 = 1 / (1 + getTotUpgBonus(rawBubba, 4) / 100);
   const costReduction18 = 1 / (1 + getTotUpgBonus(rawBubba, 18) / 100);
   const costReduction26 = 1 / (1 + getTotUpgBonus(rawBubba, 26) / 100);
-  const costReductionCharisma = 1 / (1 + getCharismaBonus(rawBubba, 1) / 100);
+  const costReductionCharisma = 1 / (1 + getCharismaBonus(rawBubba, RIZZ, rizzEmulsified) / 100);
   // game: MenagerieStuff("BubbaCheapener", t, 0)
   const menagerieCheapener = getClickerCheapener(account, BUBBA_CHEAPENER_BOOST, upgradeIndex);
   const costReductionEventShop = 1 / (1 + getEventShopBonus(account, 58));
@@ -310,12 +321,12 @@ const getTotalQTYofLVs = (rawBubba: any) => {
 };
 
 // game: "CharismaBonus"
-const getCharismaBonus = (rawBubba: any, traitIndex: any) => {
+const getCharismaBonus = (rawBubba: any, traitIndex: any, emulsified = false) => {
   const charismaData = generalSpelunky?.[37] || []; // Charisma bonus values
   const selectedTrait = rawBubba?.[0]?.[15] || 0;
   const charismaLevel = rawBubba?.[3]?.[traitIndex] || 0;
   const charismaValue = parseFloat(charismaData?.[traitIndex] || '0');
-  const isSelected = Math.round(traitIndex + 1) === selectedTrait;
+  const isSelected = emulsified || Math.round(traitIndex + 1) === selectedTrait;
   const totUpgBonus13 = getTotUpgBonus(rawBubba, 13);
 
   if (isSelected) {

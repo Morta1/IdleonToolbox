@@ -1348,7 +1348,7 @@ export const alertMeta = {
   'timers.Clickers.megaFeatherRestart': { label: 'Megafeather Restart', icon: 'etc/Owl_8', page: { pathname: '/account/clickers/owl', label: 'Owl' }, unit: 'Orion', options: {} },
   'timers.Clickers.fisherooReset': { label: 'Fisheroo Reset', icon: 'etc/KUpga_6', page: { pathname: '/account/clickers/kangaroo', label: 'Kangaroo' }, unit: 'Poppy', options: { respecCost: { label: 'Count a reset point respec', help: 'Uses the cost after the free respec in the Poppy menu puts every reset point into All upgrades cheaper and Other reset bonuses. Needs 1 Megafish.' } } },
   'timers.Clickers.greatestCatch': { label: 'Greatest Catch', icon: 'etc/KUpga_11', page: { pathname: '/account/clickers/kangaroo', label: 'Kangaroo' }, unit: 'Poppy', options: { respecCost: { label: 'Count a reset point respec', help: 'Uses the cost after the free respec in the Poppy menu puts every reset point into All upgrades cheaper and Other reset bonuses. Needs 1 Megafish.' } } },
-  'timers.Clickers.megaFleshRestart': { label: 'Megaflesh Restart', icon: 'etc/Bubbo_Upgrade_8', page: { pathname: '/account/clickers/bubba', label: 'Bubba' }, unit: 'Bubba', options: {} },
+  'timers.Clickers.megaFleshRestart': { label: 'Megaflesh Restart', icon: 'etc/Bubbo_Upgrade_8', page: { pathname: '/account/clickers/bubba', label: 'Bubba' }, unit: 'Bubba', options: { emulsifiedRizz: { label: 'Count Rizz emulsified', help: 'Uses the Megaflesh cost after a double tap emulsifies Rizz right before buying, so its cost cut is 3x. Needs 6 Megaflesh.' } } },
   'timers.Clickers.smokerMax': { label: 'Smoker at max quality', icon: 'data/BubbaSmokedmeat4', page: { pathname: '/account/clickers/bubba', label: 'Bubba' }, unit: 'Bubba', options: {} },
 
   // Timers: World 3
