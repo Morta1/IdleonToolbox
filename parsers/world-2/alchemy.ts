@@ -830,6 +830,9 @@ const LIQUID_RATE_VOTE_INDEX = 12;
 const VIADUCT_LAB_INDEX = 6;
 const LIQUID_RATE_SALT_LICK_INDEX = 5;
 
+// game: CauldronStats("ResearchSpeed") for a character on a liquid job: Alchemy level only, none of the brew speed bonuses
+const getLiquidBrewSpeed = (character: any) => Math.pow(2 * ((character?.skillsInfo?.alchemy?.level ?? 0) + 2), 0.65);
+
 export const applyLiquidRates = (account: any, characters: any) => {
   const alchemyLevel = Math.max(0, ...(characters ?? []).map((character: any) => character?.skillsInfo?.alchemy?.level ?? 0));
   const vialRegen = getVialsBonusByStat(account?.alchemy?.vials, 'LiquidRegen');
@@ -850,7 +853,7 @@ export const applyLiquidRates = (account: any, characters: any) => {
     const brewers = (account?.alchemy?.p2w?.liquids?.[index]?.players ?? [])
       .map(({ index: playerIndex }: any) => characters?.find(({ playerId }: any) => playerId === playerIndex))
       .filter(Boolean)
-      .map((character: any) => ({ character, ...getCharacterBrewSpeed(character, account, characters) }));
+      .map((character: any) => ({ character, value: getLiquidBrewSpeed(character) }));
     const brewSpeed = brewers.reduce((sum: number, { value }: any) => sum + value, 0);
     const tankMulti = bleached > index ? (account?.accountOptions?.[OPT.dragonicCauldrons] > index ? 1.95 : 1.5) : 1;
     const value = tankMulti

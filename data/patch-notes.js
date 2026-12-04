@@ -5,6 +5,15 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.24',
+    'gameVer': '2.3.561',
+    'date': '04/12/2026',
+    'features': [],
+    'fixes': [
+      'Alchemy: liquid per hour now counts each brewing character at the in-game liquid rate instead of their full brew speed'
+    ]
+  },
+  {
     'ver': '4.0.23',
     'gameVer': '2.3.561',
     'date': '03/12/2026',
