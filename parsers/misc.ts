@@ -972,6 +972,7 @@ export const getGiantMobChance = (character: any, account: any) => {
   return {
     chance,
     giantsAlreadySpawned,
+    giantsKilledThisWeek: account?.accountOptions?.[OPT.giantsKilledThisWeek] ?? 0,
     crescentShrineBonus,
     giantMobVial,
     glitterbugPrayer

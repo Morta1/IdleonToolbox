@@ -10,7 +10,8 @@ export const patchNotes = [
     'date': '04/12/2026',
     'features': [],
     'fixes': [
-      'Alchemy: liquid per hour now counts each brewing character at the in-game liquid rate instead of their full brew speed'
+      'Alchemy: liquid per hour now counts each brewing character at the in-game liquid rate instead of their full brew speed',
+      'General: Giant mob chance now shows every Giant killed this week, and its breakdown shows how many made spawns rarer'
     ]
   },
   {

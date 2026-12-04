@@ -5,7 +5,7 @@ import { calcStatueLevels } from '@parsers/world-1/statues';
 import { calcShrineLevels } from '@parsers/world-3/shrines';
 import { calcBubbleLevels } from '@parsers/world-2/alchemy';
 import { getGiantMobChance, getLifetimeStat, LIFETIME_STATS } from '@parsers/misc';
-import { createBreakdown, flatLines } from '@parsers/breakdown';
+import { createBreakdown, flatLines, listGroup } from '@parsers/breakdown';
 import Panel from '@components/common/cards/Panel';
 import GameIcon from '@components/common/GameIcon';
 import ShortAmount from '@components/common/ShortAmount';
@@ -33,18 +33,30 @@ const Totals = ({ account, characters, failedOf = () => false }) => {
   const giantMob = characters?.length && !giantFailed ? getGiantMobChance(characters[0], account) : null;
   const giantText = giantMob?.chance > 0 ? formatNum(giantMob.chance, 'odds') : '-';
   // Its sources are a list, so a breakdown (Info board step 5), headed with the row's own odds
-  const giantBreakdown = giantMob?.chance > 0 ? createBreakdown('Giant mob chance', giantText, flatLines([
-    { name: 'Crescent Shrine', value: giantMob?.crescentShrineBonus ?? 0, formatted: `+${pct(giantMob?.crescentShrineBonus)}` },
-    { name: 'Shaved Ice vial', value: giantMob?.giantMobVial ?? 0, formatted: `+${pct(giantMob?.giantMobVial)}` },
-    giantMob?.glitterbugPrayer > 0
-      ? { name: 'Glitterbug prayer', value: -giantMob.glitterbugPrayer, formatted: `-${pct(giantMob.glitterbugPrayer)}` }
-      : null
-  ].filter(Boolean)), { combine: 'list' }) : null;
+  // The odds count only the Giants that made spawns rarer; the week's kills sit in their own group, apart from the
+  // percent sources. A Giant counts toward the odds when it spawns, so the saved count never goes below 0.
+  const giantsKilled = giantMob?.giantsKilledThisWeek ?? 0;
+  const giantsRarer = giantMob?.giantsAlreadySpawned ?? 0;
+  const giantsSaved = Math.max(0, giantsKilled - giantsRarer);
+  const giantsGroup = listGroup('Giants killed this week', flatLines([
+    { name: 'Made spawns rarer', value: giantsRarer, formatted: formatNum(giantsRarer) },
+    giantsSaved > 0 ? { name: 'Saved by Big Game Hunter', value: giantsSaved, formatted: formatNum(giantsSaved) } : null
+  ].filter(Boolean)), { formatted: formatNum(giantsKilled) });
+  const giantBreakdown = giantMob?.chance > 0 ? createBreakdown('Giant mob chance', giantText, [
+    giantsGroup,
+    ...flatLines([
+      { name: 'Crescent Shrine', value: giantMob?.crescentShrineBonus ?? 0, formatted: `+${pct(giantMob?.crescentShrineBonus)}` },
+      { name: 'Shaved Ice vial', value: giantMob?.giantMobVial ?? 0, formatted: `+${pct(giantMob?.giantMobVial)}` },
+      giantMob?.glitterbugPrayer > 0
+        ? { name: 'Glitterbug prayer', value: -giantMob.glitterbugPrayer, formatted: `-${pct(giantMob.glitterbugPrayer)}` }
+        : null
+    ].filter(Boolean))
+  ], { combine: 'list' }) : null;
 
   return <Panel title={'Totals'}>
     {totals.map(([name, iconName, value]) => <Panel.Row key={name} icon={icon(iconName)} name={name} value={value} sx={ROW_SX}/>)}
     {account?.finishedWorlds?.World2 ? <Panel.Row icon={icon('Prayer5')} name={'Giant mob chance'} sx={ROW_SX}
-                                                  sub={giantMob ? `${formatNum(giantMob?.giantsAlreadySpawned ?? 0)} spawned this week` : undefined}
+                                                  sub={giantMob ? `${formatNum(giantMob?.giantsKilledThisWeek ?? 0)} killed this week` : undefined}
                                                   value={giantBreakdown
                                                     ? <Breakdown asValue data={giantBreakdown} title={'Giant mob chance'}>{giantText}</Breakdown>
                                                     : giantText}/> : null}
