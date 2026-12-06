@@ -44,6 +44,8 @@ const TALENTS = [
   ["Death_Bringer", "APOCALYPSE_WOW", 209, 1.3527508090614886],
   ["Siege_Breaker", "UNENDING_LOOT_SEARCH", 325, 60.38610038610039],
   ["Siege_Breaker", "EXPERTLY_SAILED", 326, 47.01298701298701],
+  // Added with the Sailing optimizer (captain EXP multi): pinned to the fixture's own value with Nine active.
+  ["Siege_Breaker", "CAPTAIN_PEPTALK", 327, 62.721382289416844],
   ["Siege_Breaker", "ARCHLORD_OF_THE_PIRATES", 328, 4.589341692789969],
   ["Beast_Master", "SHINING_BEACON_OF_EGG", 372, 74.87437185929649],
   ["Wind_Walker", "CURVITURE_OF_THE_PAW", 373, 1.9029702970297029],

@@ -100,12 +100,21 @@ const upgradeCost = (title, level, step, upgrade, key, resource, breakpointResou
     {breakpointResource ? treasureCost(breakpointResource) : null}
   </Stack>;
 };
-const upgradeNext = (title, value, next, key) => <Stack gap={0.75} sx={UPGRADE_SX}>
+const upgradeNext = (title, value, next, key, note) => <Stack gap={0.75} sx={UPGRADE_SX}>
   <Typography variant={'groupLabel'} color={'text.secondary'}>{`${title} next level`}</Typography>
   <Typography variant={'body2'} component={'div'} sx={{ fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>
     {`${formatGame(value ?? 0, key)} → ${formatGame(next ?? 0, key)}`}
   </Typography>
+  {note}
 </Stack>;
+// game: a trip never takes less than the minimum travel time, so speed past distance / that time is wasted on this island
+const speedCapNote = (speed, island, minimumTravelTime, travelText) => {
+  if (!island?.distance || !minimumTravelTime || (speed ?? 0) < island.distance * 60 / minimumTravelTime) return null;
+  return <Stack direction={'row'} gap={0.5} alignItems={'center'}>
+    <Typography variant={'body2'} color={'text.secondary'}>No gain at this island</Typography>
+    <InfoButton label={'No gain at this island'}>{`This boat already reaches ${cleanUnderscore(island.name)} in the minimum travel time (${travelText}), so more speed only helps on a farther island.`}</InfoButton>
+  </Stack>;
+};
 // The footer draws its own line above its pair
 const UPGRADE_ROW_SX = { display: 'flex', flexWrap: 'wrap', gap: 2 };
 const UPGRADES_SX = { ...UPGRADE_ROW_SX, pt: 1, borderTop: 1, borderColor: 'divider' };
@@ -206,7 +215,7 @@ const BoatsAndCaptains = ({
                                              {cloud ? cloudSection(cloud) : nextChestSection(chestOdds, artifactChance)}
                                              <Box sx={UPGRADES_SX}>
                                                {upgradeNext('Loot', loot?.value, loot?.nextLevelValue, 'Sailing.BoatValue')}
-                                               {upgradeNext('Speed', speed?.raw, speed?.nextLevelValue, 'Sailing.BoatSpeed')}
+                                               {upgradeNext('Speed', speed?.raw, speed?.nextLevelValue, 'Sailing.BoatSpeed', speedCapNote(speed?.raw, island, minimumTravelTime, travelText))}
                                              </Box>
                                            </>}
                                            footer={<Box sx={UPGRADE_ROW_SX}>

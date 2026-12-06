@@ -73,7 +73,8 @@ export const getLockedSailing = (artifactsList: any) => ({
   rareTreasureChance: 0,
   timeToFullChests: undefined,
   minimumTravelTime: 0,
-  minimumTravelTimeBreakdown: null
+  minimumTravelTimeBreakdown: null,
+  optimizer: null
 });
 
 const parseSailing = (artifactsList: any, sailingRaw: any, captainsRaw: any, boatsRaw: any, chestsRaw: any, charactersData: any, account: any, serverVars: any, charactersLevels: any) => {
@@ -91,6 +92,7 @@ const parseSailing = (artifactsList: any, sailingRaw: any, captainsRaw: any, boa
   const captainsAndBoats = getCaptainsAndBoats(sailingRaw, captainsRaw, boatsRaw, account, charactersData, charactersLevels, artifactsList, lootPileList, serverVars);
   const timeToFullChests = getTimeToFullChests(captainsAndBoats?.boats, maxChests - (chests?.length || 0));
   const trades = getFutureTrades(captainsAndBoats, sailingRaw?.[0], lootPileList, artifactsList, account);
+  const optimizer = getOptimizerInputs(captainsAndBoats, sailingRaw, lootPileList, artifactsList, account, charactersData, serverVars);
 
   return {
     unlocked: true,
@@ -101,8 +103,95 @@ const parseSailing = (artifactsList: any, sailingRaw: any, captainsRaw: any, boa
     rareTreasureChance,
     trades,
     timeToFullChests,
+    optimizer,
     ...captainsAndBoats
   };
+}
+
+// What the Sailing optimizer recombines: each boat with its captain taken out, each captain's bonuses, each island's
+// artifact rolls. Loot, speed and artifact find multiply by (1 + captain / 100), and only the island caps speed.
+const getOptimizerInputs = ({ boats, captains, minimumTravelTime }: any, sailingRaw: any, lootPileList: any, artifactsList: any, account: any, characters: any, serverVars: any) => {
+  const captainBonuses = (captain: any) => Object.fromEntries(OPTIMIZER_CAPTAIN_BONUSES.map(([key, index]) =>
+    [key, getCaptainBonus(index, captain, captain?.firstBonusIndex, captain?.firstBonusValue)
+      + getCaptainBonus(index, captain, captain?.secondBonusIndex, captain?.secondBonusValue)]));
+  const arrowhead = getArtifactFormBonus(artifactsList, 'Arrowhead');
+  const progress = sailingRaw?.[0] ?? [];
+  const tripProgress = getTripProgressAfter(boats ?? [], getUnspentSailingSeconds(account));
+  // game: a found island shows the clouds of the islands in its IslandInfo[6] list ("1.2" = islands 1 and 2)
+  const cloudsShown = new Set((islands ?? []).flatMap((island: any, index: number) =>
+    progress?.[index] === -1 ? String(island?.cloudsUnlocked ?? '').split('.').map(Number) : []));
+  return {
+    minimumTravelTime,
+    // game: one drop per chest, plus one per tier up to 4, plus achievement 300
+    extraDrops: getAchievementStatus(account?.achievements, 300),
+    rareTreasureChance: getRareTreasureChance(),
+    arrowhead,
+    captainExpMulti: getCaptainExpMulti(account, characters, boats?.[0]),
+    costReduction: getBoatCostReduction(account),
+    lootPile: (lootPileList ?? []).map(({ amount }: any) => amount ?? 0),
+    boats: (boats ?? []).map((boat: any, boatIndex: number) => {
+      const captain = captains?.[boat?.captainIndex];
+      const { loot: captainLoot } = captainBonuses(captain);
+      const captainSpeed = getCaptainSpeedBonus(captain);
+      return {
+        index: boat?.boatIndex,
+        captain: captain ? boat?.captainIndex : -1,
+        island: boat?.island ? boat?.islandIndex : -1,
+        cloud: !!boat?.cloud,
+        lootLevel: boat?.lootLevel ?? 0,
+        speedLevel: boat?.speedLevel ?? 0,
+        // distance into the current trip once the unspent sailing time is spent, lost when the boat changes island
+        progress: tripProgress[boatIndex] ?? 0,
+        lootBase: (boat?.loot?.value ?? 0) / (1 + captainLoot / 100),
+        speedBase: (boat?.speed?.raw ?? 0) / (1 + captainSpeed / 100),
+        artifactAdditive: boat?.artifactChance?.additiveNoCaptain ?? 0,
+        artifactProduct: boat?.artifactChance?.product ?? 1
+      };
+    }),
+    captains: (captains ?? []).map((captain: any, index: number) => ({
+      index,
+      name: captain?.captainIndex,
+      level: captain?.level ?? 0,
+      exp: captain?.expValue ?? 0,
+      bonuses: captainBonuses(captain),
+      // per level, so a level gained over the plan can be priced
+      perLevel: captainBonuses({ ...captain, level: 1 })
+    })),
+    islands: (islands ?? []).map((island: any, index: number) => ({
+      index,
+      name: island?.name,
+      distance: island?.distance ?? 0,
+      expPerTrip: island?.expPerTrip ?? 0,
+      // game: Sailing[0][island] is -1 once found, else its cloud progress
+      found: progress?.[index] === -1,
+      // its cloud progress, while its cloud shows on the map
+      cloudProgress: progress?.[index] >= 0 && cloudsShown.has(index) ? progress[index] : null,
+      unlockReq: island?.unlockReq ?? 0,
+      artifactThresholds: getIslandArtifactThresholds(index, artifactsList, serverVars, account)
+    }))
+  };
+}
+
+// game: CaptBonusCalc index per captain bonus
+const OPTIMIZER_CAPTAIN_BONUSES: [string, number][] = [['speed', 0], ['loot', 1], ['cloud', 2], ['artifact', 3], ['rare', 4]];
+
+// game: "Sailing:CaptainEXPmulti", every captain on every trip. Davey Jones reads boat 0.
+export const getCaptainExpMulti = (account: any, characters: any, firstBoat: any) => {
+  const daveyJones = getDaveyJonesBonus(account, firstBoat?.lootLevel ?? 0, firstBoat?.speedLevel ?? 0);
+  const voteBonus = getVoteBonus(account, 24);
+  const magniPufferfin = isCompanionBonusActive(account, 56) ? (account?.companions?.list?.at(56)?.bonus ?? 0) : 0;
+  const sushiBonus = getSushiBonus(account, 45);
+  const nightmariner = getNightmarinerBonus(account, 1);
+  const talentBonus = getHighestTalentAcrossCharacters(characters, 'CAPTAIN_PEPTALK', getBestActiveCharacter(characters));
+  const achievements = 20 * getAchievementStatus(account?.achievements, 301) + 3 * getAchievementStatus(account?.achievements, 310);
+  const shinyBonus = getShinyBonus(account?.breeding?.pets, 'Sail_Captain_EXP_Gain');
+  const vaultBonus = getUpgradeVaultBonus(account?.upgradeVault?.upgrades, 75);
+  return daveyJones
+    * (1 + voteBonus / 100)
+    * Math.max(1, 4 * magniPufferfin)
+    * (1 + sushiBonus / 100)
+    * nightmariner
+    * (1 + (talentBonus + achievements + shinyBonus + vaultBonus) / 100);
 }
 
 const getChestBoats = (boats: any) => (boats ?? []).filter((boat: any) => boat?.chestOdds && boat?.island?.distance > 0 && boat?.speed?.value > 0);
@@ -130,6 +219,34 @@ export const getChestsFromSailingTime = (boats: any, freeSlots: number, seconds:
     }
   }
   return Math.min(chests, freeSlots);
+}
+
+// The save's unspent sailing time, plus the time credited since (TimeAway.Sailing) at its 1x floor
+export const getUnspentSailingSeconds = (account: any) => {
+  const lastCredit = Number(account?.timeAway?.Sailing) || Number(account?.timeAway?.GlobalTime) || 0;
+  return (Number(account?.accountOptions?.[OPT.unspentSailingSeconds]) || 0)
+    + (lastCredit > 0 ? Math.max(0, Date.now() / 1000 - lastCredit) : 0);
+}
+
+// Each boat's distance into its trip once the unspent time is spent the way getChestsFromSailingTime spends it,
+// taking the chest shelf as emptied along the way
+const getTripProgressAfter = (boats: any[], seconds: number) => {
+  const moving = boats.map((boat: any) => ({
+    progress: boat?.distanceTraveled ?? 0,
+    distance: boat?.island?.distance ?? 0,
+    perSecond: (boat?.speed?.value ?? 0) / 3600
+  }));
+  let pool = Math.max(0, seconds || 0);
+  while (pool > 0) {
+    const step = pool > 10 ? 0.03 * pool : pool;
+    pool = pool > 10 ? 0.97 * pool : 0;
+    for (const boat of moving) {
+      if (boat.distance <= 0 || boat.perSecond <= 0) continue;
+      boat.progress += step * boat.perSecond;
+      if (boat.progress > boat.distance) boat.progress = 0;
+    }
+  }
+  return moving.map(({ progress }) => progress);
 }
 
 // Least unspent sailing time (ms) that fills every free chest slot
@@ -219,26 +336,16 @@ const getIslandArtifactCount = (island: any, account: any) => {
   return island?.numberOfArtifacts ?? 0;
 }
 
-// game: "Sailing:ArtifactChance"
-const getArtifactChance = (chest: any, artifactsList: any, serverVars: any, account: any) => {
-  const [treasure, islandIndex, chance] = chest;
-  const island = islands?.[islandIndex];
+const ARTIFACT_TIER_KEYS = ['base', 'ancient', 'eldritch', 'sovereign', 'omnipotent', 'transcendent', 'verisimilitude'] as const;
+
+// game: the artifacts a chest from this island can still roll, each with its find threshold (AddChest's SailzDN2 loop).
+// An artifact rolls for its next tier only once that tier is unlocked.
+const getIslandArtifactRolls = (islandIndex: number, artifactsList: any, serverVars: any, account: any) => {
   let artifactsStartIndex = 0;
   for (let i = 0; i < islandIndex; i++) {
     artifactsStartIndex += getIslandArtifactCount(islands?.[i], account);
   }
-
-  const riftLevel = account?.rift?.[0] ?? 0;
-  const sovereignUnlocked = isJadeBonusUnlocked(account, 'Sovereign_Artifacts');
-  const omnipotentUnlocked = (account?.spelunking?.cavesUnlocked ?? 0) >= 1;
-  const transcendentUnlocked = getResearchGridBonus(account, 109, 0) >= 1;
-  // game: Sailing("VerisimilitudeUnlocked") = Menagerie unlock 0
-  const verisimilitudeUnlocked = isMenagerieUnlockOwned(account, 0);
-
-  const islandArtifactCount = getIslandArtifactCount(island, account);
-
-  const tierThresholds = {
-    base: null, // per-artifact (varies)
+  const tierThresholds: Record<string, number> = {
     ancient: getAncientChances(islandIndex, serverVars),
     eldritch: getEldritchChances(islandIndex, serverVars),
     sovereign: getSovereignChances(islandIndex, serverVars),
@@ -246,40 +353,47 @@ const getArtifactChance = (chest: any, artifactsList: any, serverVars: any, acco
     transcendent: getTranscendentChances(islandIndex, serverVars),
     verisimilitude: getVerisimilitudeChances(islandIndex, serverVars)
   };
-  // Track active tiers
-  const activeTiers = {
-    base: false, ancient: false, eldritch: false, sovereign: false, omnipotent: false, transcendent: false, verisimilitude: false
-  };
+  const tierUnlocked = [
+    true,
+    true,
+    (account?.rift?.[0] ?? 0) > 29,
+    isJadeBonusUnlocked(account, 'Sovereign_Artifacts'),
+    (account?.spelunking?.cavesUnlocked ?? 0) >= 1,
+    getResearchGridBonus(account, 109, 0) >= 1,
+    // game: Sailing("VerisimilitudeUnlocked") = Menagerie unlock 0
+    isMenagerieUnlockOwned(account, 0)
+  ];
+  const count = getIslandArtifactCount(islands?.[islandIndex], account);
+  const rolls = [];
+  for (let i = 0; i < count; i++) {
+    const artifact = artifactsList?.[artifactsStartIndex + i];
+    const acquired = artifact?.acquired ?? 0;
+    if (!tierUnlocked[acquired]) continue;
+    const tier = ARTIFACT_TIER_KEYS[acquired];
+    rolls.push({ artifact, tier, threshold: acquired === 0 ? (artifact?.baseFindChance ?? 1) : tierThresholds[tier] });
+  }
+  return { rolls, artifactsStartIndex, count };
+}
+
+export const getIslandArtifactThresholds = (islandIndex: number, artifactsList: any, serverVars: any, account: any): number[] =>
+  getIslandArtifactRolls(islandIndex, artifactsList, serverVars, account).rolls.map(({ threshold }) => threshold);
+
+// game: "Sailing:ArtifactChance"
+const getArtifactChance = (chest: any, artifactsList: any, serverVars: any, account: any) => {
+  const [treasure, islandIndex, chance] = chest;
+  const island = islands?.[islandIndex];
+  const { rolls, artifactsStartIndex, count: islandArtifactCount } = getIslandArtifactRolls(islandIndex, artifactsList, serverVars, account);
+  const tierThresholds: Record<string, number> = Object.fromEntries(rolls.map(({ tier, threshold }) => [tier, threshold]));
+  const activeTiers: Record<string, boolean> = Object.fromEntries(ARTIFACT_TIER_KEYS.map((tier) => [tier, false]));
+  rolls.forEach(({ tier }) => { activeTiers[tier] = true; });
+  const riftLevel = account?.rift?.[0] ?? 0;
+  const sovereignUnlocked = isJadeBonusUnlocked(account, 'Sovereign_Artifacts');
+  const omnipotentUnlocked = (account?.spelunking?.cavesUnlocked ?? 0) >= 1;
+  const transcendentUnlocked = getResearchGridBonus(account, 109, 0) >= 1;
+  const verisimilitudeUnlocked = isMenagerieUnlockOwned(account, 0);
 
   // Cumulatively multiply probability of NOT finding anything, matching the game's SailzDN2 logic
-  let prob = 1;
-  for (let i = 0; i < islandArtifactCount; i++) {
-    const artifact = artifactsList[artifactsStartIndex + i];
-    const acquired = artifact?.acquired ?? 0;
-    if (acquired === 0) {
-      const threshold = artifact?.baseFindChance ?? 1;
-      prob *= (1 - chance / threshold);
-      activeTiers.base = true;
-    } else if (acquired === 1) {
-      prob *= (1 - chance / tierThresholds.ancient);
-      activeTiers.ancient = true;
-    } else if (acquired === 2 && riftLevel > 29) {
-      prob *= (1 - chance / tierThresholds.eldritch);
-      activeTiers.eldritch = true;
-    } else if (acquired === 3 && sovereignUnlocked) {
-      prob *= (1 - chance / tierThresholds.sovereign);
-      activeTiers.sovereign = true;
-    } else if (acquired === 4 && omnipotentUnlocked) {
-      prob *= (1 - chance / tierThresholds.omnipotent);
-      activeTiers.omnipotent = true;
-    } else if (acquired === 5 && transcendentUnlocked) {
-      prob *= (1 - chance / tierThresholds.transcendent);
-      activeTiers.transcendent = true;
-    } else if (acquired === 6 && verisimilitudeUnlocked) {
-      prob *= (1 - chance / tierThresholds.verisimilitude);
-      activeTiers.verisimilitude = true;
-    }
-  }
+  const prob = rolls.reduce((res, { threshold }) => res * (1 - chance / threshold), 1);
 
   if (prob === 1) {
     return { done: true, island, islandIndex, treasure };
@@ -622,7 +736,7 @@ const getBoatResources = (boat: any, lootPile: any, account: any) => {
     }
   });
 }
-const getBoatUpgradeCostType = (boatIndex: any, itemIndex: any) => {
+export const getBoatUpgradeCostType = (boatIndex: any, itemIndex: any) => {
   return 0 === itemIndex ? (4 > boatIndex ? 0 : Math.min(30, 1 + 2 * (boatIndex - 4))) :
     2 > boatIndex ? boatIndex : 5 > boatIndex ? 1 + 2 * (boatIndex - 2) : Math.min(30, 2 * (boatIndex - 4));
 }
@@ -630,8 +744,14 @@ const getBoatUpgradeCostType = (boatIndex: any, itemIndex: any) => {
 const getBoatUpgradeCost = (boat: any, itemIndex: any, account: any) => {
   const boatType = getBoatUpgradeCostType(boat?.boatIndex, itemIndex);
   const value = itemIndex === 0 ? boat?.lootLevel : boat?.speedLevel;
-  // game: "SailzCR" - event shop 55 "Boat Discount", one flag worth 1/1.43 (30% cheaper).
-  const costReduction = 1 / (1 + Math.max(0, 0.43 * getEventShopBonus(account, 55)));
+  return getBoatUpgradeCostAt(boatType, value, getBoatCostReduction(account));
+}
+
+// game: "SailzCR" - event shop 55 "Boat Discount", one flag worth 1/1.43 (30% cheaper).
+const getBoatCostReduction = (account: any) => 1 / (1 + Math.max(0, 0.43 * getEventShopBonus(account, 55)));
+
+// game: "Sailing:BoatUpgCostQty" for a cost type and level
+export const getBoatUpgradeCostAt = (boatType: number, value: number, costReduction: number) => {
   const base = boatType === 0
     ? (5 + 4 * value) * Math.pow(1.17 - (0.12 * value) / (value + 200), value)
     : boatType % 2 === 1
@@ -647,14 +767,12 @@ const getFinalBoatSpeed = ({ speedLevel, captainSpeedBonus, baseSpeed }: any) =>
 }
 
 // game: Sailing("BoatSpeed", boat, island, preview); the third argument previews the next level, it is not the boat frame
+const getCaptainSpeedBonus = (captain: any) =>
+  (captain?.firstBonusDescription?.includes('Boat_Speed') ? captain?.firstBonus : 0)
+  + (captain?.secondBonusDescription?.includes('Boat_Speed') ? captain?.secondBonus : 0);
+
 const getBoatSpeedValue = (captain: any, island: any, speedLevel: any, baseSpeed: any, minimumTravelTime: any) => {
-  let captainSpeedBonus = 0;
-  if (captain?.firstBonusDescription?.includes('Boat_Speed')) {
-    captainSpeedBonus += captain?.firstBonus;
-  }
-  if (captain?.secondBonusDescription?.includes('Boat_Speed')) {
-    captainSpeedBonus += captain?.secondBonus;
-  }
+  const captainSpeedBonus = getCaptainSpeedBonus(captain);
   const nextBreakpoint = speedLevel + (7 - (speedLevel % 7));
   const boatSpeed = getFinalBoatSpeed({ speedLevel, captainSpeedBonus, baseSpeed });
   const nextLevelBoatSpeed = getFinalBoatSpeed({ speedLevel: speedLevel + 1, captainSpeedBonus, baseSpeed });
@@ -763,7 +881,7 @@ const getBoatLootValue = (characters: any, account: any, artifactsList: any, boa
   }
 }
 
-const getCaptainExpReq = (captain: any, account?: any) => {
+export const getCaptainExpReq = (captain: any, account?: any) => {
   const math = 9 + Math.pow(captain?.level, 3);
   const moreMath = Math.pow(1.5, captain?.level);
   return math * moreMath * Math.pow(1.5, Math.max(captain?.level - 10, 0));
@@ -835,30 +953,34 @@ const getBoatArtifactChance = (artifacts: any, captain: any, account: any, chara
     ? Math.pow(1.02, discoveriesCount) : 0;
   const sushiBonus = getSushiBonus(account, 7);
 
-  const total = Math.max(1, (1 + additive / 100))
-    * (1 + starSignBonus / 100)
-    * (1 + stickerMultiBonus / 100)
-    * nightmarinerBonus
-    * glimboCompanion
-    * killroyBonus
-    * (1 + researchGrid106 / 100)
-    * (1 + turtleVial / 100)
-    * purpleChestSlugs
-    * (1 + winnerBonus / 100)
-    * (1 + jellyBonus / 100)
-    * daveyJonesBonus
-    * (1 + labBonus / 100)
-    * (1 + loreBonus / 100)
-    * (1 + pristineBonus / 100)
-    * (1 + voteBonus / 100)
-    * (1 + litterfishCompanion)
-    * magniPufferfin
-    * (1 + monumentBonus / 100)
-    * (1 + exoticBonus / 100)
-    * (1 + paletteBonus / 100)
-    * Math.max(1, spelunkSuperbit)
-    * (1 + sushiBonus / 100)
-    * (1 + getButtonBonus(account, 3) / 100);
+  // In the game order, so the total keeps its last digit
+  const factors = [
+    (1 + starSignBonus / 100),
+    (1 + stickerMultiBonus / 100),
+    nightmarinerBonus,
+    glimboCompanion,
+    killroyBonus,
+    (1 + researchGrid106 / 100),
+    (1 + turtleVial / 100),
+    purpleChestSlugs,
+    (1 + winnerBonus / 100),
+    (1 + jellyBonus / 100),
+    daveyJonesBonus,
+    (1 + labBonus / 100),
+    (1 + loreBonus / 100),
+    (1 + pristineBonus / 100),
+    (1 + voteBonus / 100),
+    (1 + litterfishCompanion),
+    magniPufferfin,
+    (1 + monumentBonus / 100),
+    (1 + exoticBonus / 100),
+    (1 + paletteBonus / 100),
+    Math.max(1, spelunkSuperbit),
+    (1 + sushiBonus / 100),
+    (1 + getButtonBonus(account, 3) / 100)
+  ];
+  const total = factors.reduce((res, factor) => res * factor, Math.max(1, (1 + additive / 100)));
+  const product = factors.reduce((res, factor) => res * factor, 1);
 
   const value = total > 1e4 ? notateNumber(total, 'Big') : notateNumber(total, 'MultiplierInfo');
   const breakdown = createBreakdown('Artifact Find Chance', value, [
@@ -902,7 +1024,8 @@ const getBoatArtifactChance = (artifacts: any, captain: any, account: any, chara
     ])
   ]);
 
-  return { rawValue: total, breakdown };
+  // The optimizer swaps the captain's share of the additive group and keeps the rest
+  return { rawValue: total, breakdown, additiveNoCaptain: additive - captainBonus, product };
 }
 
 const getCaptainBonus = (bonusIndex: any, captain: any, captainBonusIndex: any, bonusValue: any) => {

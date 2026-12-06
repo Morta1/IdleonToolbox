@@ -9,7 +9,8 @@ export const patchNotes = [
     'gameVer': '2.3.561',
     'date': '06/12/2026',
     'features': [
-      'Construction: Build rate, Player XP rate, Flaggy rate and Player XP bonus open a breakdown with every character and where their rate comes from'
+      'Construction: Build rate, Player XP rate, Flaggy rate and Player XP bonus open a breakdown with every character and where their rate comes from',
+      'Sailing: new Optimizer tab suggests island and captain changes, in order, for boat levels, artifacts, captain EXP, clouds or one treasure. Boat cards now say when more speed gives nothing at the current island.'
     ],
     'fixes': []
   },

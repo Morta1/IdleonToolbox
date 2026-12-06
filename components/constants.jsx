@@ -180,7 +180,8 @@ export const PAGES = {
             { tab: 'Trades', icon: 'etc/Blob_Trade' },
             { tab: 'Boats and Captains', icon: 'etc/Boat_Frame_5' },
             { tab: 'Loot Pile', icon: 'data/SailT0' },
-            { tab: 'Chests', icon: 'data/SailChest5' }]
+            { tab: 'Chests', icon: 'data/SailChest5' },
+            { tab: 'Optimizer', icon: 'etc/Boat_Frame_7' }]
         },
         { label: 'divinity', icon: 'data/ClassIcons55', tabs: ['Gods', 'Coral Kid Upgrades', 'Styles'] },
         {

@@ -7,6 +7,7 @@ import Chests from '@components/account/Worlds/World5/Sailing/Chests';
 import BoatsAndCaptains from '@components/account/Worlds/World5/Sailing/BoatsAndCaptains';
 import { MissingData, NotReached, isParseFailed, isSectionFailed } from '@components/common/styles';
 import { NextSeo } from 'next-seo';
+import Optimizer from '@components/account/Worlds/World5/Sailing/Optimizer';
 import Trades from '@components/account/Worlds/World5/Sailing/Trades';
 import Tabber from '../../../components/common/Tabber';
 import { PAGES } from '@components/constants';
@@ -49,6 +50,7 @@ const Sailing = () => {
                         lastUpdated={state?.lastUpdated} sectionFailed={sectionFailed}/>
       <LootPile lootPile={sailing?.lootPile}/>
       <Chests chests={sailing?.chests ?? []} sectionFailed={sectionFailed}/>
+      <Optimizer optimizer={sailing?.optimizer} lootPile={sailing?.lootPile}/>
     </Tabber>
   </>;
 };
