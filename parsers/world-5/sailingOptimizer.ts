@@ -312,7 +312,18 @@ export const optimizeSailing = (input: any, options: SailingOptimizerOptions) =>
       if (!best || value > best.value) best = { value, next, move };
     };
     state.forEach((boat: any, boatIndex: number) => {
-      if (kept.has(boatIndex) || boat.captain < 0) return;
+      if (kept.has(boatIndex)) return;
+      // A boat with no captain sails nowhere: its only moves take a captain off the shelf, and set sail with it when docked
+      if (boat.captain < 0) {
+        if (options.changeCaptains === false) return;
+        const islandsFor = boat.island >= 0 || options.changeIslands === false ? [null] : sailTo;
+        boatsOnShelf(state).forEach((captain: number) => islandsFor.forEach((island: number | null) => {
+          const sail = island == null ? {} : { island, cloud: false };
+          const next = state.map((entry: any, index: number) => index === boatIndex ? { ...entry, captain, ...sail } : entry);
+          consider(next, { type: 'shelf', boat: boatIndex, from: -1, to: captain, ...(island == null ? {} : { sail }) });
+        }));
+        return;
+      }
       if (options.changeIslands !== false) {
         sailTo.forEach((island: number) => {
           if (island === boat.island && !boat.cloud) return;
@@ -379,7 +390,8 @@ export const optimizeSailing = (input: any, options: SailingOptimizerOptions) =>
 const applyMove = (state: any[], move: any) => state.map((boat: any, boatIndex: number) => {
   if (move.type === 'island') return boatIndex === move.boat ? { ...boat, island: move.to.island, cloud: move.to.cloud } : boat;
   const assigned = move.assign.find(([boatAt]: [number, number]) => boatAt === boatIndex);
-  return assigned ? { ...boat, captain: assigned[1] } : boat;
+  const sail = move.sails?.find(([boatAt]: [number, any]) => boatAt === boatIndex)?.[1];
+  return assigned ? { ...boat, captain: assigned[1], ...sail } : boat;
 });
 
 // A boat that moved island twice shows once. Captain steps become one step per group of boats that pass captains
@@ -387,9 +399,12 @@ const applyMove = (state: any[], move: any) => state.map((boat: any, boatIndex: 
 // one rotation, and a captain moved there and back again drops out.
 const mergeMoves = (moves: any[], start: any[], plan: any[]) => {
   const firstStep: number[] = [];
+  // Docked boats with no captain set sail in the step that gives them one
+  const sailFirst: any[] = [];
   moves.forEach((move, at) => {
     if (move.type === 'swap') [move.boat, move.other].forEach((boat) => (firstStep[boat] = firstStep[boat] ?? at));
     else if (move.type === 'shelf') firstStep[move.boat] = firstStep[move.boat] ?? at;
+    if (move.sail) sailFirst[move.boat] = sailFirst[move.boat] ?? move.sail;
   });
   const changed = plan.map((_, boat) => boat).filter((boat) => plan[boat].captain !== start[boat].captain);
   // Boats in one group: each one's new captain sat on another boat of the group
@@ -404,17 +419,18 @@ const mergeMoves = (moves: any[], start: any[], plan: any[]) => {
   const placed: [number, any][] = [...groups.values()].map((boats) => {
     const at = Math.min(...boats.map((boat) => firstStep[boat] ?? 0));
     const assign = boats.map((boat) => [boat, plan[boat].captain]);
+    const sails = boats.filter((boat) => sailFirst[boat]).map((boat) => [boat, sailFirst[boat]]);
     const fromShelf = boats.map((boat) => plan[boat].captain).filter((captain) => !start.some((entry) => entry.captain === captain));
     const toShelf = boats.map((boat) => start[boat].captain).filter((captain) => captain >= 0 && !plan.some((entry) => entry.captain === captain));
     if (boats.length === 2 && !fromShelf.length && !toShelf.length) {
       const [boat, other] = boats;
-      return [at, { type: 'swap', boat, other, captains: [start[boat].captain, start[other].captain], assign }];
+      return [at, { type: 'swap', boat, other, captains: [start[boat].captain, start[other].captain], assign, sails }];
     }
     if (boats.length === 1) {
       const [boat] = boats;
-      return [at, { type: 'captain', boat, from: start[boat].captain, to: plan[boat].captain, assign }];
+      return [at, { type: 'captain', boat, from: start[boat].captain, to: plan[boat].captain, assign, sails }];
     }
-    return [at, { type: 'rotate', boats, assign, toShelf }];
+    return [at, { type: 'rotate', boats, assign, toShelf, sails }];
   });
   moves.forEach((move, at) => {
     if (move.type === 'island') placed.push([at, move]);

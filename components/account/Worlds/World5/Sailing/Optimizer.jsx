@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLocalStorage } from '@mantine/hooks';
 import { Button, Checkbox, FormControlLabel, ListItemText, MenuItem, Stack, Switch, TextField } from '@mui/material';
 import Panel from '@components/common/cards/Panel';
 import StatTile from '@components/common/cards/StatTile';
@@ -57,13 +58,16 @@ const changeRow = (input, goal, move, step) => {
     const boats = move.boats.map((boatIndex) => boatName(input, boatIndex).replace('Boat ', ''));
     const notes = [
       ...move.assign.map(([boatIndex, captain]) => `${captainText(input, captain)} to ${boatName(input, boatIndex)}`),
-      ...move.toShelf.map((captain) => `${captainText(input, captain)} back on the shelf`)
+      ...move.toShelf.map((captain) => `${captainText(input, captain)} back on the shelf`),
+      ...(move.sails ?? []).map(([boatIndex, to]) => `${boatName(input, boatIndex)} sails to ${islandText(input, to)}`)
     ];
     return <Panel.Row key={step} icon={'npcs/Captain.gif'}
                       name={`${step}. Boats ${boats.slice(0, -1).join(', ')} and ${boats.at(-1)}: move captains`}
                       sub={notes.join(', ')} value={value}/>;
   }
-  return <Panel.Row key={step} icon={'npcs/Captain.gif'} name={`${step}. ${boat}: ${captainText(input, move.to)} takes over`}
+  const sail = move.sails?.[0]?.[1];
+  return <Panel.Row key={step} icon={'npcs/Captain.gif'}
+                    name={`${step}. ${boat}: ${captainText(input, move.to)} takes over${sail ? ` and sails to ${islandText(input, sail)}` : ''}`}
                     sub={move.from < 0 ? 'From the shelf' : `From the shelf, ${captainText(input, move.from)} goes back on the shelf`}
                     value={value}/>;
 };
@@ -84,17 +88,19 @@ const layoutRows = (input, { start, plan }) => plan.map((after, boatIndex) => {
 
 /** Sailing Optimizer tab: the island and captain changes that do most for the chosen goal, in the order to make them. */
 const Optimizer = ({ optimizer: input, lootPile }) => {
-  const [pickedGoal, setGoal] = useState('boatLevels');
-  const [hours, setHours] = useState(24);
-  const [treasure, setTreasure] = useState(1);
-  const [changeIslands, setChangeIslands] = useState(true);
-  const [changeCaptains, setChangeCaptains] = useState(true);
-  const [keepCloudTrips, setKeepCloudTrips] = useState(true);
+  // Kept across data updates and visits: a cloud save landing mid-change remounts the tab
+  const [pickedGoal, setGoal] = useLocalStorage({ key: 'sailingOptimizer:goal', defaultValue: 'boatLevels' });
+  const [hours, setHours] = useLocalStorage({ key: 'sailingOptimizer:hours', defaultValue: 24 });
+  const [treasure, setTreasure] = useLocalStorage({ key: 'sailingOptimizer:treasure', defaultValue: 1 });
+  const [changeIslands, setChangeIslands] = useLocalStorage({ key: 'sailingOptimizer:changeIslands', defaultValue: true });
+  const [changeCaptains, setChangeCaptains] = useLocalStorage({ key: 'sailingOptimizer:changeCaptains', defaultValue: true });
+  const [keepCloudTrips, setKeepCloudTrips] = useLocalStorage({ key: 'sailingOptimizer:keepCloudTrips', defaultValue: true });
   const [keepBoats, setKeepBoats] = useState([]);
   const [showAll, setShowAll] = useState(false);
 
   const boats = input?.boats ?? [];
-  if (!boats.some(({ captain }) => captain >= 0)) {
+  const onShelf = (input?.captains?.length ?? 0) > boats.filter(({ captain }) => captain >= 0).length;
+  if (!boats.some(({ captain }) => captain >= 0) && !onShelf) {
     return <Notice tone={'locked'}>The optimizer plans your fleet once a boat has a captain.</Notice>;
   }
   // Clouds and the cloud switch only while an island is left to find or a boat is on a cloud trip
@@ -102,7 +108,7 @@ const Optimizer = ({ optimizer: input, lootPile }) => {
   const onCloudTrip = boats.some(({ cloud }) => cloud);
   const goal = pickedGoal === 'clouds' && !cloudsLeft ? 'boatLevels' : pickedGoal;
   const kept = (boat, index) => keepBoats.includes(index) || (keepCloudTrips && boat.cloud);
-  const movable = boats.filter((boat, index) => boat.captain >= 0 && !kept(boat, index)).length;
+  const movable = boats.filter((boat, index) => (boat.captain >= 0 || (onShelf && changeCaptains)) && !kept(boat, index)).length;
   const nothingToChange = (!changeIslands && !changeCaptains) || !movable;
 
   const options = { goal, hours, treasure, changeIslands, changeCaptains, keepBoats, keepCloudTrips };

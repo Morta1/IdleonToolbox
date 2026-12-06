@@ -14,7 +14,8 @@ export const patchNotes = [
     ],
     'fixes': [
       'Active Stuff Calculator: the Territory clear details and goal text no longer overlap or get cut off with Before and now on',
-      'Slab: Original Gamer, Anvil Tab 7, Steam Cap and the Easter and Summer event boxes are no longer marked as unobtainable'
+      'Slab: Original Gamer, Anvil Tab 7, Steam Cap and the Easter and Summer event boxes are no longer marked as unobtainable',
+      'Sailing: the Optimizer keeps your goal and settings when your data updates, and now puts captains from the shelf on boats that have none'
     ]
   },
   {

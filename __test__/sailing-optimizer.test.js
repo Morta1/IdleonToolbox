@@ -18,4 +18,16 @@ describe('sailing optimizer', () => {
     expect(moves).toEqual([]);
     expect(after).toBe(before);
   });
+
+  // game: taking a boat's captain away docks it (Boats[0] and [1] both -1)
+  it('puts shelf captains back on boats left with none, and sends them out', () => {
+    const boats = input.boats.map((boat, index) => (index < 2 ? { ...boat, captain: -1, island: -1 } : boat));
+    const { plan, after, before } = optimizeSailing({ ...input, boats }, { goal: 'artifacts', hours: 24 });
+    expect(plan[0].captain).toBeGreaterThanOrEqual(0);
+    expect(plan[1].captain).toBeGreaterThanOrEqual(0);
+    expect(plan[0].island).toBeGreaterThanOrEqual(0);
+    expect(plan[0].island).toBeGreaterThanOrEqual(0);
+    expect(plan[1].island).toBeGreaterThanOrEqual(0);
+    expect(after).toBeGreaterThan(before);
+  });
 });
