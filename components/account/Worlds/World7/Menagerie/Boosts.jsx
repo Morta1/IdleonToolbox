@@ -9,7 +9,7 @@ import StatTile from '@components/common/cards/StatTile';
 import { LevelsAheadCaption, LevelsAheadSetting } from '@components/common/LevelsAhead';
 import PageSettings from '@components/common/PageSettings';
 import { getMenagerieBoostTotalCost } from '@parsers/world-7/menagerie';
-import { DOUBLER_ICONS, formatLumi, LUMI_ICON, RankRequired } from '@components/account/Worlds/World7/Menagerie/menagerie.utils';
+import { affordRow, DOUBLER_ICONS, formatLumi, LUMI_ICON, RankRequired } from '@components/account/Worlds/World7/Menagerie/menagerie.utils';
 
 const DOUBLER_CARDS = [
   { key: 'blackStars', title: 'Black Stars' },
@@ -29,7 +29,7 @@ export const BoostsSettings = () => <PageSettings.Group title={'Boosts'}>
 
 const BOOSTS_TOOLBAR = { search: '' };
 
-const Boosts = ({ account, boosts, doublers, lumi, levelsAhead = 1 }) => {
+const Boosts = ({ account, boosts, doublers, lumi, lumiRate, lastUpdated, levelsAhead = 1 }) => {
   const [toolbar, setToolbar, resetToolbar] = useToolbarState('menagerie-boosts', BOOSTS_TOOLBAR);
   const list = boosts ?? [];
   const search = (toolbar?.search ?? '').trim().toLowerCase();
@@ -64,7 +64,10 @@ const Boosts = ({ account, boosts, doublers, lumi, levelsAhead = 1 }) => {
                                                    owned={lumi ?? 0} format={formatLumi} indent={32}/>
                              : null}
                          </> : <RankRequired rank={rankRequired}/>}>
-          <ItemCard.Facts rows={[['Per LV', perLevel ?? 0, 'amount']]}/>
+          <ItemCard.Facts rows={[
+            ['Per LV', perLevel ?? 0, 'amount'],
+            visible ? affordRow({ cost, lumi, lumiRate, lastUpdated }) : null
+          ]}/>
         </ItemCard>;
       })}
     </CardGrid>

@@ -4,12 +4,12 @@ import CardGrid from '@components/common/cards/CardGrid';
 import ItemCard from '@components/common/cards/ItemCard';
 import Toolbar from '@components/common/Toolbar';
 import useToolbarState from '@hooks/useToolbarState';
-import { LUMI_ICON, RankRequired } from '@components/account/Worlds/World7/Menagerie/menagerie.utils';
+import { affordRow, LUMI_ICON, RankRequired } from '@components/account/Worlds/World7/Menagerie/menagerie.utils';
 
 const NIGHTMARINER_UNLOCK = 13;
 const UNLOCKS_TOOLBAR = { hidePurchased: false };
 
-const Unlocks = ({ unlocks, menagerie }) => {
+const Unlocks = ({ unlocks, menagerie, lastUpdated }) => {
   const [toolbar, setToolbar, resetToolbar] = useToolbarState('menagerie-unlocks', UNLOCKS_TOOLBAR);
   const shownUnlocks = toolbar?.hidePurchased ? unlocks?.filter(({ owned }) => !owned) : unlocks;
 
@@ -36,6 +36,8 @@ const Unlocks = ({ unlocks, menagerie }) => {
           {index === NIGHTMARINER_UNLOCK && owned
             ? <ItemCard.Facts rows={[['Nightmariner LVs over 600', menagerie?.nightmariner?.totalLevels ?? 0, 'amount']]}/>
             : null}
+          {owned || locked ? null
+            : <ItemCard.Facts rows={[affordRow({ cost, lumi: menagerie?.lumi, lumiRate: menagerie?.lumiRate, lastUpdated })]}/>}
         </ItemCard>;
       })}
     </CardGrid>

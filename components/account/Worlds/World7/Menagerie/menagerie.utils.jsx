@@ -3,6 +3,24 @@ import { formatNum } from '@utility/helpers';
 import { formatGame } from '@utility/gameNotation';
 import StatTile from '@components/common/cards/StatTile';
 import GameIcon from '@components/common/GameIcon';
+import StatusText from '@components/common/StatusText';
+import Timer from '@components/common/Timer';
+
+const TOO_FAR_MS = 999 * 24 * 3600000;
+const affordNow = <StatusText status={'ready'}>Now</StatusText>;
+
+// The card's "Affordable" row. Lumi is only ever added at the gain rate (MenagerieStuff:LumiGainRate per hour), so
+// the wait is the gap over the rate, counted down from the save; past it, Now.
+export const affordRow = ({ cost, lumi, lumiRate, lastUpdated }) => {
+  const gap = (cost ?? 0) - (lumi ?? 0);
+  if (gap <= 0) return ['Affordable', affordNow];
+  if (!(lumiRate > 0) || !lastUpdated) return ['Affordable', '-'];
+  const wait = gap / lumiRate * 3600000;
+  // Most late boosts are years of Lumi away: the Numbers board's "> 999d", without the "In" a countdown reads with
+  if (wait > TOO_FAR_MS) return ['Affordable', '> 999d'];
+  return ['Affordable', <Timer key={'afford'} type={'countdown'} prefix={'In '} placeholder={affordNow}
+                               date={lastUpdated + wait}/>];
+};
 
 // Lumi's art: font 650's currency glyph, extracted by z-processing into public/etc.
 export const LUMI_ICON = 'etc/Lumi.png';

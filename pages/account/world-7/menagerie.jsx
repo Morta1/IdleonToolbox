@@ -66,8 +66,9 @@ const Menagerie = () => {
     </PageSummary>
     <Tabber tabs={getTabs(PAGES.ACCOUNT['world 7'].categories, 'menagerie')}>
       <Missions missions={missions} unlocked={unlocked}/>
-      {parseFailed ? null : <Unlocks unlocks={unlocks} menagerie={menagerie}/>}
+      {parseFailed ? null : <Unlocks unlocks={unlocks} menagerie={menagerie} lastUpdated={state?.lastUpdated}/>}
       <Boosts account={state?.account} boosts={boosts} doublers={menagerie?.doublers} lumi={lumi}
+              lumiRate={lumiRate} lastUpdated={state?.lastUpdated}
               levelsAhead={settings?.levelsAhead ?? 1}/>
       <Jellies jellies={menagerie?.jellies}
                ladlesOwned={calcTotalItemOwned(state?.account?.storage, state?.characters, 'Ladle')}
