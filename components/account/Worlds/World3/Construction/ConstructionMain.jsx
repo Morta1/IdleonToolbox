@@ -127,6 +127,9 @@ const ConstructionMain = ({ sectionFailed }) => {
     ? getBoardAtStep(current?.baseBoard, current?.spareCogs ?? [], moves, cursor, state?.characters)
     : null;
   const shownBoard = stepped?.board ?? current?.board;
+  const optimizedBoard = optimized
+    ? getBoardAtStep(current?.baseBoard, current?.spareCogs ?? [], moves, moves?.length ?? 0, state?.characters)?.board
+    : null;
   // Flag unlock ETAs are read off the board on screen, so a partway-through step reports the rate
   // that step would run at. evaluateBoard returns the raw sum, which still needs the gem multiplier
   // the parser applies to the totals it stores.
@@ -221,7 +224,7 @@ const ConstructionMain = ({ sectionFailed }) => {
       <Stack gap={2} sx={{ width: '100%', maxWidth: 1500 }}>
         {/* A phone keeps the totals above the bar: four tiles pinned with it would take its screen */}
         <Box sx={{ display: { xs: 'block', sm: 'none' } }}>
-          <ConstructionStats construction={state?.account?.construction} optimized={optimized}/>
+          <ConstructionStats construction={state?.account?.construction} optimized={optimized} optimizedBoard={optimizedBoard}/>
         </Box>
         {/* A direct child of the tab's block, so it pins over the board while the tab scrolls (as on Buildings); the
             board and the steps pin under it. From 600 px the totals lead it, on the view switch's row, which stood alone
@@ -230,7 +233,7 @@ const ConstructionMain = ({ sectionFailed }) => {
                  onStickyBottom={setToolbarBottom}>
           <Toolbar.Lead>
             <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
-              <ConstructionStats construction={state?.account?.construction} optimized={optimized}/>
+              <ConstructionStats construction={state?.account?.construction} optimized={optimized} optimizedBoard={optimizedBoard}/>
             </Box>
           </Toolbar.Lead>
           <Toolbar.View options={VIEWS}/>

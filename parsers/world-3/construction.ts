@@ -199,6 +199,8 @@ const parseFlags = (flagsUnlockedRaw: any[], flagsPlacedRaw: any[], cogsMap: any
     playersBuildRate,
     extraBuildSpeedMulti,
     extraConExpMulti,
+    // The small cogs' totals by the stat they add: flaggy rate, build rate, Player XP bonus
+    smallCogTotals: { flaggy: getSmallCogBonusTotal(cogsOrder, 0), build: getSmallCogBonusTotal(cogsOrder, 1), exp: getSmallCogBonusTotal(cogsOrder, 2) },
     menagerieConExpBonus: getMenagerieConstBuildBonus(account, 1),
     leftColumn,
     rightColumn,

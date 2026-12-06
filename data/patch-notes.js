@@ -5,6 +5,15 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.25',
+    'gameVer': '2.3.561',
+    'date': '06/12/2026',
+    'features': [
+      'Construction: Build rate, Player XP rate, Flaggy rate and Player XP bonus open a breakdown with every character and where their rate comes from'
+    ],
+    'fixes': []
+  },
+  {
     'ver': '4.0.24',
     'gameVer': '2.3.561',
     'date': '04/12/2026',

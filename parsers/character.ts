@@ -3870,7 +3870,11 @@ const getNonConsumeChance = (character: any, account: any) => {
 const VAULT_PORTAL_KILLS_LOG_INDEX = 11;
 // game: WorkbenchStuff("PlayerBuildSpd"). EtcBonuses("30") (gear and obol build speed) is the LOGGED-IN
 // character's DNSM.TotalStatsETCmap, applied to every character's rate; the rest is the character's own.
-export const getPlayerConstructionSpeed = (character: any, account: any, characters?: any[]) => {
+export const getPlayerConstructionSpeed = (character: any, account: any, characters?: any[]) =>
+  getPlayerConstructionSpeedParts(character, account, characters).value;
+
+// The same build speed with its sources, as a product tree (Construction's breakdowns)
+export const getPlayerConstructionSpeedParts = (character: any, account: any, characters?: any[]) => {
   const loggedInCharacter = getBestActiveCharacter(characters) ?? character;
   const constructionLevel = character?.skillsInfo?.construction?.level;
   const baseMath = 3 * Math.pow((constructionLevel) / 2 + 0.7, 1.6);
@@ -3897,7 +3901,31 @@ export const getPlayerConstructionSpeed = (character: any, account: any, charact
   const atomBonus = getAtomBonus(account, 'Helium_-_Talent_Power_Stacker');
   const redSaltAmount = calculateItemTotalAmount([...(account?.storage?.list ?? []),
   ...(account?.refinery?.refineryStorage || [])], 'Refinery1', true, true);
-  return baseMath * (1 + (constructionLevel * bubbleBonus) / 100) * moreMath * multipliers * (1 + (talentBonus * (atomBonus + lavaLog(redSaltAmount))) / 100);
+  const carpenter = 1 + (constructionLevel * bubbleBonus) / 100;
+  const redox = 1 + (talentBonus * (atomBonus + lavaLog(redSaltAmount))) / 100;
+  const value = baseMath * carpenter * moreMath * multipliers * redox;
+  const tree: BreakdownNode[] = [
+    flat('Construction level', baseMath),
+    multiplier(bubbleLineName('CARPENTER'), carpenter),
+    additiveGroup(NUMBERED_GROUP, [
+      getStampNode(account, { effect: 'Building_Speed' }, stampsBonus, character),
+      percent('Post office', 0.25 * postOffice),
+      percent('Guild', guildBonus),
+      percent('Gear and obols', equipmentConstructionEffectBonus + obolsBonus),
+      percent('Achievement', Math.min(5, 5 * constructionAchievement)),
+      percent('Construction mastery', constructMastery),
+      percent('Vial', vialBonus),
+      percent('Arcade', arcadeBonus),
+      percent('Vote', voteBonus),
+      percent('Upgrade vault', vaultBonus),
+      percent('Bubba', bubbaBonus)
+    ]),
+    multiplier('Summoning winner bonus', 1 + getWinnerBonus(account, '<x Construct SPD') / 100),
+    multiplier('Gaming palette', 1 + getPaletteBonus(account, 25) / 100),
+    multiplier('Turtle vial', 1 + getVialsBonusByStat(account?.alchemy?.vials, '6turtle') / 100),
+    multiplier(sourceName('Talent', 'REDOX_RATES'), redox)
+  ];
+  return { value, tree };
 }
 // The first class index past the warriors (beginner tree and warriors sit below it)
 const FIRST_ARCHER_CLASS_INDEX = 18;

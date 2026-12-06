@@ -1032,6 +1032,9 @@ export const evaluateBoard = (currentBoard: any[], characters?: any[]) => {
       ...slot,
       cog: { ...cog, stats },
       flagSpeedBoost: slot?.flagPlaced ? 1 + (boostedFlagSpeed?.value || 0) / 100 : 0,
+      // The % nearby cogs add to this cog's own rates, and the Player XP bonus its XP was finished with
+      boostPercent: { build: boostedBuildRate?.value || 0, flaggy: boostedFlaggyRate?.value || 0, playerExp: boostedPlayerExp?.value || 0 },
+      expMulti,
       affectedBy: relations?.[index] || [],
       affects: affectsByIndex[index] || []
     };
