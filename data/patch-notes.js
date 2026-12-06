@@ -12,7 +12,9 @@ export const patchNotes = [
       'Construction: Build rate, Player XP rate, Flaggy rate and Player XP bonus open a breakdown with every character and where their rate comes from',
       'Sailing: new Optimizer tab suggests island and captain changes, in order, for boat levels, artifacts, captain EXP, clouds or one treasure. Boat cards now say when more speed gives nothing at the current island.'
     ],
-    'fixes': []
+    'fixes': [
+      'Active Stuff Calculator: the Territory clear details and goal text no longer overlap or get cut off with Before and now on'
+    ]
   },
   {
     'ver': '4.0.24',

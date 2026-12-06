@@ -208,10 +208,13 @@ const trackerSx = (grid) => ({
   '& .row, & .colhead': { display: 'grid', gridTemplateColumns: GRID[grid].cols, gridTemplateAreas: areas(GRID[grid].areas), columnGap: 1.5, alignItems: 'center', px: 1.5 },
   // Before and now: a line under the row until there is room for its two columns
   '& .row.bn': { gridTemplateAreas: areas(GRID[grid].areas, under(GRID[grid], 'bnm')) },
+  // A row with details keeps its details line under the before and now one, at every width
+  '& .row.bn.hasdet': { gridTemplateAreas: areas(GRID[grid].areas, under(GRID[grid], 'bnm'), under(GRID[grid], 'det')) },
   '& .bn .snap, & .bn .nowc, & .colhead .bnh': { display: 'none' },
   '& .bn .bnm': { display: 'block' },
   [WIDE]: {
     '& .row.bn, & .colhead.bn': { gridTemplateColumns: GRID.beforeNow.cols, gridTemplateAreas: areas(GRID.beforeNow.areas) },
+    '& .row.bn.hasdet': { gridTemplateAreas: areas(GRID.beforeNow.areas, under(GRID.beforeNow, 'det')) },
     '& .bn .snap, & .bn .nowc, & .colhead .bnh': { display: 'block' },
     '& .bn .bnm': { display: 'none' }
   },
@@ -242,7 +245,8 @@ const trackerSx = (grid) => ({
   '& .bnm': { display: 'none', gridArea: 'bnm', ...SMALL },
   // One track as wide as the cell: a long goal line clips instead of pushing the bar under the pin
   '& .goal': { gridArea: 'goal', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '3px', minWidth: 0 },
-  '& .goal .top': { display: 'flex', justifyContent: 'space-between', gap: 1, ...SMALL, fontVariantNumeric: 'tabular-nums', alignItems: 'baseline' },
+  // Time left drops under the goal when both don't fit, so the goal itself stays readable
+  '& .goal .top': { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 1, rowGap: 0, ...SMALL, fontVariantNumeric: 'tabular-nums', alignItems: 'baseline' },
   '& .goal .what': { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   '& .goal .eta': { color: 'text.primary', fontWeight: 600, whiteSpace: 'nowrap' },
   '& .goal .eta.slow': { color: 'text.secondary', fontWeight: 500, whiteSpace: 'normal', textAlign: 'right' },
@@ -285,7 +289,8 @@ const trackerSx = (grid) => ({
       px: 1, minHeight: 0, py: '6px'
     },
     '& .row.hasdet': { gridTemplateAreas: '"pin name gain" "pin goal goal" "pin det det"' },
-    '& .row.bn, & .row.bn.hasdet': { gridTemplateColumns: '32px minmax(0, 1fr) auto', gridTemplateAreas: '"pin name gain" "pin goal goal" "pin bnm bnm"' },
+    '& .row.bn': { gridTemplateAreas: '"pin name gain" "pin goal goal" "pin bnm bnm"' },
+    '& .row.bn.hasdet': { gridTemplateAreas: '"pin name gain" "pin goal goal" "pin bnm bnm" "pin det det"' },
     '& .rate, & .bn .snap, & .bn .nowc': { display: 'none' },
     '& .bn .bnm': { display: 'block' },
     '& .row.lean': { gridTemplateColumns: 'minmax(0, 1fr) auto', gridTemplateAreas: '"name gain"' },
