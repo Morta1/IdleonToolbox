@@ -919,6 +919,8 @@ export const baseTrackers = {
   },
   characters: {
     cards: { checked: true, options: [{ name: 'cardSet', checked: true }, { name: 'passiveCards', checked: true }] },
+    // Each rule is { characters: [names], foods: [item raw names] }; no rules means no alerts.
+    food: { checked: true, options: [{ name: 'foodRules', type: 'rules', checked: true, props: { value: [] } }] },
     anvil: {
       checked: true,
       options: [

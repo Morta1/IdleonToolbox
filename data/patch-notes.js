@@ -11,7 +11,8 @@ export const patchNotes = [
     'features': [
       'Construction: Build rate, Player XP rate, Flaggy rate and Player XP bonus open a breakdown with every character and where their rate comes from',
       'Sailing: new Optimizer tab suggests island and captain changes, in order, for boat levels, artifacts, captain EXP, clouds or one treasure. Boat cards now say when more speed gives nothing at the current island.',
-      'Menagerie: Boosts and Unlocks show how long until each one is affordable'
+      'Menagerie: Boosts and Unlocks show how long until each one is affordable',
+      'Dashboard: new Food rules alert, pick characters and the foods they should have, and get alerted when one has something else equipped'
     ],
     'fixes': [
       'Active Stuff Calculator: the Territory clear details and goal text no longer overlap or get cut off with Before and now on',

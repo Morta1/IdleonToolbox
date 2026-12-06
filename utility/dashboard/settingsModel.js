@@ -14,7 +14,7 @@ const labelOverrides = { p2wUpgrades: 'P2W Upgrades', killRoy: 'Killroy' };
 export const fallbackLabel = (name) => labelOverrides[name] ?? name?.camelToTitleCase();
 
 const isEdited = (edits, path) => Object.keys(edits).some((key) => key === path || key.startsWith(`${path}.`));
-const isOnOff = (option) => option.type !== 'input' && option.type !== 'array';
+const isOnOff = (option) => !['input', 'array', 'rules'].includes(option.type);
 
 const buildTracker = (configType, section, name, tracker, baseTracker, edits) => {
   const path = [configType, section, name].filter(Boolean).join('.');

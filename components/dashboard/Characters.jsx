@@ -18,6 +18,7 @@ import {
   anvilAlerts,
   bagsAlerts,
   cardsAlert,
+  foodAlert,
   classSpecificAlerts,
   crystalCountdownAlerts,
   divinityLinkAlert,
@@ -78,6 +79,7 @@ const alertsMap = {
   tools: toolsAlerts,
   talents: talentsAlerts,
   cards: cardsAlert,
+  food: foodAlert,
   divinityStyle: getDivinityAlert,
   divinityLink: divinityLinkAlert,
   rightHand: rightHandAlerts,
@@ -155,6 +157,9 @@ const Characters = ({ characters = [], account, lastUpdated, trackers, hideAlert
       {trackers?.cards && alerts?.cards?.passiveCards ?
         <Alert target={'cards.passiveCards'} title={`${name} has a passive card equipped`}
                iconPath={`etc/PassiveCard`}/> : null}
+      {trackers?.food && alerts?.food?.offRule ?
+        <Alert target={'food.foodRules'} title={`${name} has food it shouldn't: ${alerts.food.offRule.map(({ name: food }) => cleanUnderscore(food)).join(', ')}`}
+               iconPath={`data/${alerts.food.offRule[0].rawName}`}/> : null}
       {trackers?.obols && alerts?.obols?.missingObols?.length > 0 ?
         <Alert target={'obols.missingObols'} title={`${name} has ${counted(alerts?.obols?.missingObols?.length, 'empty obol slot')}`}
                iconPath={'data/ObolLocked1'}/> : null}

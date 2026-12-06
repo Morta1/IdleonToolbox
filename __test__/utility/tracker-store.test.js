@@ -80,6 +80,7 @@ describe('diffTrackers', () => {
       'account.World 3.construction.materials': { value: { [salts[0]]: false } },
       'account.World 7.royalGuardian.tradeRank': { checked: true, perWorld: { 3: '15' } },
       'characters.anvil.unspentPoints': { value: 3 },
+      'characters.food.foodRules': { value: [{ characters: ['Bob'], foods: ['FoodG5'] }] },
       'timers.General.daily': { checked: false }
     };
     expect(diffTrackers(baseTrackers, resolveTrackers(baseTrackers, edits))).toEqual(edits);

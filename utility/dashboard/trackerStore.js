@@ -105,6 +105,8 @@ export const diffTrackers = (base, config) => {
         const changed = Object.keys(baseValue || {})
           .filter((key) => key in (value || {}) && Boolean(value[key]) !== Boolean(baseValue[key]));
         if (changed.length) edit.value = Object.fromEntries(changed.map((key) => [key, Boolean(value[key])]));
+      } else if (baseOption.type === 'rules') {
+        if (value !== undefined && JSON.stringify(value) !== JSON.stringify(baseValue)) edit.value = value;
       } else if (baseOption.props && value !== undefined && !sameScalar(value, baseValue)) {
         edit.value = value;
       }

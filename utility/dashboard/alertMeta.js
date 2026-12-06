@@ -1090,6 +1090,17 @@ export const alertMeta = {
       passiveCards: { label: 'Passive card equipped' }
     }
   },
+  'characters.food': {
+    label: 'Food',
+    icon: 'data/FoodG5',
+    page: { pathname: '/characters', label: 'Characters' },
+    options: {
+      foodRules: {
+        label: 'Food rules',
+        help: 'Pick characters and the foods they should equip. A character with any other food equipped gets an alert. Characters in no rule are never checked.'
+      }
+    }
+  },
   'characters.anvil': {
     label: 'Anvil',
     icon: 'data/ClassIcons43',

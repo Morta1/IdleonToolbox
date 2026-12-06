@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
@@ -9,6 +9,12 @@ import Autocomplete from '@mui/material/Autocomplete';
 import Typography from '@mui/material/Typography';
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import AddIcon from '@mui/icons-material/Add';
+import IconButton from '@mui/material/IconButton';
+import Chip from '@mui/material/Chip';
+import { items } from '@website-data';
+import { AppContext } from '@components/common/context/AppProvider';
 import { useViewportSize } from '@mantine/hooks';
 import { cleanUnderscore, pascalCase } from '@utility/helpers';
 import GameIcon from '@components/common/GameIcon';
@@ -148,6 +154,66 @@ export const SearchPicker = ({ option, tracker, onAction, disabled }) => {
   </Stack>;
 };
 
+const FOOD_ORDER = ['GOLDEN_FOOD', 'BOOST_FOOD', 'HEALTH_FOOD', 'DUNGEON_FOOD'];
+const FOODS = Object.entries(items)
+  .filter(([, item]) => item?.typeGen === 'cFood')
+  .sort(([, a], [, b]) => FOOD_ORDER.indexOf(a.Type) - FOOD_ORDER.indexOf(b.Type))
+  .map(([rawName]) => rawName);
+const foodLabel = (rawName) => cleanUnderscore(items[rawName]?.displayName ?? rawName);
+
+const RuleField = ({ label, options, value, getLabel, icon, disabled, onChange }) => <Autocomplete
+  multiple disableClearable size="small" disabled={disabled} options={options} value={value} disableCloseOnSelect filterSelectedOptions
+  // The typing box keeps a 30 px minimum, so a full row of chips pushes it onto an empty line of its own.
+  sx={value.length ? { '& .MuiInputBase-root:not(.Mui-focused) .MuiAutocomplete-input': { minWidth: 0, p: 0 } } : undefined}
+  getOptionLabel={getLabel} onChange={(_, next) => onChange(next)}
+  renderOption={({ key: _key, ...props }, key) => <Box component="li" key={key} {...props} sx={{ gap: 1 }}>
+    {icon ? icon(key) : null}{getLabel(key)}
+  </Box>}
+  renderTags={(tags, getTagProps) => tags.map((key, index) => {
+    const { key: tagKey, ...tagProps } = getTagProps({ index });
+    return <Chip key={tagKey} {...tagProps} size="small" label={getLabel(key)}
+                 avatar={icon ? <Box component="span" sx={{ display: 'inline-flex', bgcolor: 'transparent' }}>{icon(key)}</Box> : undefined}/>;
+  })}
+  renderInput={(params) => <TextField {...params} label={label} placeholder={value.length ? '' : 'Search to add'}/>}/>;
+
+// Pairs of characters and the foods they should have. A character sits in one rule at most, so the
+// characters field only offers the ones no other rule holds.
+export const RulesPicker = ({ option, tracker, onAction, disabled }) => {
+  const { state } = useContext(AppContext);
+  const names = (state?.characters ?? []).map(({ name }) => name);
+  const classIcons = Object.fromEntries((state?.characters ?? [])
+    .map(({ name, classIndex }) => [name, classIndex !== undefined ? `data/ClassIcons${classIndex}.png` : null]));
+  const rules = option.props.value ?? [];
+  const save = (next) => onAction('setOptionValue', tracker, option.name, next);
+  const update = (index, patch) => save(rules.map((rule, at) => at === index ? { ...rule, ...patch } : rule));
+  return <Stack gap={1.5}>
+    {rules.map((rule, index) => {
+      const taken = rules.flatMap((other, at) => at === index ? [] : other.characters ?? []);
+      return <Stack key={index} direction={{ xs: 'column', sm: 'row' }} gap={1} alignItems="flex-start">
+        <Box sx={{ flex: 1, minWidth: 0, width: { xs: '100%', sm: 'auto' } }}>
+          <RuleField label="Characters" disabled={disabled} value={rule.characters ?? []}
+                     options={names.filter((name) => !taken.includes(name))} getLabel={cleanUnderscore}
+                     icon={(name) => classIcons[name] ? <GameIcon src={classIcons[name]} size={20} alt=""/> : null}
+                     onChange={(next) => update(index, { characters: next })}/>
+        </Box>
+        <Box sx={{ flex: 1, minWidth: 0, width: { xs: '100%', sm: 'auto' } }}>
+          <RuleField label="Foods to equip" disabled={disabled} value={rule.foods ?? []} options={FOODS}
+                     getLabel={foodLabel} icon={(key) => <GameIcon src={`data/${key}.png`} size={20} alt=""/>}
+                     onChange={(next) => update(index, { foods: next })}/>
+        </Box>
+        <IconButton aria-label={`Remove rule ${index + 1}`} disabled={disabled} sx={{ alignSelf: { xs: 'flex-end', sm: 'flex-start' }, mt: { sm: '26px' } }}
+                    onClick={() => save(rules.filter((_, at) => at !== index))}>
+          <DeleteOutlineIcon fontSize="small"/>
+        </IconButton>
+      </Stack>;
+    })}
+    <Box>
+      <Button size="small" startIcon={<AddIcon/>} disabled={disabled} sx={{ minHeight: { xs: 44, sm: 'auto' }, ml: -0.625 }}
+              onClick={() => save([...rules, { characters: [], foods: [] }])}>Add rule</Button>
+    </Box>
+  </Stack>;
+};
+
 export const Picker = ({ option, ...props }) => {
   if (option.props?.type === 'img') return <PickerTiles option={option} {...props}/>;
   if (option.props?.type === 'search') return <SearchPicker option={option} {...props}/>;
@@ -204,6 +270,9 @@ const OptionRow = ({ option, tracker, foldedOptions = [], disabledReason = null,
       </Stack>
       {disabledReason ? <Typography variant="body2" color="text.secondary">{disabledReason}</Typography> : null}
       <Help text={option.help}/>
+      {option.type === 'rules' ? <Box sx={{ mt: 1 }}>
+        <RulesPicker option={option} tracker={tracker} onAction={onAction} disabled={disabled}/>
+      </Box> : null}
       {isPicker ? <Box sx={{ mt: 1 }}>
         <Picker option={option} tracker={tracker} onAction={onAction} disabled={disabled}/>
       </Box> : null}

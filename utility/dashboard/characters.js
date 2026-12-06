@@ -374,6 +374,14 @@ export const bagsAlerts = (account, characters, character, lastUpdated, options)
   }
   return alerts;
 };
+// The character's food rule lists the foods it should have; any other equipped food is named.
+export const foodAlert = (account, characters, character, lastUpdated, options) => {
+  if (!options?.food?.foodRules?.checked) return null;
+  const rule = (options.food.foodRules.props?.value ?? []).find(({ characters: names }) => names?.includes(character?.name));
+  if (!rule?.foods?.length) return null;
+  const extra = (character?.food ?? []).filter(({ rawName }) => rawName && rawName !== 'Blank' && !rule.foods.includes(rawName));
+  return extra.length ? { offRule: extra } : null;
+};
 export const cardsAlert = (account, characters, character, lastUpdated, options) => {
   const alerts = {}
   if (options?.cards?.cardSet?.checked) {
