@@ -13,7 +13,8 @@ export const patchNotes = [
       'Sailing: new Optimizer tab suggests island and captain changes, in order, for boat levels, artifacts, captain EXP, clouds or one treasure. Boat cards now say when more speed gives nothing at the current island.'
     ],
     'fixes': [
-      'Active Stuff Calculator: the Territory clear details and goal text no longer overlap or get cut off with Before and now on'
+      'Active Stuff Calculator: the Territory clear details and goal text no longer overlap or get cut off with Before and now on',
+      'Slab: Original Gamer, Anvil Tab 7, Steam Cap and the Easter and Summer event boxes are no longer marked as unobtainable'
     ]
   },
   {

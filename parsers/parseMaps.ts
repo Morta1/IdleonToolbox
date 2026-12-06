@@ -232,17 +232,15 @@ export const unrealisticGreenstackItems = ([
   'Timecandy1', 'Timecandy2', 'Timecandy3', 'Timecandy4', 'Timecandy5', 'Timecandy6',
   'FoodEvent1', 'FoodEvent2', 'FoodEvent3', 'FoodEvent4', // Giftmas event foods, 3-4 stackers
   'ClassSwap', 'ResetBox', 'CardPack6', 'Quest30', 'Quest35', 'Quest36', 'Quest40', 'Quest71', 'Quest89', 'Timecandy8',
-  'EquipmentSmithingTabs4', 'EquipmentSmithingTabs5', 'EquipmentSmithingTabs6',
+  'EquipmentSmithingTabs4', 'EquipmentSmithingTabs5', 'EquipmentSmithingTabs6', 'EquipmentSmithingTabs7',
   'StoneWe', 'StoneAe', 'StoneTe', 'StoneWeb', 'StoneAeB', 'StoneT1eb', // Easter and Summer stones: event monsters and boxes only
+  'Quest42', 'Quest49', 'Quest50', // Easter and Summer event boxes
   // Chest-storable but nowhere near 10M: 0 of 338 leaderboard players stacked them, biggest chest
   // stacks 117,800 Sesame Seeds (1/100 mimic drop) and 6,042 Orblets
   'Quest45', 'Orblet'
 ] as any).toSimpleObject();
 
 export const filteredLootyItems = ([
-  'Quest42',
-  'Quest49',
-  'Quest50',
   'EquipmentShoes2',
   'EquipmentPendant18',
   'TestObj4',
@@ -252,7 +250,6 @@ export const filteredLootyItems = ([
   'TestObj15',
   'TestObj16',
   'EquipmentPants11',
-  'EquipmentSmithingTabs7',
   'EquipmentSmithingTabs8',
   'Quest8',
   'StampB28',
@@ -265,7 +262,6 @@ export const filteredLootyItems = ([
   'CardsD12',
   'CardsD13',
   'Trophy4',
-  'Trophy7',
   'StampsA22',
   'StampsA25',
   'DoubleAFKtix',
@@ -277,7 +273,6 @@ export const filteredLootyItems = ([
   'FoodHealth8',
   'EquipmentCape1',
   'EquipmentHats72',
-  'EquipmentHats55',
   'MaxCapBagFi0',
   'MaxCapBagB0',
   'MaxCapBagTr0',
