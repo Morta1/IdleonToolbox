@@ -1750,8 +1750,20 @@ export const getWorld7Alerts = (account, fields, options, characters) => {
   }
   if (fields?.royalGuardian?.checked && account?.royalGuardian?.unlocked) {
     const royalGuardian = {};
-    const outposts = account?.royalGuardian?.outposts ?? [];
     const rgOptions = options?.royalGuardian;
+    // game: "RestockRes" only refills a node that is already spent at the daily reset, so a fresh
+    // node the outposts wired to it will empty before then gains nothing from one more link. Every
+    // alert below that says "rewire" reads freshNodeInReach, so it is narrowed here once. Without
+    // Resource Replenish, or on a save older than the reset, any fresh node still counts.
+    const resetHours = account?.royalGuardian?.outpostStats?.restockUnlocked ? hoursUntilDailyReset(account) : null;
+    const resourceByIndex = new Map((account?.royalGuardian?.resources ?? []).map((node) => [node.index, node]));
+    const outlastsReset = (nodeIndex) => {
+      const node = resourceByIndex.get(nodeIndex);
+      return node?.exhausted === false && !(node.hoursToEmpty != null && node.hoursToEmpty <= resetHours);
+    };
+    const outposts = (account?.royalGuardian?.outposts ?? []).map((outpost) => (resetHours == null || !outpost.freshNodeInReach
+      ? outpost
+      : { ...outpost, freshNodeInReach: (outpost.reachableNodes ?? []).some(outlastsReset) }));
 
     // A support camp collects nothing by design, so every collection alert skips mode 1.
     const collectors = outposts.filter(({ mode }) => mode !== 1);

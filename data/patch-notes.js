@@ -5,6 +5,15 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.26',
+    'gameVer': '2.3.561',
+    'date': '07/12/2026',
+    'features': [],
+    'fixes': [
+      'Royal Guardian alerts no longer ask you to move a connection to a resource your other outposts will empty before the daily reset anyway'
+    ]
+  },
+  {
     'ver': '4.0.25',
     'gameVer': '2.3.561',
     'date': '06/12/2026',

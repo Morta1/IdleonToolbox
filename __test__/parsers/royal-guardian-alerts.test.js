@@ -321,6 +321,18 @@ describe('royal guardian dashboard alerts', () => {
 
     expect(alerts.sharedNodes.outposts.map(({ name }) => name)).toEqual(['Slow', 'Stuck']);
     expect(alerts.sharedNodes.count).toBe(2);
+
+    // Stuck's live node empties 2h from now on its own links, 5h before the reset: nothing to gain.
+    // Slow's lasts past the reset, so its link stays spare.
+    account.royalGuardian.outposts.find(({ name }) => name === 'Stuck').reachableNodes = [99];
+    account.royalGuardian.outposts.find(({ name }) => name === 'Slow').reachableNodes = [98];
+    account.royalGuardian.resources = [
+      { index: 98, exhausted: false, hoursToEmpty: 8 },
+      { index: 99, exhausted: false, hoursToEmpty: 2 }
+    ];
+    account.timeAway = { GlobalTime: Date.now() / 1000, ShopRestock: 5 * 3600 };
+    expect(getWorld7Alerts(account, FIELDS, OPTIONS, [])?.royalGuardian.sharedNodes.outposts.map(({ name }) => name))
+      .toEqual(['Slow']);
   });
   // A node needing only 200 more: the 10h window frees all 3 Workers, a 5h deadline only 2.
   const quickOutpost = () => ({
