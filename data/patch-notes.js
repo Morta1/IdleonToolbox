@@ -11,7 +11,8 @@ export const patchNotes = [
     'features': [],
     'fixes': [
       'Dashboard: countdowns no longer fall behind after the tab sits in the background (the free companion timer could show time left while its alert said ready)',
-      'Royal Guardian: Resources that will not empty in time (renamed from Resources that miss the reset) now also lists resources that need several outposts to retrain together, and ones that cannot empty in time even with every unit retrained, with a Savage Stronghold hint. When it follows your Spare Workers hours, it now says so'
+      'Royal Guardian: Resources that will not empty in time (renamed from Resources that miss the reset) now also lists resources that need several outposts to retrain together, and ones that cannot empty in time even with every unit retrained, with a Savage Stronghold hint. When it follows your Spare Workers hours, it now says so',
+      'Notes no longer flicker between two spots when opened near the top of the screen'
     ]
   },
   {

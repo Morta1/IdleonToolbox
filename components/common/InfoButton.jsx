@@ -10,10 +10,14 @@ const TOUCH = '@media (pointer: coarse)';
 const TABLE_NOTE_WIDTH = 'calc(100vw - 32px)';
 // A note keeps the page's 16 px gutter from the screen's edges: a phone note opened flush to them. One too tall for either
 // side of its trigger opens beside it, where it slides to stay in the window (a statue's, on a tile mid-screen).
-const NOTE_POPPER = { popperOptions: { modifiers: [{ name: 'preventOverflow', options: { padding: 16 } }, { name: 'flip', options: { fallbackPlacements: ['top', 'right', 'left'] } }] } };
-
-// A tile note sits 8 px under its tile, from its left edge (Info board): MUI's are 14 and 2 px
-const UNDER_TILE_NOTE = { sx: { '.MuiTooltip-popper[data-popper-placement*="bottom"] &': { mt: 1, ml: 0 } } };
+// The gap to the trigger is Popper's offset, not MUI's margin: the margin sits on the side facing the trigger, inside the
+// box flip measures, so a note was 14 px taller above its trigger than beside it, and one that fit above only at its
+// beside size flipped between the two every frame. A tile note sits 8 px under its tile, from its left edge (Info board).
+const noteOffset = (underTile) => ({ placement }) => [0, underTile && placement.startsWith('bottom') ? 8 : 14];
+const notePopper = (underTile) => ({ popperOptions: { modifiers: [{ name: 'offset', options: { offset: noteOffset(underTile) } }, { name: 'preventOverflow', options: { padding: 16 } }, { name: 'flip', options: { fallbackPlacements: ['top', 'right', 'left'] } }] } });
+const NOTE_POPPER = notePopper(false);
+const UNDER_TILE_POPPER = notePopper(true);
+const NOTE_TOOLTIP = { sx: { '.MuiTooltip-popper[data-popper-placement] &': { m: 0 } } };
 
 // A trigger's click stops at React's root, which a ClickAwayListener on the document never hears, so a pinned note would
 // stay pinned under the next one: pinning closes the last.
@@ -98,7 +102,7 @@ export const NoteTrigger = ({ note, label, maxWidth, table, sx, block, underTile
         onClose={handleClose}
         disableTouchListener
         placement={underTile ? 'bottom-start' : 'bottom'}
-        slotProps={{ popper: { ...NOTE_POPPER, ...tileAnchor }, ...(underTile ? { tooltip: UNDER_TILE_NOTE } : {}) }}
+        slotProps={{ popper: { ...(underTile ? UNDER_TILE_POPPER : NOTE_POPPER), ...tileAnchor }, tooltip: NOTE_TOOLTIP }}
       >
         <ButtonBase
           ref={triggerRef}
@@ -214,7 +218,7 @@ export const SharedNote = ({ anchor, onClose, children }) => {
   const note = shownTile ? children(shownTile.getAttribute(NOTE_ANCHOR)) : null;
   return <Tooltip id={SHARED_NOTE_ID} title={note ? <SheetContext value={null}>{note}</SheetContext> : ''} describeChild
                   open={isOpen} disableHoverListener disableFocusListener disableTouchListener placement={'bottom'}
-                  slotProps={{ popper: { ...NOTE_POPPER, anchorEl: shownTile }, transition: SHARED_NOTE_TRANSITION }}>
+                  slotProps={{ popper: { ...NOTE_POPPER, anchorEl: shownTile }, tooltip: NOTE_TOOLTIP, transition: SHARED_NOTE_TRANSITION }}>
     <Box component={'span'} sx={{ display: 'none' }}/>
   </Tooltip>;
 };
