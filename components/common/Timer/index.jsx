@@ -18,7 +18,6 @@ const Timer = forwardRef(({
                             date,
                             lastUpdated,
                             type,
-                            pause,
                             staticTime,
                             placeholder,
                             prefix,
@@ -26,6 +25,18 @@ const Timer = forwardRef(({
                             ...rest
                           }, ref) => {
   const [time, setTime] = useState();
+  // Each tick reads the clock against a fixed point (a countdown's end, a count-up's start) rather than stepping 1s:
+  // a background tab fires intervals late, and a stepped count fell minutes behind the alerts that read the clock.
+  const [anchor, setAnchor] = useState();
+
+  const read = (point) => {
+    const clock = new Date().getTime();
+    if (type === 'countdown') {
+      if (point <= clock) return setTime({ overtime: true });
+      return setTime(point > MAX_DATE ? TOO_FAR : { ...getDuration(clock, point) });
+    }
+    setTime({ ...getDuration(point, clock) });
+  };
 
   useEffect(() => {
     if (date) {
@@ -37,62 +48,22 @@ const Timer = forwardRef(({
       const clock = new Date().getTime();
       const timePassed = lastUpdated ? clock - lastUpdated : 0;
       const target = date + (timePassed * (type === 'countdown' ? -1 : 1));
-      if (type === 'countdown' && target <= clock) return setTime({ overtime: true });
-      setTime(target > MAX_DATE ? TOO_FAR : { ...getDuration(clock, target) });
+      // A count-up shows how far its target sits from now, and grows from there
+      const point = type === 'countdown' ? target : clock - Math.abs(clock - target);
+      setAnchor(point);
+      read(point);
     }
   }, [date, lastUpdated]);
 
-  const tickUp = () => {
-    let { days, hours, minutes, seconds } = time;
-    seconds += 1;
-    if (seconds === 60) {
-      seconds = 0;
-      minutes += 1;
-      if (minutes === 60) {
-        minutes = 0;
-        hours += 1;
-        if (hours === 24) {
-          days += 1;
-        }
-      }
-    }
-    setTime({ ...time, days, hours, minutes, seconds });
-  }
-  const tickDown = () => {
-    let { days, hours, minutes, seconds } = time;
-    if (days === 0 && hours === 0 && minutes === 0 && seconds === 0) {
-      return setTime({ overtime: true });
-    }
-    seconds -= 1;
-    if (seconds === -1) {
-      seconds = 59;
-      minutes -= 1;
-      if (minutes === -1) {
-        minutes = 59;
-        hours -= 1;
-        if (hours === -1) {
-          hours = 0;
-          days -= 1;
-        }
-      }
-    }
-    setTime({ ...time, days, hours, minutes, seconds });
-  }
-
   useInterval(() => {
-    if (!time || time.overtime) return null;
-    if (type === 'countdown') {
-      tickDown();
-    } else {
-      tickUp();
-    }
-  }, !pause && !staticTime ? 1000 : null);
+    if (!time || time.overtime || anchor === undefined) return null;
+    read(anchor);
+  }, !staticTime ? 1000 : null);
 
   if (!time) return null;
   return <Typography {...rest} ref={ref} variant={variant} component={'span'}>
     {time.overtime ? placeholder ?? <StatusText status={'ready'}/>
-      : pause && placeholder ? placeholder
-        : <>{prefix}{timeText(time, type === 'countdown')}</>}
+      : <>{prefix}{timeText(time, type === 'countdown')}</>}
   </Typography>;
 })
 

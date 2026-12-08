@@ -5,6 +5,15 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.27',
+    'gameVer': '2.3.561',
+    'date': '08/12/2026',
+    'features': [],
+    'fixes': [
+      'Dashboard: countdowns no longer fall behind after the tab sits in the background (the free companion timer could show time left while its alert said ready)'
+    ]
+  },
+  {
     'ver': '4.0.26',
     'gameVer': '2.3.561',
     'date': '07/12/2026',

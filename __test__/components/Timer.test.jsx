@@ -2,7 +2,7 @@
 import '../../polyfills';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import Timer from '@components/common/Timer';
 
 describe('Timer with no save loaded', () => {
@@ -28,9 +28,13 @@ describe('Timer with no save loaded', () => {
     expect(document.body.textContent).toBe(text);
   });
 
-  it('still shifts by elapsed time when a real lastUpdated is given', () => {
+  // The clock jump with no ticks is a background tab: its intervals fire late, and the count must not fall behind
+  it('still shifts by elapsed time when a real lastUpdated is given, and keeps up when ticks are skipped', () => {
     render(<Timer type={'countdown'} date={Date.now() + 6 * HOUR} lastUpdated={Date.now() - 2 * HOUR}/>);
     expect(document.body.textContent).toBe('4h');
+    vi.setSystemTime(Date.now() + 3 * HOUR);
+    act(() => vi.advanceTimersByTime(1000));
+    expect(document.body.textContent).toBe('59m 59s');
   });
 
   // Read from this render's container, never from `screen`: with isolate:false the shared
