@@ -1663,6 +1663,19 @@ export const getMissingWorkers = (
   };
 };
 
+// A node's drain once every outpost wired to it retrains all its slot Traders and Surveyors as
+// Workers - the most getMissingWorkers could ever ask for, pooled. Each outpost's extra Workers
+// scale only its own share of the drain, by (1 + bonus*(W + k)/100) / (1 + bonus*W/100).
+export const getRetrainedNodeDrain = (nodeIndex: number, outposts: Outpost[], workerBonus: number): number =>
+  (outposts ?? []).reduce((sum, outpost) => {
+    const link = outpost?.connectedNodes?.find(({ index }) => index === nodeIndex);
+    if (!link || !(link.drainRate > 0)) return sum;
+    const workers = outpost?.unitCounts?.[0] ?? 0;
+    const swappable = (outpost?.unitSlots ?? []).filter((unit) => unit === 1 || unit === 3).length;
+    const bonus = workerBonus > 0 ? workerBonus : 0;
+    return sum + link.drainRate * (1 + (bonus * (workers + swappable)) / 100) / (1 + (bonus * workers) / 100);
+  }, 0);
+
 // game's reach test, inverted: floor(min(999, range)) + 15 >= distance holds exactly when the range
 // is at least ceil(distance - 15), so this is the lowest Military rank whose range clears that.
 export const getMilitaryRankToReach = (distance: number, baseRange: number, perRank: number): number | null => {

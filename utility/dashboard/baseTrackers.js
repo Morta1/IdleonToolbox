@@ -661,7 +661,7 @@ export const baseTrackers = {
           {
             name: 'missingWorkers',
             checked: true,
-            helperText: 'Alert when an outpost needs more Workers to empty its resource before the daily reset, and has Traders or Surveyors that could become them. A resource only restocks and gains a level if it is already empty when the reset lands. Uses the hours above instead when that alert measures against them'
+            helperText: 'Alert when a resource will not empty before the daily reset: outposts that can fix it by retraining Traders or Surveyors as Workers, resources whose outposts must retrain together, and resources that need a Savage Stronghold. A resource only restocks and gains a level if it is already empty when the reset lands. Uses the hours above instead when that alert measures against them'
           },
           {
             name: 'idleGuards',

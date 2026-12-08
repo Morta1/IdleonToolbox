@@ -453,6 +453,47 @@ describe('royal guardian dashboard alerts', () => {
     return options;
   };
 
+  it('splits resources that miss the deadline by who can save them', () => {
+    // Worker bonus 100 and 2 Workers put each outpost at 3x, so one more Worker adds 1/3 of its
+    // 1/h share. Horizon 10h.
+    const node = (index, left) => ({ index, collected: 0, maxQuantity: left, exhausted: false, drainRate: 1 });
+    const outpost = (name, mapIndex, nodes, unitSlots) => guardOutpost(name, mapIndex, {
+      world: 1, unitSlots, unitCounts: [unitSlots.filter((unit) => unit === 0).length, 2, 0, 0],
+      connectedNodes: nodes.map(([nodeIndex, left]) => node(nodeIndex, left))
+    });
+    const account = stubAccount();
+    Object.assign(account.royalGuardian.outpostStats, { typesAllowed: [999, 3, 3], typesUsedByWorld: { 1: [3, 0, 3] } });
+    account.royalGuardian.outposts = [
+      // 30 left on 2/h: each alone needs +3 Workers with 2 Traders, both together get it to 10/3 per hour.
+      outpost('PoolA', 30, [[900, 30]], [0, 0, 1, 1]),
+      outpost('PoolB', 31, [[900, 30]], [0, 0, 1, 1]),
+      // All Workers already and 50h to go: only more drain helps.
+      outpost('Full', 32, [[901, 50]], [0, 0, 0, 0]),
+      // 15 left: +2 Workers from its own 2 Traders make it.
+      outpost('Solo', 33, [[902, 15]], [0, 0, 1, 1]),
+      // Split saves 903 with +1, but 904 would take +5 from it. Helper (1 Worker, 5 Traders, 2x)
+      // saves 904 alone with +3, so 904 must not hide Split's +1 on 903.
+      outpost('Split', 34, [[903, 12], [904, 35]], [0, 0, 1, 1]),
+      outpost('Helper', 35, [[904, 35]], [0, 1, 1, 1, 1, 1])
+    ];
+    account.royalGuardian.resources = [[900, 30, 2], [901, 50, 1], [902, 15, 1], [903, 12, 1], [904, 35, 2]].map(([index, left, drainRate]) => ({
+      index, world: 1, rawName: 'RGres0', empty: false, exhausted: false, collected: 0, maxQuantity: left,
+      drainRate, hoursToEmpty: left / drainRate
+    }));
+    const options = { royalGuardian: { ...OPTIONS.royalGuardian, missingWorkers: { checked: true } } };
+
+    const missing = getWorld7Alerts(account, FIELDS, options, [])?.royalGuardian?.missingWorkers;
+
+    expect(missing.outposts.map(({ name, workers }) => ({ name, workers }))).toEqual([
+      { name: 'Solo', workers: 2 },
+      { name: 'Split', workers: 1 },
+      { name: 'Helper', workers: 3 }
+    ]);
+    expect(missing.pooledResources.map(({ index, outposts }) => [index, outposts.map(({ name }) => name)]))
+      .toEqual([[900, ['PoolA', 'PoolB']]]);
+    expect(missing.resources.map(({ index, strongholdsFree }) => [index, strongholdsFree])).toEqual([[901, 0]]);
+  });
+
   it('flags Guards whose range no connection needs, and the ones only holding an empty node apart', () => {
     const alerts = getWorld7Alerts(guardAccount(), FIELDS, guardOptions('idleGuards', 'parkedGuards'), [])?.royalGuardian;
 

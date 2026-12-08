@@ -50,7 +50,7 @@ import { getInventoryClusters, getStatuesReadyToUpgrade } from '@parsers/world-1
 import { getTomeWishPity } from '@parsers/world-4/tome';
 import { BOSS_RESPAWN_ALERTS, isMinibossReady } from './bossRespawns';
 import { getTesseractBonus } from '@parsers/class-specific/tesseract';
-import { getIdleGuards, getMissingWorkers, getSpareWorkers, orbletUpgradeKey } from '@parsers/class-specific/royalGuardian';
+import { getIdleGuards, getMissingWorkers, getRetrainedNodeDrain, getSpareWorkers, orbletUpgradeKey } from '@parsers/class-specific/royalGuardian';
 import { getCompassBonus } from '@parsers/class-specific/compass';
 import { calcTotalItemOwned } from '@parsers/storage';
 import { OPT } from '@parsers/accountOptions';
@@ -1885,23 +1885,73 @@ export const getWorld7Alerts = (account, fields, options, characters) => {
     // Without Resource Replenish a node never refills, so the reset is no deadline at all. A save
     // older than the reset says nothing about today's nodes either.
     if (rgOptions?.missingWorkers?.checked && outpostStats?.restockUnlocked && (workerHorizonFixed || resetHorizon != null)) {
-      const nodeDrain = Object.fromEntries((account?.royalGuardian?.resources ?? [])
-        .map(({ index, drainRate }) => [index, drainRate ?? 0]));
+      const resources = account?.royalGuardian?.resources ?? [];
+      const nodeDrain = Object.fromEntries(resources.map(({ index, drainRate }) => [index, drainRate ?? 0]));
+      const typesAllowed = outpostStats?.typesAllowed ?? [];
+      const typesUsedByWorld = outpostStats?.typesUsedByWorld ?? {};
+      const feedersOf = (nodeIndex) => collectors
+        .filter(({ connectedNodes }) => connectedNodes?.some(({ index }) => index === nodeIndex));
+      // What this one outpost needs to empty the node in time by retraining its own Traders or
+      // Surveyors, or null when it cannot (or the node makes it already).
+      const soloFix = (outpost, nodeIndex) => {
+        const need = getMissingWorkers({
+          ...outpost,
+          connectedNodes: (outpost.connectedNodes ?? []).filter(({ index }) => index === nodeIndex)
+        }, horizon, workerRateBonus, nodeDrain);
+        return need != null && need.missing <= need.swappable ? need : null;
+      };
+      // Resources that miss the deadline and no single outpost can save. Either retraining on all
+      // of their outposts together does it, or nothing short of more drain will, and a Savage
+      // Stronghold is the big lever there (it pours SavageCollection times its rate in).
+      const shared = resources
+        .filter(({ exhausted, empty, drainRate, hoursToEmpty }) => !exhausted && !empty && drainRate > 0
+          && hoursToEmpty > horizon)
+        .map((node) => {
+          const remaining = Math.max(0, node.maxQuantity - node.collected);
+          const feeders = feedersOf(node.index);
+          return {
+            node,
+            feeders,
+            pooled: remaining / getRetrainedNodeDrain(node.index, collectors, workerRateBonus) <= horizon
+          };
+        })
+        .filter(({ node, feeders, pooled }) => !pooled || !feeders.some((outpost) => soloFix(outpost, node.index) != null));
+      const sharedNodes = new Set(shared.map(({ node }) => node.index));
+      // Each outpost is judged node by node, on the ones it can save alone: a node it cannot (but
+      // another outpost can) must not hide the ones it can. Shared resources get their own lines.
       const missing = collectors
-        .map((outpost) => ({ outpost, need: getMissingWorkers(outpost, horizon, workerRateBonus, nodeDrain) }))
-        // Only what the player can act on: enough Traders or Surveyors in the slots to retrain.
-        .filter(({ need }) => need && need.missing <= need.swappable)
-        .map(({ outpost, need }) => ({
+        .map((outpost) => ({
+          outpost,
+          fixes: (outpost.connectedNodes ?? [])
+            .filter(({ index }) => !sharedNodes.has(index))
+            .map(({ index }) => soloFix(outpost, index))
+            .filter(Boolean)
+        }))
+        .filter(({ fixes }) => fixes.length > 0)
+        .map(({ outpost, fixes }) => ({
           ...pickOutpostEntry(outpost),
-          workers: need.missing,
-          hoursToEmpty: need.hoursToEmpty
+          workers: Math.max(...fixes.map(({ missing: workers }) => workers)),
+          hoursToEmpty: Math.max(...fixes.map(({ hoursToEmpty }) => hoursToEmpty))
         }));
-      if (missing.length > 0) {
+      const toResourceEntry = ({ node, feeders }) => ({
+        index: node.index,
+        rawName: node.rawName,
+        world: node.world,
+        hoursToEmpty: node.hoursToEmpty,
+        outposts: feeders.map(pickOutpostEntry),
+        strongholdsFree: Math.max(0, (typesAllowed[2] ?? 0) - (typesUsedByWorld?.[node.world]?.[2] ?? 0)),
+        strongholdsUnlocked: (typesAllowed[2] ?? 0) > 0
+      });
+      const pooledResources = shared.filter(({ pooled }) => pooled).map(toResourceEntry);
+      const strongholdResources = shared.filter(({ pooled }) => !pooled).map(toResourceEntry);
+      if (missing.length > 0 || pooledResources.length > 0 || strongholdResources.length > 0) {
         royalGuardian.missingWorkers = {
           count: missing.length,
           horizon,
           beforeReset: resetHorizon != null,
-          outposts: missing
+          outposts: missing,
+          pooledResources,
+          resources: strongholdResources
         };
       }
     }

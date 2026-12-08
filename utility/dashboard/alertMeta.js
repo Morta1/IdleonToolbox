@@ -804,8 +804,8 @@ export const alertMeta = {
         group: 'Units'
       },
       missingWorkers: {
-        label: 'Resources that miss the reset',
-        help: 'Alerts when an outpost needs more Workers to empty its resource before the daily reset, and has Traders or Surveyors that could become them. A resource only restocks and gains a level if it is already empty when the reset lands. Follows Spare Workers: when that one uses its hours instead of the reset, so does this.',
+        label: 'Resources that will not empty in time',
+        help: 'Alerts when a resource will not empty before the daily reset. Resources that miss it even with every Trader and Surveyor on their outposts retrained as Workers come first, with the Savage Strongholds still free in their world: switching an outpost to one clears its links, so rewire the outpost after, and a Stronghold banks nothing. Then resources no single outpost can save, where retraining across their outposts does. Then outposts that can fix theirs alone by retraining Traders or Surveyors as Workers. A resource only restocks and gains a level if it is already empty when the reset lands. Follows Spare Workers: when that one uses its hours instead of the reset, so does this.',
         group: 'Units'
       },
       idleGuards: {

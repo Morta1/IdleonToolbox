@@ -804,16 +804,7 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
                   iconPath={'etc/RGunit0'} maxWidth={RG_LIST_WIDE_TOOLTIP_WIDTH}/> : null}
               {alerts?.['World 7']?.royalGuardian?.missingWorkers ?
                 <Alert target={'World 7.royalGuardian.missingWorkers'}
-                  title={<RoyalGuardianList
-                    headline={`${formatNum(alerts?.['World 7']?.royalGuardian?.missingWorkers?.count)} outpost${alerts?.['World 7']?.royalGuardian?.missingWorkers?.count === 1
-                      ? ' needs'
-                      : 's need'} more Workers to empty their resource ${alerts?.['World 7']?.royalGuardian?.missingWorkers?.beforeReset
-                      ? `before the reset in ${formatDuration(alerts?.['World 7']?.royalGuardian?.missingWorkers?.horizon * 3600)}`
-                      : `within ${formatNum(alerts?.['World 7']?.royalGuardian?.missingWorkers?.horizon)}h`}: retrain Traders or Surveyors there as Workers`}
-                    entries={alerts?.['World 7']?.royalGuardian?.missingWorkers?.outposts?.map((outpost) => ({
-                      ...outpost,
-                      detail: `+${formatNum(outpost?.workers)} Worker${outpost?.workers === 1 ? '' : 's'}, empties in ${formatDuration(outpost?.hoursToEmpty * 3600)}`
-                    }))}/>}
+                  title={<MissingWorkersList missing={alerts?.['World 7']?.royalGuardian?.missingWorkers}/>}
                   iconPath={'etc/RGunit0'} badge={'deficit'} maxWidth={RG_LIST_TOOLTIP_WIDTH}/> : null}
               {alerts?.['World 7']?.royalGuardian?.idleGuards ?
                 <Alert target={'World 7.royalGuardian.idleGuards'}
@@ -1152,7 +1143,7 @@ const RoyalGuardianList = ({ headline, entries = [] }) => {
   return <Stack gap={.5}>
     <Typography variant={'body2'}>{headline}{listed.length > 0 ? ':' : ''}</Typography>
     {listed.length > 0 ? <Stack component={'ul'} sx={{ m: 0, pl: 2.5 }}>
-      {listed.map(({ name, mapIndex, world, monsterRawName, monsterName, group, detail }, index) => <Fragment key={mapIndex}>
+      {listed.map(({ name, mapIndex, world, monsterRawName, monsterName, wrapName, iconSrc, group, detail }, index) => <Fragment key={mapIndex}>
         {/* Entries sorted by group get a heading where a new group starts, so a reason shared
             by many lines is said once. */}
         {group && group !== listed[index - 1]?.group ? <Typography component={'li'} variant={'caption'} color={'text.secondary'}
@@ -1165,11 +1156,11 @@ const RoyalGuardianList = ({ headline, entries = [] }) => {
             different offset. */}
         <Box component={'span'} sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: detail ? 'minmax(0, 1fr) auto' : 'minmax(0, 1fr)' }, columnGap: 1.5 }}>
           <span>
-            <span>{world > 0 ? `W${world} ` : ''}{name}</span>
+            <span>{world > 0 ? `W${world} ` : ''}{iconSrc ? <><GameIcon src={iconSrc} size={16} alt={''}/>{' '}</> : null}{name}</span>
             {/* Map names alone ("Hell Hath Frozen Over") place nothing for most players, so the
                 map's native monster or resource rides along as the thing they actually recognise. */}
-            {monsterName ? <>{' '}<Box component={'span'} sx={{ color: 'text.secondary', ml: 0.25, whiteSpace: 'nowrap' }}>
-              <GameIcon src={monsterSprite(monsterRawName)} size={16} alt={''}/>{' '}
+            {monsterName ? <>{' '}<Box component={'span'} sx={{ color: 'text.secondary', ml: 0.25, whiteSpace: wrapName ? 'normal' : 'nowrap' }}>
+              {monsterRawName ? <><GameIcon src={monsterSprite(monsterRawName)} size={16} alt={''}/>{' '}</> : null}
               {monsterName}
             </Box></> : null}
           </span>
@@ -1183,6 +1174,51 @@ const RoyalGuardianList = ({ headline, entries = [] }) => {
     </Stack> : null}
   </Stack>
 }
+
+// One list in three groups: outposts that can retrain on their own, resources whose outposts
+// have to retrain together, and resources no retraining saves, which only a Savage
+// Stronghold's extra drain can still empty in time.
+const toNodeEntry = ({ index, rawName, world, outposts }, group) => ({
+  mapIndex: `node-${index}`,
+  world,
+  name: `Node ${index}`,
+  iconSrc: `data/${rawName}.png`,
+  monsterName: outposts.map(({ name }) => name).join(', '),
+  // A list of outpost names can outgrow the tooltip, unlike a single monster name.
+  wrapName: true,
+  group
+});
+
+const strongholdDetail = ({ hoursToEmpty, strongholdsUnlocked, strongholdsFree }) => `empties in ${formatDuration(hoursToEmpty * 3600)}, ${!strongholdsUnlocked
+  ? 'Strongholds not unlocked'
+  : strongholdsFree > 0
+    ? `${formatNum(strongholdsFree)} Stronghold${strongholdsFree === 1 ? '' : 's'} free`
+    : 'no Stronghold free'}`;
+
+const MissingWorkersList = ({ missing }) => {
+  const deadline = missing?.beforeReset
+    ? `before the reset in ${formatDuration(missing?.horizon * 3600)}`
+    // Without the reset it borrows Spare Workers' hours; naming them saves a player wondering
+    // where a 1h deadline came from.
+    : `within ${formatNum(missing?.horizon)}h (your Spare Workers hours)`;
+  // Most serious first: the list is capped, and a Stronghold line is the one no retraining fixes.
+  const entries = [
+    ...(missing?.resources ?? []).map((resource) => ({
+      ...toNodeEntry(resource, 'Needs a Savage Stronghold'),
+      detail: strongholdDetail(resource)
+    })),
+    ...(missing?.pooledResources ?? []).map((resource) => ({
+      ...toNodeEntry(resource, 'Retrain Traders or Surveyors as Workers across these outposts'),
+      detail: `empties in ${formatDuration(resource.hoursToEmpty * 3600)}`
+    })),
+    ...(missing?.outposts ?? []).map((outpost) => ({
+      ...outpost,
+      group: 'Retrain Traders or Surveyors there as Workers',
+      detail: `+${formatNum(outpost?.workers)} Worker${outpost?.workers === 1 ? '' : 's'}`
+    }))
+  ];
+  return <RoyalGuardianList headline={`Resources that will not empty ${deadline}`} entries={entries}/>;
+};
 
 const AffordableStampLevels = ({ count, names = [], totalCost, percentOfMoney, stampsPerDay }) => {
   const listed = names.slice(0, MAX_LISTED_STAMPS).map((name) => cleanUnderscore(name));
