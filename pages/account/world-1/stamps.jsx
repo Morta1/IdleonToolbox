@@ -81,7 +81,7 @@ const STATE_TONES = { upgradable: 'ready', reduction: 'ready', equipments: 'need
 // view: each category a column, 4 a row as in the game's stamp book, or a row across the page (the shorter page, 4.0's
 // layout). Not "Stacked": a stack is a pile of items in Idleon, a greenstack on this very page. A phone shows one
 // category a row either way, so it has no switch
-const STAMPS_TOOLBAR = { show: [], view: 'columns' };
+const STAMPS_TOOLBAR = { show: [], view: 'columns', exaltedOnly: false };
 const STAMP_VIEWS = [['columns', 'Columns'], ['rows', 'Rows']];
 const picksOf = (show) => (Array.isArray(show) ? show : show && show !== 'all' ? [show] : []);
 // The game's stamp book: four a row, three rows a screen, each category its own book. A tile here sits in the same column
@@ -174,7 +174,9 @@ const Stamps = () => {
   const show = stampsFailed ? [] : picksOf(view?.show);
   const asRows = view?.view === 'rows';
   const isShownState = (type) => show.length === 0 || show.includes(type);
-  const shownCount = allStates.filter(isShownState).length;
+  // Exalted only narrows whichever states are picked; a failed compass knows no exalted stamp, so it shows them all
+  const exaltedOnly = Boolean(view?.exaltedOnly) && !compassFailed;
+  const isShown = (stamp) => isShownState(stamp.state) && (!exaltedOnly || stamp.exalted);
 
   const handleSnapshot = () => {
     const levels = Object.entries(state?.account?.stamps ?? {}).reduce((result, [key, values]) => {
@@ -211,13 +213,14 @@ const Stamps = () => {
       category,
       levels: list.reduce((sum, { level }) => sum + (level ?? 0), 0),
       all,
-      shown: all.filter((stamp) => isShownState(stamp.state))
+      shown: all.filter(isShown)
     };
   });
   // Decision 3 (b): a note per tile could not show the Next levels table's four columns (a tile's note is 260 px), so
   // one drawer shows the picked stamp. It holds that stamp while it slides out, even one a filter just took off the grid.
   // A failed section has no details
   const shownStamps = stampsFailed ? [] : categories.flatMap(({ shown }) => shown);
+  const shownCount = shownStamps.length;
   const pickedStamp = categories.flatMap(({ all }) => all).find(({ rawName }) => rawName === picked);
   const pickedIndex = shownStamps.findIndex(({ rawName }) => rawName === picked);
   const drawerOpen = detailsOpen && pickedIndex >= 0;
@@ -321,6 +324,7 @@ const Stamps = () => {
               .map(([key, label, edge]) => [key, label, counts[key], key === 'impossible'
                 ? `An out of reach stamp costs more than your best carry capacity even at the ${MAX_STAMP_REDUCTION}% reducer cap, so no reducer unlocks it. Being short on the material itself is Short on materials.`
                 : undefined, edge])]}/>
+          {compassFailed ? null : <Toolbar.Filter name={'exaltedOnly'} label={'Exalted only'}/>}
           <Toolbar.View options={STAMP_VIEWS} phone={false}/>
         </Toolbar>}
         {/* A mouse over a tile previews its details; a click opens them all in the drawer, which the preview gives way to */}

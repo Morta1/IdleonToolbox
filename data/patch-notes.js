@@ -5,6 +5,15 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.28',
+    'gameVer': '2.3.561',
+    'date': '09/12/2026',
+    'features': [
+      'Bubbles and Stamps: Prisma only and Exalted only filters'
+    ],
+    'fixes': []
+  },
+  {
     'ver': '4.0.27',
     'gameVer': '2.3.561',
     'date': '08/12/2026',

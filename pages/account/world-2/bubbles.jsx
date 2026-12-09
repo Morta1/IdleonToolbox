@@ -53,7 +53,7 @@ const BUBBLE_SETTINGS = {
 const BUBBLE_SETTINGS_KEY = 'page-settings:bubbles';
 // A tile with its target line under the level
 const NUMBERS_TILE_HEIGHT = 86;
-const BUBBLES_TOOLBAR = { search: '', view: 'tiles' };
+const BUBBLES_TOOLBAR = { search: '', view: 'tiles', prismaOnly: false };
 
 // The sections each number on the page reads. A Summary number whose section failed reads "-", and the note names the
 // first failed section in this order. The cauldrons' named sub-section only adds brew speeds and new bubble chances,
@@ -414,8 +414,10 @@ const Bubbles = () => {
   const daily = [...upgradeable.normal, ...upgradeable.atomBubbles, ...krukBubbles,
     ...(grindTime?.dailyLevels > 0 ? [grindTime] : [])];
 
-  // The four cauldrons in the game's order, each bubble's numbers once; a search hides the bubbles it does not find
+  // The four cauldrons in the game's order, each bubble's numbers once; a search hides the bubbles it does not find, and
+  // Prisma only the bubbles that are not Prisma
   const query = String(view?.search ?? '').trim().toLowerCase();
+  const prismaOnly = Boolean(view?.prismaOnly) && !alchemyFailed;
   const rowContext = {
     account, prisma: prismaMulti?.value ?? 1, failed: alchemyFailed, effThreshold, dimPastEff: settings?.dimPastEff, dimLevel
   };
@@ -427,7 +429,7 @@ const Bubbles = () => {
       displayName,
       levels: rows.reduce((sum, { level }) => sum + level, 0),
       total: rows.length,
-      shown: rows.filter(({ bubble }) => matchesSearch(bubble, query))
+      shown: rows.filter(({ bubble, isPrisma }) => matchesSearch(bubble, query) && (!prismaOnly || isPrisma))
     };
   });
   const totalBubbles = cauldrons.reduce((sum, { total }) => sum + total, 0);
@@ -504,6 +506,7 @@ const Bubbles = () => {
         <Toolbar state={view} defaults={BUBBLES_TOOLBAR} onChange={setView} onReset={resetView}
                  total={totalBubbles} shown={shownBubbles} noun={'bubbles'} onStickyBottom={setToolbarBottom}>
           <Toolbar.Search placeholder={'Search bubbles'}/>
+          {alchemyFailed ? null : <Toolbar.Filter name={'prismaOnly'} label={'Prisma only'}/>}
           <Toolbar.View options={[['tiles', 'Tiles'], ['table', 'Table']]}/>
         </Toolbar>
         {view?.view === 'table'
