@@ -13,7 +13,9 @@ export const patchNotes = [
       'Glimbo: each trade shows how many trades your items can pay for and the max LV they add',
       'Weekly Bosses: the Battle solver can play any coming week, using your characters as they are today, and each turn on the Weeks tab shows its strength'
     ],
-    'fixes': []
+    'fixes': [
+      'Arcade Shop: upgrades at Lv 100 show the Cosmic balls cost to Super again'
+    ]
   },
   {
     'ver': '4.0.28',

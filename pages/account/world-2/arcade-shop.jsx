@@ -147,7 +147,10 @@ const ArcadeShop = () => {
     const capCost = getArcadeCapCost(level);
     const isSuper = level === ARCADE_SUPER_LEVEL;
     const isOmega = level >= ARCADE_OMEGA_LEVEL;
+    // Lv 100 / 100 still has the Cosmic step to Super: done reads as Maxed but keeps the cost footer a derived Maxed drops
     return <ItemCard key={iconName} icon={`data/${iconName}.png`} title={title}
+                     status={level === ARCADE_MAX_LEVEL ? 'done' : undefined}
+                     statusLabel={level === ARCADE_MAX_LEVEL ? 'Maxed' : undefined}
                      level={level <= ARCADE_MAX_LEVEL ? { value: level, max: ARCADE_MAX_LEVEL } : undefined}
                      meta={isOmega || isSuper ? levelMeta(isOmega) : undefined}
                      footer={level < ARCADE_MAX_LEVEL ? goldFooter(level, upgradeIndexOf(upgrade))
