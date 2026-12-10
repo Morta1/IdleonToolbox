@@ -411,20 +411,13 @@ export const getMinehead = (idleonData: any, account: any, serverVars: any, char
   });
 
   // --- Glimbo trades (13 items) ---
+  const eventDiscount = Math.max(0.1, 1 - (25 * getEventShopBonus(account, 38)) / 100);
+  // Companion 57 (w7b12 "Swap Meet 5x cheaper") reduces cost
+  const companion57 = isCompanionBonusActive(account, 57) ? (account?.companions?.list?.at(57)?.bonus ?? 0) : 0;
   const glimbo = glimboItemNames.map((itemName: any, idx: any) => {
     const trades = Number(glimboRaw[idx]) || 0;
     const costBase = Number(glimboCostBases[idx]) || 1;
-    // handleGlimbo_Cost: the 1e9 threshold check runs BEFORE the companion discount,
-    // and the two branches use different floors - 0.2 when floored/under 1e9, 0.01 (was 0.2 pre-2.3.525)
-    // in the uncapped/floorless branch above it. Both floors are replicated as-is; only the second
-    // one changed in this patch.
-    const eventDiscount = Math.max(0.1, 1 - (25 * getEventShopBonus(account, 38)) / 100);
-    const uncappedCost = (1 + trades + 1.5 * trades) * Math.pow(costBase, trades) * eventDiscount;
-    // Companion 57 (w7b12 "Swap Meet 5x cheaper") reduces cost
-    const companion57 = isCompanionBonusActive(account, 57) ? (account?.companions?.list?.at(57)?.bonus ?? 0) : 0;
-    const cost = uncappedCost < 1e9
-      ? Math.floor(Math.max(1, uncappedCost * Math.max(0.2, 1 - companion57 / 100)))
-      : uncappedCost * Math.max(0.01, 1 - companion57 / 100);
+    const cost = getGlimboTradeCost(trades, costBase, eventDiscount, companion57);
 
     const vaultIdx = glimboVaultIndices[idx] ?? -1;
     const vaultEntry = upgradeVault?.[vaultIdx];
@@ -455,6 +448,10 @@ export const getMinehead = (idleonData: any, account: any, serverVars: any, char
       nextMaxLevel,
       nextBonusGain,
       flag,
+      costBase,
+      multiplier,
+      eventDiscount,
+      companion57,
     };
   });
 
@@ -674,3 +671,34 @@ export const getMineheadBonusQTY = (account: any, upgradeIndex: any) => {
  */
 export const getMineheadGlimboTotalTrades = (account: any) =>
   account?.minehead?.glimboTotalTrades ?? 0;
+
+/**
+ * handleGlimbo_Cost for a given trade count. The 1e9 check runs BEFORE the companion discount, and the two
+ * branches floor that discount differently: 0.2 under 1e9 (floored cost), 0.01 above it (since 2.3.525).
+ */
+export const getGlimboTradeCost = (trades: number, costBase: number, eventDiscount: number, companion57: number) => {
+  const uncappedCost = (1 + trades + 1.5 * trades) * Math.pow(costBase, trades) * eventDiscount;
+  return uncappedCost < 1e9
+    ? Math.floor(Math.max(1, uncappedCost * Math.max(0.2, 1 - companion57 / 100)))
+    : uncappedCost * Math.max(0.01, 1 - companion57 / 100);
+};
+
+const GLIMBO_AFFORD_CAP = 10000;
+
+/**
+ * Trades in a row that `have` items pay for (the game takes one trade per click, each priced off the new count),
+ * and the max LV those trades add. Takes a parsed glimbo trade.
+ */
+export const getGlimboAffordableTrades = (trade: any, have: number) => {
+  const { trades = 0, costBase = 1, eventDiscount = 1, companion57 = 0, multiplier = 1 } = trade ?? {};
+  let count = 0;
+  let spent = 0;
+  while (count < GLIMBO_AFFORD_CAP) {
+    const next = getGlimboTradeCost(trades + count, costBase, eventDiscount, companion57);
+    if (spent + next > have) break;
+    spent += next;
+    count++;
+  }
+  const maxLevelGain = Math.round(multiplier * (trades + 1 + count)) - Math.round(multiplier * (trades + 1));
+  return { count, maxLevelGain };
+};

@@ -9,7 +9,8 @@ export const patchNotes = [
     'gameVer': '2.3.561',
     'date': '11/12/2026',
     'features': [
-      'Settings: back up all your site settings to one file and restore them on another device or browser, choosing which groups to restore'
+      'Settings: back up all your site settings to one file and restore them on another device or browser, choosing which groups to restore',
+      'Glimbo: each trade shows how many trades your items can pay for and the max LV they add'
     ],
     'fixes': []
   },
