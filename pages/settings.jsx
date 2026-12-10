@@ -20,6 +20,7 @@ import {
 import { NextSeo } from 'next-seo';
 import {
   IconDatabase,
+  IconDownload,
   IconPalette,
   IconUserCircle
 } from '@tabler/icons-react';
@@ -33,7 +34,10 @@ import { deleteProfile, getProfileStatus } from '../services/profiles';
 import useProfileUpload, { HOUR_MS, isShown } from '@hooks/useProfileUpload';
 import { currentToken } from '../firebase/lazy';
 import { expandLeaderboardInfo } from '../services/leaderboardInfo';
-import { copyForSupport, copyRawData, formatNum, sortKeys } from '@utility/helpers';
+import { copyForSupport, copyRawData, downloadFile, formatNum, sortKeys } from '@utility/helpers';
+import { buildBackup, readBackup, restoreBackup } from '@utility/settingsBackup';
+import FileUploadButton from '@components/common/DownloadButton';
+import RestoreSettingsDialog from '@components/settings/RestoreSettingsDialog';
 import { formatGame } from '@utility/gameNotation';
 import { errorMessage } from '@utility/analytics';
 import { CLIPBOARD_ERROR_MESSAGE, copyText } from '@utility/clipboard';
@@ -45,6 +49,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { readLocalStorageValue, useLocalStorage } from '@mantine/hooks';
 
 const WAIT_TIME = HOUR_MS;
+const NOT_A_BACKUP = 'That file is not an Idleon Toolbox settings backup';
 
 // Off is no longer a choice (a profile that should not show is deleted), but an upload made as Off is still named.
 const ACCESS_LABELS = { off: 'Off', public: 'Public', anonymous: 'Anonymous' };
@@ -141,6 +146,9 @@ const Settings = () => {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  // The backup a picked file holds, while its dialog is open
+  const [backup, setBackup] = useState(null);
+  const [restoreError, setRestoreError] = useState(null);
 
   // Not on the token: it is renewed every hour, and the request fetches a current one itself.
   useEffect(() => {
@@ -244,6 +252,32 @@ const Settings = () => {
       }
     });
     router.reload();
+  };
+
+  const handleBackup = () => {
+    const data = buildBackup(localStorage);
+    downloadFile(JSON.stringify(data, null, 2), `idleon-toolbox-settings-${data.exportedAt.slice(0, 10)}.json`);
+  };
+
+  const handleBackupFile = (data) => {
+    const read = readBackup(data, localStorage);
+    if (!read) {
+      notify(NOT_A_BACKUP);
+    } else if (read.groups.length === 0) {
+      notify('That backup holds no settings');
+    } else {
+      setRestoreError(null);
+      setBackup(read);
+    }
+  };
+
+  const handleRestore = (groupIds) => {
+    const result = restoreBackup(backup, groupIds, localStorage);
+    if (result.ok) {
+      router.reload();
+    } else {
+      setRestoreError('This browser could not save the settings, so nothing was changed.');
+    }
   };
 
   const handleUpdate = async () => {
@@ -479,6 +513,20 @@ const Settings = () => {
               {open ? JSON.stringify(sortKeys(JSON.parse(sessionStorage.getItem('rawJson'))?.data), null, 2) : null}
             </div>
           </AppDialog>
+
+          <SettingRow label="Back up settings" description="Download every site setting in this browser as one file">
+            <ButtonStyle variant="outlined" size="small" startIcon={<IconDownload size={18}/>} onClick={handleBackup}>
+              Download
+            </ButtonStyle>
+          </SettingRow>
+
+          <SettingRow label="Restore settings" description="Load a backup file from another device or browser">
+            <FileUploadButton onFileUpload={handleBackupFile} onInvalidFile={() => notify(NOT_A_BACKUP)}>
+              Choose file
+            </FileUploadButton>
+          </SettingRow>
+          {backup ? <RestoreSettingsDialog backup={backup} error={restoreError} onRestore={handleRestore}
+                                           onClose={() => setBackup(null)}/> : null}
 
           <Box>
             <SettingRow label="Clear local data" description="Remove locally stored configurations">

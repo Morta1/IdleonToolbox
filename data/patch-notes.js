@@ -5,6 +5,15 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.29',
+    'gameVer': '2.3.561',
+    'date': '11/12/2026',
+    'features': [
+      'Settings: back up all your site settings to one file and restore them on another device or browser, choosing which groups to restore'
+    ],
+    'fixes': []
+  },
+  {
     'ver': '4.0.28',
     'gameVer': '2.3.561',
     'date': '09/12/2026',

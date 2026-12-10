@@ -29,10 +29,7 @@ import FileUploadButton, { FILE_BUTTON_SX } from '@components/common/DownloadBut
 import { notify } from '@components/common/Overlays/notify';
 import NoticeSlot from '@components/common/Overlays/NoticeSlot';
 
-// An exported file is a plain array of pin entries. Anything else (a dashboard config, some other
-// json) gets rejected rather than wiping the user's pins with garbage.
-const isValidPins = (data) => Array.isArray(data)
-  && data.every((page) => page && typeof page.name === 'string' && typeof page.url === 'string');
+import { isValidPins } from '@utility/pins';
 
 const PinnedPages = () => {
   const isXs = useMediaQuery((theme) => theme.breakpoints.down('lg'));
