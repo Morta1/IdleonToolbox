@@ -36,6 +36,22 @@ const WeeklyBosses = () => {
   // A year past the picked week, so a prize drawn rarely still finds its next week
   const prizeSchedule = getWeeklyBoss(account, picked + 1 + PRIZE_HORIZON);
 
+  // The weeks to pick from, shared by the Weeks and Battle solver tabs so both show the same week
+  const weekPicker = <>
+    <CardGrid size={'icon'}>
+      {/* Each week by when it starts (an unambiguous month name), the first being this one */}
+      {schedule.map(({ bossName, date }, index) => <IconTile key={`week-${index}`} icon={`etc/${bossName}.png`}
+                                                             alt={`${cleanUnderscore(bossName)}, ${weekLabel(date, index)}`}
+                                                             value={weekLabel(date, index)}
+                                                             onSelect={() => setPicked(index)}
+                                                             selected={picked === index}/>)}
+    </CardGrid>
+    <Button variant={'text'} onClick={() => setWeeks((count) => count + 10)}
+            sx={{ alignSelf: 'flex-start', mt: 1, mb: 2 }}>
+      Show 10 more weeks
+    </Button>
+  </>;
+
   return <>
     <NextSeo
       title="Weekly Bosses | Idleon Toolbox"
@@ -60,18 +76,7 @@ const WeeklyBosses = () => {
     </PageSummary>
     <Tabber tabs={getTabs(PAGES.ACCOUNT['world 2'].categories, 'weeklyBosses')}>
       {schedule.length ? <>
-        <CardGrid size={'icon'}>
-          {/* Each week by when it starts (an unambiguous month name), the first being this one */}
-          {schedule.map(({ bossName, date }, index) => <IconTile key={`week-${index}`} icon={`etc/${bossName}.png`}
-                                                                 alt={`${cleanUnderscore(bossName)}, ${weekLabel(date, index)}`}
-                                                                 value={weekLabel(date, index)}
-                                                                 onSelect={() => setPicked(index)}
-                                                                 selected={picked === index}/>)}
-        </CardGrid>
-        <Button variant={'text'} onClick={() => setWeeks((count) => count + 10)}
-                sx={{ alignSelf: 'flex-start', mt: 1, mb: 2 }}>
-          Show 10 more weeks
-        </Button>
+        {weekPicker}
         {week ? <WeeklyBoss {...week} bossIndex={picked} account={account} characters={state?.characters}
                             trophies={trophies} schedule={prizeSchedule} horizon={PRIZE_HORIZON}/> : null}
       </> : <>
@@ -90,7 +95,10 @@ const WeeklyBosses = () => {
       {/* A guest has no characters to play the fight with */}
       {state?.emptyAccount || !schedule.length ? <Notice tone={'signin'}>
         The Battle solver uses your characters' own levels and stats: it shows here once you sign in.
-      </Notice> : <WeeklyBestRoute account={account} characters={state?.characters} goal={settings.routeGoal}/>}
+      </Notice> : <>
+        {weekPicker}
+        <WeeklyBestRoute account={account} characters={state?.characters} goal={settings.routeGoal} weekIndex={picked}/>
+      </>}
     </Tabber>
   </>;
 };

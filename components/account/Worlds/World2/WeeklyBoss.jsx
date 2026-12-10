@@ -2,6 +2,7 @@ import { Stack, Typography } from '@mui/material';
 import { format, isValid } from 'date-fns';
 import { cleanUnderscore, formatNum } from '@utility/helpers';
 import { getTaskQuantity, isWeeklyUiOwned } from '@parsers/world-2/weeklyBosses';
+import { getFightPows } from '@parsers/world-2/weeklyBossFight';
 import StatusText from '@components/common/StatusText';
 import useFormatDate from '@hooks/useFormatDate';
 import { OPT } from '@parsers/accountOptions';
@@ -31,6 +32,8 @@ const WeeklyBoss = ({ bossIndex, bossName, shopItems, triplets, date, account, c
   const formatDate = useFormatDate();
   const currentTurn = bossIndex === 0 ? Number(account?.accountOptions?.[OPT.weeklyBossTurn]) : null;
   const turns = (triplets ?? []).slice(0, characters?.length ?? 0);
+  // Each character's strength in its turn, as the Battle solver shows it
+  const pows = getFightPows({ triplets }, account, characters);
   const toBuy = (shopItems ?? []).filter(({ rawName }) => !isWeeklyUiOwned(account, rawName));
   const toBuyCost = toBuy.reduce((sum, { x1 }) => sum + (Number(x1) || 0), 0);
 
@@ -58,7 +61,7 @@ const WeeklyBoss = ({ bossIndex, bossName, shopItems, triplets, date, account, c
     const quantity = Math.round(getTaskQuantity(index, task?.taskIndex, account, characters) ?? 0) || 0;
     return <ItemCard key={`turn-${index}`} icon={`etc/Req_Icon_${task?.rawName}.png`}
                      title={cleanUnderscore(task?.statText?.replace('{', quantity))}
-                     meta={`Turn ${index + 1} · ${cleanUnderscore(characters?.[index]?.name)}`}
+                     meta={`Turn ${index + 1} · ${cleanUnderscore(characters?.[index]?.name)} · ${formatNum((pows[index] ?? 0) * 100, 'pct')} strength`}
                      status={currentTurn === index ? 'active' : undefined} statusLabel={'Your turn'}>
       {/* The { is the boss fight's number, which the toolbox does not compute */}
       <ItemCard.Desc text={(actions ?? []).map(({ description }) => cleanUnderscore(description?.replace('{', 'X')))}/>

@@ -27,7 +27,7 @@ import { TROPHY_ICON } from './WeeklyBoss';
 
 // A search slice's budget, well under the 50 ms the browser counts as a long task
 const SLICE_MS = 8;
-// Each save's search, kept while the save is: it doesn't change until a new upload
+// Each save's searches by week, kept while the save is: they don't change until a new upload
 const SEARCHED = new WeakMap();
 
 export const ROUTE_GOALS = [['skulls', 'Most skulls'], ['exp', 'Class EXP'], ['dmg', 'Damage'], ['trophies', 'Trophies']];
@@ -169,17 +169,20 @@ const PicksView = ({ rows }) => {
   </Stack>;
 };
 
-// This week's fight played out for a goal: the clicks that reach it, with the characters' own strength
-const WeeklyBestRoute = ({ account, characters, goal }) => {
+// A week's fight played out for a goal: the clicks that reach it, with the characters' own strength. A coming week is
+// played with the characters as they are today.
+const WeeklyBestRoute = ({ account, characters, goal, weekIndex = 0 }) => {
   const [result, setResult] = useState(null);
   const [view, setView, resetView] = useToolbarState('weekly-boss-route', ROUTE_TOOLBAR);
   useEffect(() => {
-    const cached = SEARCHED.get(account);
+    const byWeek = SEARCHED.get(account) ?? new Map();
+    SEARCHED.set(account, byWeek);
+    const cached = byWeek.get(weekIndex);
     if (cached) {
       const timer = setTimeout(() => setResult(cached), 0);
       return () => clearTimeout(timer);
     }
-    const [week] = getWeeklyBoss(account, 1);
+    const week = getWeeklyBoss(account, weekIndex + 1)[weekIndex];
     const search = week ? searchFightRoutes(week, account, characters) : null;
     // The search is most of a second of work: run in slices, handing the browser back between them so the page
     // never freezes, and kept per save so opening the tab again shows it at once. A message channel, not a timer:
@@ -198,10 +201,10 @@ const WeeklyBestRoute = ({ account, characters, goal }) => {
       const routes = next.value;
       const loggedIn = getBestActiveCharacter(characters);
       const found = routes ? {
-        account, week, routes, pows: getFightPows(week, account, characters),
+        account, weekIndex, week, routes, pows: getFightPows(week, account, characters),
         quantities: (characters ?? []).map((_, turn) => getTaskQuantity(turn, week.triplets[turn]?.task?.taskIndex, account, characters, loggedIn))
-      } : { account, routes: null };
-      SEARCHED.set(account, found);
+      } : { account, weekIndex, routes: null };
+      byWeek.set(weekIndex, found);
       setResult(found);
     };
     channel.port1.onmessage = slice;
@@ -210,11 +213,12 @@ const WeeklyBestRoute = ({ account, characters, goal }) => {
       cancelled = true;
       channel.port1.close();
     };
-  }, [account, characters]);
+  }, [account, characters, weekIndex]);
 
-  // A result for another save (a new upload) is stale until its own search ends
-  if (result?.account !== account) return <SimpleLoader message={'Solving the fight...'}/>;
-  if (!result.routes) return <Notice tone={'missing'}>This week&apos;s fight couldn&apos;t be worked out from this save.</Notice>;
+  const thisWeek = weekIndex === 0;
+  // A result for another save (a new upload) or another week is stale until its own search ends
+  if (result?.account !== account || result?.weekIndex !== weekIndex) return <SimpleLoader message={'Solving the fight...'}/>;
+  if (!result.routes) return <Notice tone={'missing'}>{thisWeek ? 'This week' : 'That week'}&apos;s fight couldn&apos;t be worked out from this save.</Notice>;
 
   const { week, routes, pows, quantities } = result;
   const route = routes[goal] ?? routes.skulls;
@@ -235,13 +239,13 @@ const WeeklyBestRoute = ({ account, characters, goal }) => {
 
   return <Stack gap={2}>
     <Stack direction={'row'} flexWrap={'wrap'} alignItems={'flex-start'} gap={1.5}>
-      <StatTile label={isValid(week.date) ? `This week, from ${format(week.date, 'MMM d')}` : 'This week'}
+      <StatTile label={isValid(week.date) ? `${thisWeek ? 'This week, from' : 'From'} ${format(week.date, 'MMM d')}` : (thisWeek ? 'This week' : 'Week')}
                 icon={`etc/${week.bossName}.png`} value={cleanUnderscore(week.bossName)}/>
       <StatTile label={'Skulls'} value={`${route.skulls} of 5`}/>
       <StatTile label={'Bonus Class EXP'} value={formatNum(route.exp, 'pct', { signed: true })}/>
       <StatTile label={'Bonus damage'} value={formatNum(route.dmg, 'pct', { signed: true })}/>
       <StatTile label={'Trophies'} icon={TROPHY_ICON} value={formatNum(route.trophies, 'whole')}
-                info={`From each skull tier the first time it falls this week, and ${formatNum(route.pickups, 'whole')} picked up in the fight. Counts a fight not started yet: a tier already beaten this week drops none again.`}/>
+                info={`From each skull tier the first time it falls that week, and ${formatNum(route.pickups, 'whole')} picked up in the fight.${thisWeek ? ' Counts a fight not started yet: a tier already beaten this week drops none again.' : ''}`}/>
       <StatTile label={'Clicks'} value={formatNum(route.clicks, 'whole')}/>
       {/* The route as numbers, one line per pass: a summary of the clicks below, to copy into a note */}
       <StatTile label={'Route'} info={ROUTE_LEGEND}>
@@ -258,8 +262,11 @@ const WeeklyBestRoute = ({ account, characters, goal }) => {
         </Stack>
       </StatTile>
     </Stack>
+    {thisWeek ? null : <Notice tone={'info'}>
+      A coming week is played with your characters as they are today.
+    </Notice>}
     {sameForEveryGoal ? <Notice tone={'info'}>
-      This week every goal picks the same route for your characters.
+      {thisWeek ? 'This week' : 'That week'} every goal picks the same route for your characters.
     </Notice> : null}
     <Box>
       <Toolbar state={view} defaults={ROUTE_TOOLBAR} onChange={setView} onReset={resetView}>

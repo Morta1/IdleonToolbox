@@ -10,7 +10,8 @@ export const patchNotes = [
     'date': '11/12/2026',
     'features': [
       'Settings: back up all your site settings to one file and restore them on another device or browser, choosing which groups to restore',
-      'Glimbo: each trade shows how many trades your items can pay for and the max LV they add'
+      'Glimbo: each trade shows how many trades your items can pay for and the max LV they add',
+      'Weekly Bosses: the Battle solver can play any coming week, using your characters as they are today, and each turn on the Weeks tab shows its strength'
     ],
     'fixes': []
   },
