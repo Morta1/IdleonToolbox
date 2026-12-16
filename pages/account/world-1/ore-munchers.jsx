@@ -71,11 +71,12 @@ const OreMunchers = () => {
       {shown.map((muncher) => <Box key={muncher.index} component={'section'}>
         <Stack direction={'row'} alignItems={'center'} gap={1.5} flexWrap={'wrap'} sx={{ mb: 1.5 }}>
           <GameIcon src={`data/${muncher.icon}.png`} size={40} alt={''}/>
-          <Box>
+          {/* One width for every name, so the bars line up down the page */}
+          <Box sx={{ minWidth: { sm: 240 } }}>
             <Typography variant={'sectionTitle'} component={'h2'}>{muncher.name}</Typography>
             <Typography variant={'body2'} color={'text.secondary'}>{cleanUnderscore(muncher.mapName)}</Typography>
           </Box>
-          {failed ? null : <Box sx={{ width: { xs: '100%', sm: 320 }, ml: { sm: 'auto' } }}>
+          {failed ? null : <Box sx={{ width: { xs: '100%', sm: 320 } }}>
             <ItemCard.Progress label={`Rank ${formatNum(muncher.rank)} · ${formatDuration(muncher.hoursToRank * 3600)} AFK to the next`}
                                barLabel={`${muncher.name} EXP`} value={muncher.exp} max={muncher.expRequired}/>
           </Box>}
