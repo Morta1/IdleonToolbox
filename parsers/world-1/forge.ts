@@ -1,3 +1,4 @@
+import { FUND_MINING, FUND_TAB, getResourceFundBonus } from '@parsers/world-1/resourceFund';
 import { items } from '@website-data';
 import { formatNum, growth, notateNumber, tryToParse } from '@utility/helpers';
 import { getCardLevel } from '@parsers/cards';
@@ -230,13 +231,15 @@ const parseForge = (forgeOrderRaw: any, forgeQuantityRaw: any, forgeLevels: any,
 export const getForgeSpeed = (account: Account, speedLevel: number): { value: number, breakdown: StatBreakdown } => {
   const upgrade = FORGE_SPEED_PER_LEVEL * speedLevel;
   const godshard = GODSHARD_CARD_SPEED * getCardLevel(account?.cards, 'Godshard');
+  const fund = getResourceFundBonus(account, FUND_TAB.mining, FUND_MINING.forgeSpeed);
   const menagerie = getMenagerieBoost(account, MENAGERIE_FORGE_SPEED);
-  const value = Math.round((BASE_FORGE_SPEED + upgrade + godshard) * (1 + menagerie / 100));
+  const value = Math.round((BASE_FORGE_SPEED + upgrade + godshard + fund) * (1 + menagerie / 100));
   const tree = [
     sumGroup('Base speed', [
       flat('Base', BASE_FORGE_SPEED),
       flat('Forge Speed', upgrade),
-      flat('Godshard card', godshard)
+      flat('Godshard card', godshard),
+      flat('Resource fund', fund)
     ]),
     multiplier('Menagerie', 1 + menagerie / 100)
   ];
@@ -260,6 +263,7 @@ export const getForgeCostToMax = (level: number, maxLevel: number, costMulti?: n
 export const getForgeOreCapacity = (account: Account, capacityLevel: number): { value: number, breakdown: StatBreakdown } => {
   const cosmo = getCosmoBonus({ majik: (account as any)?.hole?.holesObject?.idleonMajiks, ...BEEG_BEEG_FORGE });
   const upgrade = growth('add', Math.round(capacityLevel), ORE_CAPACITY_GROWTH, ORE_CAPACITY_GROWTH, false);
+  const fund = getResourceFundBonus(account, FUND_TAB.mining, FUND_MINING.forgeCapacity);
   const arcade = getArcadeBonus((account as any)?.arcade?.shop, ORE_CAPACITY_ARCADE_BONUS)?.bonus ?? 0;
   const godshard = GODSHARD_CARD_CAPACITY * getCardLevel(account?.cards, 'Godshard');
   const stamps = getStampsBonusByStat(account, 'ForgeCap') ?? 0;
@@ -272,7 +276,8 @@ export const getForgeOreCapacity = (account: Account, capacityLevel: number): { 
     multiplier('Beeg Beeg Forge', cosmo),
     sumGroup('Base capacity', [
       flat('Base', BASE_ORE_CAPACITY),
-      flat('Ore Capacity Boost', upgrade)
+      flat('Ore Capacity Boost', upgrade),
+      flat('Resource fund', fund)
     ]),
     additiveGroup(NUMBERED_GROUP, [
       percent('Arcade shop', arcade),
@@ -288,7 +293,7 @@ export const getForgeOreCapacity = (account: Account, capacityLevel: number): { 
       percent('Smithing mastery', mastery)
     ])
   ];
-  const value = Math.min(ORE_CAPACITY_CAP, cosmo * (BASE_ORE_CAPACITY + upgrade)
+  const value = Math.min(ORE_CAPACITY_CAP, cosmo * (BASE_ORE_CAPACITY + upgrade + fund)
     * (1 + (arcade + godshard) / 100)
     * (1 + stamps / 100)
     * (1 + (bribe + vault) / 100)

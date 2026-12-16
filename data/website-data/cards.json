@@ -1969,6 +1969,146 @@
     "perTier": 2500000,
     "category": "Shimmerfin_Deep"
   },
+  "Ore1": {
+    "rawName": "Ore1",
+    "displayName": "Sparkie",
+    "cardIndex": "K1",
+    "visualIndex": 0,
+    "effect": "+{%_Mining_Effncy_Multi_(Passive)",
+    "bonus": 25,
+    "perTier": 10000,
+    "category": "Extreme_Resources"
+  },
+  "Ore2": {
+    "rawName": "Ore2",
+    "displayName": "Flintil",
+    "cardIndex": "K2",
+    "visualIndex": 1,
+    "effect": "+{%_Mining_EXP_Multi_(Passive)",
+    "bonus": 80,
+    "perTier": 20000,
+    "category": "Extreme_Resources"
+  },
+  "Ore3": {
+    "rawName": "Ore3",
+    "displayName": "Lunarite",
+    "cardIndex": "K3",
+    "visualIndex": 2,
+    "effect": "+{%_Mining_Effncy_Multi_(Passive)",
+    "bonus": 50,
+    "perTier": 50000,
+    "category": "Extreme_Resources"
+  },
+  "Ore4": {
+    "rawName": "Ore4",
+    "displayName": "Celestium",
+    "cardIndex": "K4",
+    "visualIndex": 3,
+    "effect": "+{%_Multi_Ore_Drop_(Passive)",
+    "bonus": 5,
+    "perTier": 100000,
+    "category": "Extreme_Resources"
+  },
+  "Ore5": {
+    "rawName": "Ore5",
+    "displayName": "Faberge",
+    "cardIndex": "K5",
+    "visualIndex": 4,
+    "effect": "+{%_Mining_EXP_Multi_(Passive)",
+    "bonus": 150,
+    "perTier": 200000,
+    "category": "Extreme_Resources"
+  },
+  "Ore6": {
+    "rawName": "Ore6",
+    "displayName": "Vampirium",
+    "cardIndex": "K6",
+    "visualIndex": 5,
+    "effect": "+{%_Mining_Effncy_Multi_(Passive)",
+    "bonus": 75,
+    "perTier": 350000,
+    "category": "Extreme_Resources"
+  },
+  "Ore7": {
+    "rawName": "Ore7",
+    "displayName": "Glausse",
+    "cardIndex": "K7",
+    "visualIndex": 6,
+    "effect": "+{%_Mining_Effncy_Multi_(Passive)",
+    "bonus": 100,
+    "perTier": 500000,
+    "category": "Extreme_Resources"
+  },
+  "Ore8": {
+    "rawName": "Ore8",
+    "displayName": "Evermere",
+    "cardIndex": "K8",
+    "visualIndex": 7,
+    "effect": "+{%_Mining_EXP_Multi_(Passive)",
+    "bonus": 250,
+    "perTier": 1000000,
+    "category": "Extreme_Resources"
+  },
+  "Ore9": {
+    "rawName": "Ore9",
+    "displayName": "Molt",
+    "cardIndex": "K9",
+    "visualIndex": 8,
+    "effect": "+{%_Multi_Ore_Drop_(Passive)",
+    "bonus": 7,
+    "perTier": 2000000,
+    "category": "Extreme_Resources"
+  },
+  "Ore10": {
+    "rawName": "Ore10",
+    "displayName": "Bauble",
+    "cardIndex": "K10",
+    "visualIndex": 9,
+    "effect": "+{%_Mining_EXP_Multi_(Passive)",
+    "bonus": 300,
+    "perTier": 2500000,
+    "category": "Extreme_Resources"
+  },
+  "Ore11": {
+    "rawName": "Ore11",
+    "displayName": "Gemerald",
+    "cardIndex": "K11",
+    "visualIndex": 10,
+    "effect": "+{%_Mining_Effncy_Multi_(Passive)",
+    "bonus": 150,
+    "perTier": 5000000,
+    "category": "Extreme_Resources"
+  },
+  "Ore12": {
+    "rawName": "Ore12",
+    "displayName": "Topazium",
+    "cardIndex": "K12",
+    "visualIndex": 11,
+    "effect": "+{%_Mining_EXP_Multi_(Passive)",
+    "bonus": 500,
+    "perTier": 10000000,
+    "category": "Extreme_Resources"
+  },
+  "Ore13": {
+    "rawName": "Ore13",
+    "displayName": "Quartz",
+    "cardIndex": "K13",
+    "visualIndex": 12,
+    "effect": "+{%_Mining_Effncy_Multi_(Passive)",
+    "bonus": 200,
+    "perTier": 20000000,
+    "category": "Extreme_Resources"
+  },
+  "Ore14": {
+    "rawName": "Ore14",
+    "displayName": "Behemoure",
+    "cardIndex": "K14",
+    "visualIndex": 13,
+    "effect": "+{%_Multi_Ore_Drop_(Passive)",
+    "bonus": 18,
+    "perTier": 35000000,
+    "category": "Extreme_Resources"
+  },
   "frogP": {
     "rawName": "frogP",
     "displayName": "Poisonic_Frog",

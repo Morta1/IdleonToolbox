@@ -1,7 +1,7 @@
 import { notateNumber } from '@utility/helpers';
 import { bonuses as bonusNames, items, itemsArray, gameTables } from '@website-data';
 import { getCompanionBonus, isBundlePurchased } from '@parsers/misc';
-import { getHatRackBonus, isMapClearedBy } from '@parsers/world-3/hatRack';
+import { isMapClearedBy } from '@parsers/world-3/hatRack';
 import { saveField } from '@parsers/saveField';
 import { OPT } from '@parsers/accountOptions';
 import { additiveGroup, createBreakdown, NUMBERED_GROUP, percent } from '@parsers/breakdown';
@@ -114,10 +114,8 @@ const getCapeBonuses = (rawCapes: string[], account: any) => {
         capeBonusesObj[uqText] = (capeBonusesObj[uqText] ?? 0) + multi * (Number(cape[`${uq}val`]) || 0);
       }
     }
-    // Game bug: the base stats start each cape from the Hat Rack's total (PremHatBonTOT) instead of the vine's own,
-    // so the last cape overwrites the rest: Hat Rack stat + the last cape's stat.
     for (const statName of gameTables.galleryBonusStats as string[]) {
-      capeBonusesObj[statName] = getHatRackBonus(account, statName) + multi * (Number(cape[statName]) || 0);
+      capeBonusesObj[statName] = (capeBonusesObj[statName] ?? 0) + multi * (Number(cape[statName]) || 0);
     }
   });
   return Object.entries(capeBonusesObj)

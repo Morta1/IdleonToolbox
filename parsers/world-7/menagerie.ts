@@ -1,3 +1,4 @@
+import { getOreMuncherMulti } from '@parsers/world-1/oreMunchers';
 import { gameFill, lavaLog, tryToParse } from '@utility/helpers';
 import { gameTables, legendTalents as legendTalentsData, research as researchData, spelunkingChapters } from '@website-data';
 import { getCompanionBonus, getEventShopBonus, isBundlePurchased, isCompanionBonusActive } from '@parsers/misc';
@@ -284,6 +285,7 @@ export const getLumiGainRate = (account: any) => {
     { name: 'Jade Emporium', value: 1 + 10 * emporium / 100 },
     { name: 'Menagerie Rank', value: 1 + rankBoost / 100 },
     { name: 'Research grid', value: 1 + grid165 / 100 },
+    { name: 'Ore muncher', value: getOreMuncherMulti(account, 3, 4) },
     { name: 'Bundles', value: (1 + banK) * (1 + 2 * banL) * (1 + 2 * banM) }
   ];
   const value = rank > 0
@@ -370,7 +372,8 @@ const getMissionProgress = (idleonData: any, account: any): (number | null)[] =>
     Math.round(Array.from({ length: Math.ceil(sigils.length / 2) }, (_, index) => num(sigils?.[1 + 2 * index]) + 1)
       .reduce((sum, value) => sum + value, 0)),
     Math.round(Object.entries(killroyBest).reduce((sum: number, [key, value]: [string, any]) =>
-      key.includes('SummzTrz') ? sum : sum + num(value), 0))
+      key.includes('SummzTrz') ? sum : sum + num(value), 0)),
+    num(options?.[OPT.celestialSkullsClaimed])
   ];
 };
 
@@ -421,7 +424,8 @@ export const getMenagerie = (idleonData: any, account: any, dropRate: number = 1
       : 1;
     return {
       index,
-      name: formatText(missionShortNames?.[index]),
+      // The newest mission has no short name in the game: its text without the number names it
+      name: formatText(missionShortNames?.[index] ?? missionTexts?.[index]?.replace('{_', '')),
       description: formatMissionText(index, cost),
       claims,
       progress: current,

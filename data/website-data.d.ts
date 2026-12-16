@@ -213,6 +213,12 @@ declare module '@website-data' {
       bonus: number;
       rawName: string;
     };
+    '{%_Skill_Exp_(Multi)': {
+      name: string;
+      effect: string;
+      bonus: number;
+      rawName: string;
+    };
     '{%_more_Dungeon_Credits': {
       name: string;
       effect: string;
@@ -788,15 +794,20 @@ declare module '@website-data' {
           rawName: string;
           itemQuantity: number;
           materials?: Record<string, any>[];
-        }[] | {
-          itemName: string;
-          type: string;
-          subType: string;
-          rawName: string;
-          itemQuantity: number;
-          materials: Record<string, any>[];
         }[];
     }>;
+  export const dailyGifts: {
+    sets: {
+        rewards: string[];
+        bonuses: Record<string, any>[];
+      }[];
+    plushies: {
+        set: number;
+        name: string;
+        rarity: number;
+        levels: Record<string, any>[];
+      }[];
+  };
   export const deathNote: {
       rawName: string;
       name: string;
@@ -3212,9 +3223,9 @@ declare module '@website-data' {
       WIS?: number;
       LUK?: number;
       Defence?: number;
-      UQ1txt?: string | number;
+      UQ1txt?: number | string;
       UQ1val?: number;
-      UQ2txt?: number;
+      UQ2txt?: number | string;
       UQ2val?: number;
       Upgrade_Slots_Left?: number;
     }>;
@@ -3406,6 +3417,13 @@ declare module '@website-data' {
       ban_o: {
         EquipmentCape23: number;
       };
+      ban_p: {
+        EquipmentCape24: number;
+        EquipmentHats152: number;
+      };
+      ban_q: {
+        EquipmentNametag45: number;
+      };
       bon_w: {
         EquipmentCape10: number;
       };
@@ -3574,9 +3592,6 @@ declare module '@website-data' {
       spriteDown?: number;
       spriteNumFrames?: number;
       durations?: number[];
-      spriteMovingFrame?: number;
-      spriteDeathFrame?: number;
-      spriteSaturation?: number;
       worldIndex?: number;
       spriteFrame?: number;
     }>;
@@ -3633,6 +3648,13 @@ declare module '@website-data' {
       x5: number;
       description: string;
     }[];
+  export const oreMunchers: ({
+        name: string;
+        baseCost: number;
+        costGrowth: number;
+        bonus: number;
+        description: string;
+      }[])[];
   export const owlData: {
       name: string;
       desc: string;
@@ -4046,6 +4068,16 @@ declare module '@website-data' {
   export const researchShapes: {
       vertices: string;
       center: string;
+    }[];
+  export const resourceFund: {
+      bonuses: string[];
+      upgrades: {
+          name: string;
+          rawName: string;
+          cost: number;
+          kind: number;
+          bonus: number;
+        }[];
     }[];
   export const riftInfo: {
       monsterName: string;
@@ -11079,6 +11111,12 @@ declare module '@website-data' {
       CompassTempest: number;
       TesseractArcanist: number;
     };
+    bossDetails: {
+      health: (number[])[];
+      defence: (number[])[];
+      experience: (number[])[];
+      keys: (number[])[];
+    };
     arcaneUpgradeCost: {
       scale: number;
       indexRate: number;
@@ -11576,6 +11614,11 @@ declare module '@website-data' {
           bonus: number;
           span: number;
         }[];
+      late: {
+        from: number;
+        jumpPower: number;
+        perRift: number;
+      };
     };
     tomeLevelReq: {
       perPosition: number;

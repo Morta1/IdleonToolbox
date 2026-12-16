@@ -43,3 +43,9 @@ export const withAccountOption = (account, index, value) => ({
   ...account,
   accountOptions: account.accountOptions.map((option, optionIndex) => optionIndex === index ? value : option)
 });
+
+// Readings from before 2.3.562 stopped the overkill ladder at 51 tiers; it is 49 and one per Celestial Skull since
+export const withCelestialSkulls = (account, skulls) => ({
+  ...account,
+  accountOptions: Object.assign([...account.accountOptions], { 670: skulls })
+});

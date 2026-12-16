@@ -9,8 +9,8 @@ import { noteMissing } from '../registry/data.mjs';
 // or the NPC that sent you there. Seven is not that list, and a world is what a player already
 // says out loud ("what's in World 3") where an area name is what they arrive at.
 //
-// It also closes the one hole that comment admits to. Grand Owl Perch, The Oasis and
-// How_Did_u_get_here host nothing and connect to nothing, so their pages were reachable from
+// It also closes the one hole that comment admits to. Grand Owl Perch and The Oasis
+// host nothing and connect to nothing, so their pages were reachable from
 // nowhere; their world now lists them.
 //
 // The card categories hold the world names beside the resource, dungeon, boss and event sets. A

@@ -1,3 +1,4 @@
+import { getOreMuncherMulti } from '@parsers/world-1/oreMunchers';
 import { gameFill } from '@utility/helpers';
 import { mineheadUpgrades, upgradeVault, research as researchData, researchGridSquares, items, gameTables } from '@website-data';
 import { getAtomBonus } from '@parsers/world-3/atomCollider';
@@ -262,6 +263,7 @@ export const getMinehead = (idleonData: any, account: any, serverVars: any, char
     * (1 + legendTalent40Bonus / 100)
     * (1 + (grid147Bonus + grid166Bonus + mealMineCurrBonus) / 100)
     * (1 + getSushiBonus(account, 12) / 100)
+    * getOreMuncherMulti(account, 2, 4)
     * (1 + jellyBonus8 / 100)
     * (1 + banJBundle)
     * (1 + getButtonBonus(account, 1) / 100);
@@ -291,6 +293,7 @@ export const getMinehead = (idleonData: any, account: any, serverVars: any, char
         percent('Cooking Meal', mealMineCurrBonus)
       ]),
       multiplier('Sushi Station', 1 + getSushiBonus(account, 12) / 100),
+      multiplier('Ore muncher', getOreMuncherMulti(account, 2, 4)),
       multiplier('Jelly Operator', 1 + jellyBonus8 / 100),
       multiplier('Bundle', 1 + banJBundle),
       multiplier('Button Upgrade', 1 + getButtonBonus(account, 1) / 100)

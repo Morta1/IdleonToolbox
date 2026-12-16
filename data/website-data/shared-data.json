@@ -1264,25 +1264,25 @@
       "bonusName": "}x_Lumi_Gains"
     },
     {
-      "effect": "+{%_who_knows",
-      "x1": 5,
+      "effect": "}x_Mining_EXP_Gain",
+      "x1": 50,
       "x2": 100,
       "func": "decay",
-      "bonusName": "+{%_who_knows"
+      "bonusName": "}x_Mining_EXP"
     },
     {
-      "effect": "+{%_who_knows",
-      "x1": 5,
+      "effect": "}x_Mining_Efficiency",
+      "x1": 100,
       "x2": 100,
       "func": "decay",
-      "bonusName": "+{%_who_knows"
+      "bonusName": "}x_Mining_Eff"
     },
     {
-      "effect": "+{%_who_knows",
-      "x1": 5,
+      "effect": "}x_Ore_Muncher_EXP",
+      "x1": 25,
       "x2": 100,
       "func": "decay",
-      "bonusName": "+{%_who_knows"
+      "bonusName": "}x_Muncher_XP"
     },
     {
       "effect": "+{%_who_knows",
@@ -1813,7 +1813,11 @@
       "105": "%_KILLS_IN_WORLD_7",
       "106": "%_BONUS_MC_DROPS",
       "107": "%_MARBLE_DROP",
-      "108": "%_RESEARCH_EXP"
+      "108": "%_RESEARCH_EXP",
+      "109": "%_MINING_XP_MULTI",
+      "110": "%_MINING_EFF_MULTI",
+      "111": "%_MINING_AFK_GAIN",
+      "112": "%_EXTRA_MINING_EFF"
     },
     "cardBonuses": {
       "1": "+{_Base_HP",
@@ -1931,7 +1935,8 @@
       "9": "{%_Crit_Chance",
       "10": "{%_Fight_AFK_Gain_Rate",
       "11": "{%_Multikill_Per_Tier",
-      "12": "{%_Class_Exp_(Multi)"
+      "12": "{%_Class_Exp_(Multi)",
+      "13": "{%_Skill_Exp_(Multi)"
     }
   },
   "bribes": [
@@ -2773,6 +2778,12 @@
     "ban_o": {
       "message": "Cathie's_Cape_Vine_is_ready_to_serve_you_in_World_4!_Celebrate_your_new_cape_fashion_freedom_with_this_lovely_little_pack_right_here,_click_to_check_it_out!"
     },
+    "ban_p": {
+      "message": "Everything_you_need_to_delve_deep_into_the_mines_of_Blunder_Hills!_There's_a_lot_of_ores_down_there,_just_waiting_to_be_Greenstacked!_Click_to_check_it_out!"
+    },
+    "ban_q": {
+      "message": "Munch_munch_munch..."
+    },
     "bon_w": {
       "price": 6.99,
       "image": "OffersBG0",
@@ -3546,6 +3557,12 @@
       "effect": "{%_Class_Exp_(Multi)",
       "bonus": 10,
       "rawName": "CardSet10"
+    },
+    "{%_Skill_Exp_(Multi)": {
+      "name": "Extreme_Resources",
+      "effect": "{%_Skill_Exp_(Multi)",
+      "bonus": 25,
+      "rawName": "CardSet11"
     },
     "{%_more_Dungeon_Credits": {
       "name": "Dungeons",
@@ -4689,7 +4706,8 @@
         168,
         170,
         171,
-        172
+        172,
+        179
       ]
     },
     {
@@ -6074,6 +6092,182 @@
       }
     ]
   ],
+  "dailyGifts": {
+    "sets": [
+      {
+        "rewards": [
+          "Plushie4",
+          "EquipmentNametag45",
+          "EquipmentCape24",
+          "EquipmentHats152",
+          "Plushie3",
+          "Plushie2",
+          "Plushie1",
+          "Plushie0",
+          "Misc"
+        ],
+        "bonuses": [
+          {
+            "name": "Mining_Efficiency",
+            "kind": "pct"
+          },
+          {
+            "name": "Mining_EXP_Gain",
+            "kind": "multi"
+          },
+          {
+            "name": "Ore_Carry_Cap",
+            "kind": "base"
+          },
+          {
+            "name": "Mining_AFK_Rate",
+            "kind": "pct"
+          }
+        ]
+      },
+      {
+        "rewards": [
+          "Plushie4",
+          "EquipmentNametag16",
+          "EquipmentCape14",
+          "EquipmentHats147",
+          "Plushie3",
+          "Plushie2",
+          "Plushie1",
+          "Plushie0",
+          "Misc"
+        ],
+        "bonuses": [
+          {
+            "name": "Choppin_Efficiency",
+            "kind": "pct"
+          },
+          {
+            "name": "Choppin_EXP_Gain",
+            "kind": "multi"
+          },
+          {
+            "name": "Log_Carry_Capacity",
+            "kind": "base"
+          },
+          {
+            "name": "AFK_Gains_Rate",
+            "kind": "pct"
+          }
+        ]
+      }
+    ],
+    "plushies": [
+      {
+        "set": 0,
+        "name": "Mushie",
+        "rarity": 3,
+        "levels": [
+          {
+            "description": "+{_$",
+            "bonusIndex": 0,
+            "amount": 200
+          },
+          {
+            "description": "+{_$",
+            "bonusIndex": 0,
+            "amount": 500
+          },
+          {
+            "description": "+{_$_(Daily)",
+            "bonusIndex": 0,
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "set": 0,
+        "name": "Shroom",
+        "rarity": 2,
+        "levels": [
+          {
+            "description": "+{_$",
+            "bonusIndex": 1,
+            "amount": 100
+          },
+          {
+            "description": "+{_$_(Daily)",
+            "bonusIndex": 1,
+            "amount": 25
+          },
+          {
+            "description": "+{_$",
+            "bonusIndex": 1,
+            "amount": 500
+          }
+        ]
+      },
+      {
+        "set": 0,
+        "name": "Coco",
+        "rarity": 2,
+        "levels": [
+          {
+            "description": "+{_$",
+            "bonusIndex": 2,
+            "amount": 100
+          },
+          {
+            "description": "+{_$",
+            "bonusIndex": 2,
+            "amount": 1000
+          },
+          {
+            "description": "+{_$",
+            "bonusIndex": 2,
+            "amount": 3000
+          }
+        ]
+      },
+      {
+        "set": 0,
+        "name": "Mashed",
+        "rarity": 1,
+        "levels": [
+          {
+            "description": "+{_$",
+            "bonusIndex": 3,
+            "amount": 25
+          },
+          {
+            "description": "+{_$",
+            "bonusIndex": 3,
+            "amount": 100
+          },
+          {
+            "description": "+{_$_(Daily)",
+            "bonusIndex": 3,
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "set": 0,
+        "name": "Moonmoon",
+        "rarity": 0,
+        "levels": [
+          {
+            "description": "+{_$",
+            "bonusIndex": 1,
+            "amount": 300
+          },
+          {
+            "description": "+{_$",
+            "bonusIndex": 0,
+            "amount": 5000
+          },
+          {
+            "description": "All_Mining_Plushies_give_2x_Daily_Bonus_"
+          }
+        ]
+      }
+    ]
+  },
   "deathNote": [
     {
       "rawName": "mushG",
@@ -16745,6 +16939,13 @@
       "ban_o": {
         "EquipmentCape23": 1
       },
+      "ban_p": {
+        "EquipmentCape24": 1,
+        "EquipmentHats152": 1
+      },
+      "ban_q": {
+        "EquipmentNametag45": 1
+      },
       "bon_w": {
         "EquipmentCape10": 1
       },
@@ -19146,7 +19347,7 @@
     ],
     [
       [
-        150,
+        100,
         10
       ],
       [
@@ -19155,8 +19356,8 @@
         300
       ],
       [
-        9999,
-        9999,
+        381,
+        244,
         0
       ]
     ],
@@ -19483,16 +19684,16 @@
     ],
     [
       [
-        0
+        200
       ],
       [
-        0,
+        19,
         300,
         300
       ],
       [
-        9999,
-        9999,
+        354,
+        258,
         0
       ]
     ],
@@ -19604,7 +19805,7 @@
     ],
     [
       [
-        0
+        350
       ],
       [
         0,
@@ -19612,14 +19813,14 @@
         999
       ],
       [
-        9999,
-        9999,
+        342,
+        278,
         0
       ]
     ],
     [
       [
-        0
+        500
       ],
       [
         0,
@@ -19627,14 +19828,14 @@
         999
       ],
       [
-        9999,
-        9999,
+        307,
+        290,
         0
       ]
     ],
     [
       [
-        0
+        750
       ],
       [
         0,
@@ -19642,8 +19843,8 @@
         999
       ],
       [
-        9999,
-        9999,
+        305,
+        254,
         0
       ]
     ],
@@ -19769,7 +19970,7 @@
     ],
     [
       [
-        0
+        1000
       ],
       [
         0,
@@ -19777,14 +19978,14 @@
         999
       ],
       [
-        9999,
-        9999,
+        264,
+        261,
         0
       ]
     ],
     [
       [
-        0
+        1500
       ],
       [
         0,
@@ -19792,8 +19993,8 @@
         999
       ],
       [
-        9999,
-        9999,
+        225,
+        279,
         0
       ]
     ],
@@ -24032,7 +24233,7 @@
     "Nothing": 0,
     "mushG": 1,
     "frogG": 2,
-    "JungleZ": 3,
+    "Ore1": 3,
     "Copper": 6,
     "Iron": 7,
     "poopSmall": 8,
@@ -24047,13 +24248,19 @@
     "acorn": 18,
     "snakeG": 19,
     "carrotO": 24,
+    "Ore3": 25,
     "goblinG": 26,
     "plank": 27,
     "frogBIG": 28,
     "mushW": 31,
     "Godshard": 32,
-    "Z": 33,
+    "Ore5": 33,
+    "Ore7": 34,
+    "Ore9": 35,
     "poopD": 38,
+    "Ore11": 44,
+    "Ore13": 45,
+    "Z": 46,
     "jarSand": 51,
     "mimicA": 52,
     "crabcake": 53,
@@ -24153,7 +24360,7 @@
     "Nothing",
     "mushG",
     "frogG",
-    "JungleZ",
+    "Ore1",
     "Nothing",
     "Nothing",
     "Copper",
@@ -24175,7 +24382,7 @@
     "Nothing",
     "Nothing",
     "carrotO",
-    "Nothing",
+    "Ore3",
     "goblinG",
     "plank",
     "frogBIG",
@@ -24183,9 +24390,9 @@
     "acorn",
     "mushW",
     "Godshard",
-    "Z",
-    "Z",
-    "Z",
+    "Ore5",
+    "Ore7",
+    "Ore9",
     "frogG",
     "Nothing",
     "poopD",
@@ -24194,8 +24401,8 @@
     "Nothing",
     "Nothing",
     "Nothing",
-    "Z",
-    "Z",
+    "Ore11",
+    "Ore13",
     "Z",
     "Z",
     "Z",
@@ -24504,7 +24711,7 @@
     "22": 0,
     "23": 0,
     "24": 16,
-    "25": 0,
+    "25": 19,
     "26": 21,
     "27": 17,
     "28": 16,
@@ -24823,12 +25030,12 @@
     "0": "Blunder_Hills",
     "1": "Spore_Meadows",
     "2": "Froggy_Fields",
-    "3": "JungleZ",
+    "3": "Firespark_Gulch",
     "4": "PlayerSelect",
     "5": "PlayerSelect",
     "6": "Tunnels_Entrance",
     "7": "Freefall_Caverns",
-    "8": "Poopy_Sewers",
+    "8": "Ploppy_Sewers",
     "9": "The_Office",
     "10": "The_Ol'_Straightaway",
     "11": "Echoing_Egress",
@@ -24845,7 +25052,7 @@
     "22": "TutorialC",
     "23": "TutorialD",
     "24": "Vegetable_Patch",
-    "25": "JungleX",
+    "25": "Astronomer_Passageway",
     "26": "Forest_Outskirts",
     "27": "Encroaching_Forest_Villas",
     "28": "Tucked_Away",
@@ -24853,9 +25060,9 @@
     "30": "The_Roots",
     "31": "Where_the_Branches_End",
     "32": "Motherlode_Pit",
-    "33": "How_Did_u_get_here",
-    "34": "Miningg1",
-    "35": "Miningg2",
+    "33": "Dwarven_Upper_Village",
+    "34": "Dwarven_Lower_Village",
+    "35": "Crimsondrop_Cave",
     "36": "Dewdrop_Colosseum",
     "37": "Spike_Surprise",
     "38": "Meel's_Crypt",
@@ -24864,8 +25071,8 @@
     "41": "Pet_Park",
     "42": "Grand_Owl_Perch",
     "43": "The_Royal_Castle",
-    "44": "Z",
-    "45": "Z",
+    "44": "Glistening_Gallows",
+    "45": "Blunder_Mountain_Core",
     "46": "Z",
     "47": "Z",
     "48": "Z",
@@ -25161,7 +25368,7 @@
       39
     ],
     "3": [
-      0
+      25
     ],
     "4": [],
     "5": [],
@@ -25182,7 +25389,7 @@
       11
     ],
     "11": [
-      35,
+      -1,
       12
     ],
     "12": [
@@ -25222,7 +25429,9 @@
       26,
       37
     ],
-    "25": [],
+    "25": [
+      33
+    ],
     "26": [
       27
     ],
@@ -25234,10 +25443,18 @@
     "29": [],
     "30": [],
     "31": [],
-    "32": [],
-    "33": [],
-    "34": [],
-    "35": [],
+    "32": [
+      3
+    ],
+    "33": [
+      34
+    ],
+    "34": [
+      35
+    ],
+    "35": [
+      44
+    ],
     "36": [],
     "37": [],
     "38": [],
@@ -25246,8 +25463,12 @@
     "41": [],
     "42": [],
     "43": [],
-    "44": [],
-    "45": [],
+    "44": [
+      45
+    ],
+    "45": [
+      45
+    ],
     "46": [],
     "47": [],
     "48": [],
@@ -25738,7 +25959,7 @@
       25
     ],
     "3": [
-      150,
+      100,
       10
     ],
     "4": [
@@ -25811,7 +26032,7 @@
       2000
     ],
     "25": [
-      0
+      200
     ],
     "26": [
       130
@@ -25836,13 +26057,13 @@
       0
     ],
     "33": [
-      0
+      350
     ],
     "34": [
-      0
+      500
     ],
     "35": [
-      0
+      750
     ],
     "36": [
       0
@@ -25869,10 +26090,10 @@
       0
     ],
     "44": [
-      0
+      1000
     ],
     "45": [
-      0
+      1500
     ],
     "46": [
       0
@@ -28220,6 +28441,20 @@
     "Marble": 0,
     "Godshard": 0,
     "Prehistrium": 0,
+    "Ore1": 0,
+    "Ore2": 0,
+    "Ore3": 0,
+    "Ore4": 0,
+    "Ore5": 0,
+    "Ore6": 0,
+    "Ore7": 0,
+    "Ore8": 0,
+    "Ore9": 0,
+    "Ore10": 0,
+    "Ore11": 0,
+    "Ore12": 0,
+    "Ore13": 0,
+    "Ore14": 0,
     "Motherlode": 0,
     "Bug14": 0,
     "MotherlodeTREE": 0,
@@ -33158,6 +33393,267 @@
       "description": "+{%_Parchment_of_Enchantment_Drop_Rate_from_Verminous_Rats"
     }
   ],
+  "oreMunchers": [
+    [
+      {
+        "name": "Sparkie_Bites",
+        "baseCost": 100,
+        "costGrowth": 1.15,
+        "bonus": 5,
+        "description": "Multiplies_your_Mining_EXP_Gain_by_}x"
+      },
+      {
+        "name": "Sizzling_Sparkie_Skewers",
+        "baseCost": 500,
+        "costGrowth": 1.15,
+        "bonus": 1,
+        "description": "All_Ore_Munchers_gain_$_EXP_per_AFK_Hour_claimed!"
+      },
+      {
+        "name": "Sparkie_Roast_with_Gravy",
+        "baseCost": 2500,
+        "costGrowth": 1.17,
+        "bonus": 5,
+        "description": "Boosts_your_Artifact_Find_Chance_in_Sailing_by_}x"
+      },
+      {
+        "name": "Smoked_Flintil_Rib_Platter",
+        "baseCost": 1000,
+        "costGrowth": 1.1,
+        "bonus": 3,
+        "description": "Increases_your_Equinox_Bar_Fill_Rate_in_World_3_by_+{%"
+      },
+      {
+        "name": "Flintil_Brisket_with_Gravy",
+        "baseCost": 5000,
+        "costGrowth": 1.12,
+        "bonus": 10,
+        "description": "Multiplies_your_Bit_Gain_in_Gaming_by_}x"
+      }
+    ],
+    [
+      {
+        "name": "Lunarite_Cheese_Chunks",
+        "baseCost": 100,
+        "costGrowth": 1.15,
+        "bonus": 10,
+        "description": "Boosts_your_total_Mining_Efficiency_by_}x"
+      },
+      {
+        "name": "Toasted_Lunarite_Dumplings",
+        "baseCost": 500,
+        "costGrowth": 41.2,
+        "bonus": 1,
+        "description": "Each_Ore_Muncher_Rank_reduces_their_Feed_Cost_by_+$%"
+      },
+      {
+        "name": "Lunarite_Pizza_with_Extra_Zs",
+        "baseCost": 2500,
+        "costGrowth": 1.12,
+        "bonus": 10,
+        "description": "Boosts_your_total_Spelunking_POW_by_}x"
+      },
+      {
+        "name": "Buttery_Celestium_Croissants",
+        "baseCost": 1000,
+        "costGrowth": 1.18,
+        "bonus": 5,
+        "description": "Boosts_your_Research_EXP_Gain_by_+{%"
+      },
+      {
+        "name": "Celestium_Breakfast_Buffet",
+        "baseCost": 5000,
+        "costGrowth": 1.14,
+        "bonus": 20,
+        "description": "Boosts_currency_gain_for_DB,_WW,_and_AC_Masterclasses_by_}x"
+      }
+    ],
+    [
+      {
+        "name": "Faberge_Eggwhites",
+        "baseCost": 100,
+        "costGrowth": 1.15,
+        "bonus": 10,
+        "description": "Multiplies_your_Mining_EXP_Gain_by_}x"
+      },
+      {
+        "name": "Deviled_Faberge_Eggs",
+        "baseCost": 500,
+        "costGrowth": 1.15,
+        "bonus": 2,
+        "description": "Boosts_the_EXP_Gain_for_all_Ore_Munchers_by_+{%"
+      },
+      {
+        "name": "Faberge_Omelet_with_Hash_Greys",
+        "baseCost": 2500,
+        "costGrowth": 1.13,
+        "bonus": 25,
+        "description": "Boosts_Ninja_Stealth_in_Sneaking_by_}x"
+      },
+      {
+        "name": "Extra-Rare_Vampirium_Steak_Platter",
+        "baseCost": 1000,
+        "costGrowth": 1.18,
+        "bonus": 10,
+        "description": "Boosts_Cooking_Mastery_EXP_Gain_in_Cooking_by_}x"
+      },
+      {
+        "name": "Vampirium_Prime_Rib_with_Blood_Sauce_on_the_Side",
+        "baseCost": 5000,
+        "costGrowth": 1.16,
+        "bonus": 5,
+        "description": "Boosts_Minehead_Currency_Gain_in_Research_by_}x"
+      }
+    ],
+    [
+      {
+        "name": "Glausse_Cookie_Clusters",
+        "baseCost": 100,
+        "costGrowth": 1.15,
+        "bonus": 15,
+        "description": "Boosts_your_total_Mining_Efficiency_by_}x"
+      },
+      {
+        "name": "Glazed_Glausse_Donuts",
+        "baseCost": 500,
+        "costGrowth": 1.2,
+        "bonus": 2,
+        "description": "Reduces_the_Feed_Cost_of_all_Ore_Munchers_by_}x"
+      },
+      {
+        "name": "Glausse_Pancakes_with_Maple_Syrup",
+        "baseCost": 2500,
+        "costGrowth": 1.16,
+        "bonus": 5,
+        "description": "Boosts_Sushi_Bucks_Gain_in_Research_by_}x"
+      },
+      {
+        "name": "Garf-Style_Evermere_Lasagna",
+        "baseCost": 1000,
+        "costGrowth": 1.13,
+        "bonus": 10,
+        "description": "Boosts_all_Essence_Gain_in_Summoning_by_}x"
+      },
+      {
+        "name": "Evermere_Pasta_Buffet_with_Garlic_Bread",
+        "baseCost": 5000,
+        "costGrowth": 1.5,
+        "bonus": 1,
+        "description": "Boosts_Hour_Lumi_Gains_in_the_Menagerie_by_}x"
+      }
+    ],
+    [
+      {
+        "name": "Molt_Nuggets",
+        "baseCost": 100,
+        "costGrowth": 1.15,
+        "bonus": 20,
+        "description": "Multiplies_your_Mining_EXP_Gain_by_}x"
+      },
+      {
+        "name": "Extra_Spicy_Molt_Wings",
+        "baseCost": 500,
+        "costGrowth": 1.15,
+        "bonus": 5,
+        "description": "Boosts_the_EXP_Gain_for_all_Ore_Munchers_by_+{%"
+      },
+      {
+        "name": "Molt_Melt_with_Grilled_Onions",
+        "baseCost": 2500,
+        "costGrowth": 1.08,
+        "bonus": 15,
+        "description": "Boosts_Orion,_Poppy,_and_Bubba_currency_gains_by_}x"
+      },
+      {
+        "name": "Triple_Layer_Bauble_Cake",
+        "baseCost": 1000,
+        "costGrowth": 1.14,
+        "bonus": 5,
+        "description": "Boosts_Jelly_Operator_Bloodcell_gain_in_Research_by_}x"
+      },
+      {
+        "name": "Bauble_Brownie_Sundae_with_Sprinkles",
+        "baseCost": 5000,
+        "costGrowth": 1.15,
+        "bonus": 0,
+        "description": "Munch_munch_munch..._hmmm?"
+      }
+    ],
+    [
+      {
+        "name": "Gemerald_Gummies",
+        "baseCost": 100,
+        "costGrowth": 1.15,
+        "bonus": 25,
+        "description": "Boosts_your_total_Mining_Efficiency_by_}x"
+      },
+      {
+        "name": "Crispy_Gemerald_Spring_Rolls",
+        "baseCost": 500,
+        "costGrowth": 1.2,
+        "bonus": 5,
+        "description": "Reduces_the_Feed_Cost_of_all_Ore_Munchers_by_}x"
+      },
+      {
+        "name": "Gemerald_Pesto_Pasta_with_Chicken",
+        "baseCost": 2500,
+        "costGrowth": 1.15,
+        "bonus": 0,
+        "description": "Munch_munch_munch..._hmmm?"
+      },
+      {
+        "name": "Honey_Glazed_Topazium_Ham",
+        "baseCost": 1000,
+        "costGrowth": 1.15,
+        "bonus": 0,
+        "description": "Munch_munch_munch..._hmmm?"
+      },
+      {
+        "name": "Topazium_Roast_with_24_Carat_Gold_Shavings",
+        "baseCost": 5000,
+        "costGrowth": 1.15,
+        "bonus": 0,
+        "description": "Munch_munch_munch..._hmmm?"
+      }
+    ],
+    [
+      {
+        "name": "Quartz_Crackers",
+        "baseCost": 100,
+        "costGrowth": 1.15,
+        "bonus": 30,
+        "description": "Boosts_your_total_Mining_Efficiency_by_}x"
+      },
+      {
+        "name": "Sugar_Coated_Quartz_Pretzels",
+        "baseCost": 500,
+        "costGrowth": 1.15,
+        "bonus": 10,
+        "description": "Boosts_the_EXP_Gain_for_all_Ore_Munchers_by_+{%"
+      },
+      {
+        "name": "Quartz_Quiche_with_Triple_Bypass_Bacon",
+        "baseCost": 2500,
+        "costGrowth": 1.15,
+        "bonus": 0,
+        "description": "Munch_munch_munch..._hmmm?"
+      },
+      {
+        "name": "Double_Stacked_Behemoure_Burgers",
+        "baseCost": 1000,
+        "costGrowth": 1.15,
+        "bonus": 0,
+        "description": "Munch_munch_munch..._hmmm?"
+      },
+      {
+        "name": "Behemoure_Barbecue_Buffet",
+        "baseCost": 5000,
+        "costGrowth": 1.15,
+        "bonus": 0,
+        "description": "Munch_munch_munch..._hmmm?"
+      }
+    ]
+  ],
   "owlData": [
     {
       "name": "Feather_Generation",
@@ -35524,7 +36020,7 @@
     "GrasslandaTown",
     "GrasslandsA",
     "GrasslandsB",
-    "JungleZ",
+    "Miningz1",
     "PlayerSelect",
     "PlayerSelect",
     "MininggA",
@@ -35546,7 +36042,7 @@
     "TutorialC",
     "TutorialD",
     "JungleC",
-    "JungleX",
+    "Miningz2",
     "ForestA",
     "ForestB",
     "ForestC",
@@ -35554,9 +36050,9 @@
     "TreeInteriorD",
     "TreeInteriorC",
     "MininggF",
-    "NOTHINGLOL",
-    "Miningg1",
-    "Miningg2",
+    "Miningz3",
+    "Miningz4",
+    "Miningz5",
     "ColosseumA",
     "JungleGAME",
     "SewerD",
@@ -35565,8 +36061,8 @@
     "GrasslandsF",
     "GrasslandsG",
     "GrasslandsH",
-    "Z",
-    "Z",
+    "Miningz6",
+    "Miningz7",
     "Z",
     "Z",
     "Z",
@@ -37299,27 +37795,30 @@
     },
     {
       "monsterName": "Leek_Spirit",
-      "task": "YOU_CANNOT_PROGRESS_FURTHER._BUT_THERE_WILL_BE_MORE...",
-      "icon": "Mface84"
+      "task": "DEFEAT_500_MONSTERS_WITHIN_5_MIN._@_YOU'VE_DEFEATED_{_SO_FAR...",
+      "icon": "Mface84",
+      "riftBonus": "Celestial_Skulls",
+      "riftBonusIcon": "CelestialSkull",
+      "riftDescription": "Complete_all_5_tasks_to_get_that_monster's_Celestial_Skull_in_Deathnote!_@___@_These_skulls_give_an_accountwide_bonus,_and_also_raise_the_max_Multikill_DMG_Tier."
     },
     {
       "monsterName": "Ceramic_Spirit",
-      "task": "YOU_CANNOT_PROGRESS_FURTHER._BUT_THERE_WILL_BE_MORE...",
+      "task": "DEFEAT_ALL_MOBS_BEFORE_THEY_RESPAWN_ON_3_CHARACTERS._YOU'VE_DONE_{_SO_FAR...",
       "icon": "Mface85"
     },
     {
       "monsterName": "Skydoggie_Spirit",
-      "task": "YOU_CANNOT_PROGRESS_FURTHER._BUT_THERE_WILL_BE_MORE...",
+      "task": "DEFEAT_THE_MEGA_MONSTER,_WHO_CAN_SELF_HEAL,_ON_4_CHARS._YOU'VE_DONE_{_SO_FAR...",
       "icon": "Mface86"
     },
     {
       "monsterName": "Samurai_Guardian",
-      "task": "YOU_CANNOT_PROGRESS_FURTHER._BUT_THERE_WILL_BE_MORE...",
+      "task": "GET_AN_ORB_SCORE_OF_180_ON_YOUR_DIVINE_KNIGHT._YOUR_BEST_IS_{_SO_FAR...",
       "icon": "Mface89"
     },
     {
       "monsterName": "Rift_Stalker",
-      "task": "YOU_CANNOT_PROGRESS_FURTHER._BUT_THERE_WILL_BE_MORE...",
+      "task": "DEFEAT_ANY_MONSTER_HERE_ON_11_CHARS._YOU'VE_DONE_{_SO_FAR...",
       "icon": "Mface75"
     }
   ],
@@ -44375,6 +44874,9 @@
     "LumiHourlyGains(Passive)": "Lumi Hourly Gains (Passive)",
     "ResearchAFKgain(Passive)": "Research AFK gain (Passive)",
     "DamageMulti(Passive)": "Damage Multi (Passive)",
+    "MiningEffncyMulti(Passive)": "Mining Effncy Multi (Passive)",
+    "MiningEXPMulti(Passive)": "Mining EXP Multi (Passive)",
+    "MultiOreDrop(Passive)": "Multi Ore Drop (Passive)",
     "BaseDungeonMP": "Base Dungeon MP",
     "BlockChance": "Block Chance",
     "BaseDungeonDamage": "Base Dungeon Damage",
@@ -44415,6 +44917,7 @@
     "FightAFKGainRate": "Fight AFK Gain Rate",
     "MultikillPerTier": "Multikill Per Tier",
     "ClassExp(Multi)": "Class Exp (Multi)",
+    "SkillExp(Multi)": "Skill Exp (Multi)",
     "moreDungeonCredits": "more Dungeon Credits",
     "Dmg,Drop,andEXP": "Dmg, Drop, and EXP",
     "DropRate": "Drop Rate"

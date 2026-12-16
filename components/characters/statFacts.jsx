@@ -2,7 +2,7 @@ import { formatNum } from 'utility/helpers';
 import { formatGame, cashMultiText } from '@utility/gameNotation';
 import { getAfkGain, getCashMulti, getClassExpMulti, getDropRate, getRespawnRate, notateExpMulti } from '../../parsers/character';
 import { getGoldenFoodMulti } from '../../parsers/misc';
-import { getMaxDamage, notateDamage } from '../../parsers/damage';
+import { CRIT_DAMAGE_CAP, getMaxDamage, notateDamage } from '../../parsers/damage';
 import GameIconNotation from '@components/common/GameIconNotation';
 
 // The character screen shows crit chance as 200% once it passes 199 (display only)
@@ -80,7 +80,7 @@ export const characterPanelFacts = (character, characters, account, playerInfo) 
     stat('Defence', playerInfo?.defence?.value, (defence) => formatGame(defence, 'TotalStats.Defence'), { breakdown: playerInfo?.defence?.breakdown }),
     stat('Weapon power', playerInfo?.weaponPower, (power) => formatNum(power), { breakdown: playerInfo?.breakdowns?.weaponPower }),
     stat('Crit chance', playerInfo?.critChance, (chance) => formatNum(Math.min(CRIT_CHANCE_DISPLAY_CAP, chance), 'pct'), { breakdown: playerInfo?.breakdowns?.critChance }),
-    stat('Crit damage', playerInfo?.critDamage, (damage) => formatNum(damage, 'mult'), { breakdown: playerInfo?.breakdowns?.critDamage, notation: 'ThreeDecimals' }),
+    stat('Crit damage', playerInfo?.critDamage, (damage) => formatNum(Math.min(CRIT_DAMAGE_CAP, damage), 'mult'), { breakdown: playerInfo?.breakdowns?.critDamage, notation: 'ThreeDecimals' }),
     stat('EXP multi', classExp, (multi) => <GameIconNotation value={notateExpMulti(multi)} sx={{ typography: 'body2', fontWeight: 500, display: 'inline-flex' }}/>,
       { breakdown: classExpBreakdown, notation: 'Smaller' })
   ];

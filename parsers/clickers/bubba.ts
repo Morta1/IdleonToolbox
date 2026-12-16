@@ -1,3 +1,4 @@
+import { getOreMuncherMulti } from '@parsers/world-1/oreMunchers';
 import { cleanUnderscore, gameFill, lavaLog, lavaLog2, tryToParse } from '@utility/helpers';
 import { bubbaUpgrades, generalSpelunky } from '@website-data';
 import { getCompanionBonus, getEventShopBonus } from '@parsers/misc';
@@ -523,6 +524,7 @@ const getMeatsliceRateParts = (rawBubba: any, account: any) => {
     vault: 1 + getUpgradeVaultBonus(account?.upgradeVault?.upgrades, 65) / 100,
     sushi: 1 + getSushiBonus(account, 39) / 100,
     jelly: 1 + getJellyBonus(account, 58) / 100,
+    oreMuncher: getOreMuncherMulti(account, 4, 2),
     // Bubba Forever (Green Water)
     fountain: 1 + getFountainBonusTotal(account?.hole?.holesObject, 2, 18) / 100
   };
@@ -547,6 +549,7 @@ const getMeatsliceRate = (rawBubba: any, account: any) => {
     * parts.vault
     * parts.sushi
     * parts.jelly
+    * parts.oreMuncher
     * parts.fountain;
 };
 
@@ -570,6 +573,7 @@ const getMeatsliceRateBreakdown = (rawBubba: any, account: any) => {
     multiplier('Upgrade Vault', parts.vault),
     multiplier('Sushi Station', parts.sushi),
     multiplier('Jelly Operator', parts.jelly),
+    multiplier('Ore muncher', parts.oreMuncher),
     multiplier('Fountain', parts.fountain)
   ]);
 };

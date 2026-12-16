@@ -1,5 +1,5 @@
 import { monsters } from '@website-data';
-import { getMonsterHpTotal } from '@parsers/damage';
+import { CRIT_DAMAGE_CAP, getMonsterHpTotal } from '@parsers/damage';
 import { getTalentBonus } from '@parsers/talents';
 import { growth } from '@utility/helpers';
 import type { Account, Character } from '../types';
@@ -94,11 +94,12 @@ export const getPickleCapForHits = (damage: number, baseHp: number, prayerHpMult
 
 // Mega Crit is all that crit chance past 100% buys. The game rolls once against crit chance, and
 // on a hit rolls again against the surplus: clearing both swaps the multiplier for
-// `critDamage + clamp(megaCritBonus, 2, 6)`. Both rolls are uniform over 0 to 100, so anything at or
+// `min(6, min(5, critDamage) + clamp(megaCritBonus, 2, 6))`. Both rolls are uniform over 0 to 100, so anything at or
 // over 200% crit chance mega crits every swing. Unlearned, the surplus is dead weight.
 // The floor is the game's, kept for fidelity though the curve opens at 2x and only climbs.
 const MEGA_CRIT_MIN = 2;
 const MEGA_CRIT_MAX = 6;
+const MEGA_CRIT_DAMAGE_CAP = 6;
 
 // getTalentBonus still prices the growth curve at level 0, where this one already reads 200, so the
 // talent has to be checked for a level rather than for a bonus. The game gates on the same thing.
@@ -118,12 +119,14 @@ export const getEffectiveDamage = (playerInfo: any, character?: Character): numb
   const maxDamage = playerInfo?.maxDamage ?? 0;
   const minDamage = playerInfo?.minDamage ?? 0;
   const critChance = playerInfo?.critChance ?? 0;
-  const critDamage = playerInfo?.critDamage ?? 1;
+  // Crit damage past the cap is already inside the damage range
+  const critDamage = Math.min(CRIT_DAMAGE_CAP, playerInfo?.critDamage ?? 1);
   const critRate = Math.min(critChance, 100) / 100;
   const megaCritBonus = getMegaCritBonus(character);
+  const megaCritExtra = Math.min(MEGA_CRIT_DAMAGE_CAP, critDamage + megaCritBonus) - critDamage;
   const megaCritRate = megaCritBonus > 0 ? Math.min(Math.max(critChance - 100, 0), 100) / 100 : 0;
   return ((minDamage + maxDamage) / 2)
-    * (1 + critRate * (critDamage - 1) + critRate * megaCritRate * megaCritBonus);
+    * (1 + critRate * (critDamage - 1) + critRate * megaCritRate * megaCritExtra);
 };
 
 // An attack's damage multiplier is simply its own talent value: the game pushes

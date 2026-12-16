@@ -51,7 +51,7 @@ const GROUPS = [
     label: 'Account',
     collapsible: true,
     entries: [
-      'pet', 'bundle', 'vault', 'guildbonus',
+      'pet', 'bundle', 'vault', 'guildbonus', 'plushie',
       { label: 'Task Board', kinds: ['achievement', 'meritshop'] },
       { label: 'Dungeons', kinds: ['dungeonitem', 'dungeonpassive', 'dungeontrait'] }
     ]
@@ -67,7 +67,7 @@ const GROUPS = [
   {
     label: 'World 1',
     collapsible: true,
-    entries: ['starsign', 'constellation', 'statue', 'bribe']
+    entries: ['starsign', 'constellation', 'statue', 'bribe', 'muncherupgrade', 'fundupgrade']
   },
   // The menu gives bubbles, vials and sigils a page each rather than one Alchemy page, so they stay apart here too.
   { label: 'World 2', collapsible: true, entries: ['bubble', 'vial', 'sigil', 'postbox', 'arcade', 'weeklyboss'] },

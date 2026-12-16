@@ -1,3 +1,4 @@
+import { getOreMuncherMulti } from '@parsers/world-1/oreMunchers';
 import { equinoxChallenges, equinoxUpgrades } from '@website-data';
 import { tryToParse } from '@utility/helpers';
 import { getVialsBonusByStat } from '@parsers/world-2/alchemy';
@@ -156,7 +157,9 @@ const parseEquinox = (weeklyBoss: any, dream: any, account: any, liveProgress: R
   const cloudMulti59 = 7 * cb(59);
   const cloudMulti67 = 7 * cb(67);
 
+  // game: "BarFillRate"
   const base = (1 + voteBonus / 100)
+    * getOreMuncherMulti(account, 0, 3)
     * (1 + researchG8Bonus / 100)
     * (1 + loreEpiBonus / 100)
     * (1 + companionBonus)
@@ -184,6 +187,7 @@ const parseEquinox = (weeklyBoss: any, dream: any, account: any, liveProgress: R
         percent('Arcade', arcadeBonus),
         percent('Emperor', emperorBonus)
       ]),
+      multiplier('Ore muncher', getOreMuncherMulti(account, 0, 3)),
       multiplier('Vote', 1 + voteBonus / 100),
       multiplier('Research G8', 1 + researchG8Bonus / 100),
       multiplier('Tome', 1 + loreEpiBonus / 100),

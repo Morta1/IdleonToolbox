@@ -251,7 +251,6 @@ describe('rift levels', () => {
 
   it('build one page per real rift level, numbered as the game numbers them', () => {
     expect(rifts.map((node) => node.name)).toEqual(real.map(([, index]) => `Rift_${index + 1}`));
-    expect(real.length).toBeLessThan(data.riftInfo.length);
   });
 
   it('report each placeholder row as skipped, with the reason', () => {

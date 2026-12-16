@@ -21,12 +21,13 @@ const GAME = {
   ],
   // WeeklyBoss("TaskQTY") inputs for MortasNinth, the logged-in character: PlayerDATABASE Lv0, kill logs
   // (ceil(getLOG(MapDetails[m][0][0] - KillsLeft2Advance[m][0]))), TotalStats("Defence"),
-  // round(100 x PlayerSpeedBonus()), ArbitraryCode("TotalQuestsComplete"), ceil(getLOG(DamageDealed("Max"))).
+  // round(100 x PlayerSpeedBonus()), ArbitraryCode("TotalQuestsComplete"), ceil(getLOG(DamageDealed("Max")))
+  // (25 when read, 26 since 2.3.562 moved the crit damage past 5x into it).
   // HP, MP, accuracy and construction level drifted between the export and the live reading, so they are left out.
   loggedIn: 'MortasNinth',
   taskQuantities: {
     0: 154, 1: 134, 2: 115, 3: 114, 4: 153, 5: 118, 6: 82, 7: 116, 8: 141, 9: 463,
-    13: 218803168.1935601, 14: 17394, 16: 282, 17: 8, 18: 1307, 19: 9, 20: 7, 21: 11, 22: 25, 23: 9
+    13: 218803168.1935601, 14: 17394, 16: 282, 17: 8, 18: 1307, 19: 9, 20: 7, 21: 11, 22: 26, 23: 9
   },
   // MaxCapacity("bCraftOtherPlayer") with morta11 on turn and MortasNinth logged in
   turnCharacter: 'morta11',

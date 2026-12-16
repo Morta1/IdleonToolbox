@@ -1,10 +1,10 @@
 let Bf = {}
 Bf._mul = Math.imul;
-const A = {}
+const z = {}
 var bc = function(e) {
   this.init(e);
 };
-((A.Rand = bc),
+((z.Rand = bc),
   (bc.__name__ = "Rand"),
   (bc.hash = function(e, t) {
     return (null == t && (t = 5381), (e = Bf._mul(e, -862048943)), (t ^= e = Bf._mul((e << 15) | (e >>> 17), 461845907)), (t = (Bf._mul((t << 13) | (t >>> 19), 5) + -430675100) | 0), (t = Bf._mul(t ^ (t >> 16), -2048144789)), (t = Bf._mul(t ^ (t >> 13), -1028477387)) ^ (t >> 16));

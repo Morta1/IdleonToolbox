@@ -1,3 +1,4 @@
+import { getOreMuncherMulti } from '@parsers/world-1/oreMunchers';
 import { cleanUnderscore, createRange, gameFill, groupByKey, tryToParse } from '@utility/helpers';
 import { monsterSprite } from '@utility/spriteImages';
 import {
@@ -586,6 +587,7 @@ const getAllEssenceGroup = (account: any) => {
   return productGroup('All essence bonuses', [
     multiplier('Winner bonus', 1 + getWinnerBonus(account, ALL_ESSENCE_WINNER_BONUS) / 100),
     multiplier('Lamp', 1 + getLampBonus({ holesObject, t: 2, i: 2, account }) / 100),
+    multiplier('Ore muncher', getOreMuncherMulti(account, 3, 3)),
     multiplier('Gambit', 1 + getGambitBonus(account, ALL_ESSENCE_GAMBIT) / 100),
     multiplier('Menagerie Boost', 1 + getMenagerieBoost(account, ESSENCE_MENAGERIE_BOOST) / 100),
     multiplier('Shroom Familiar (Gem shop)', Math.pow(SHROOM_FAMILIAR_MULTI, account?.gemShopPurchases?.[SHROOM_FAMILIAR_GEM_INDEX] ?? 0)),

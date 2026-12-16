@@ -23,6 +23,7 @@ export { default as quests } from './quests.json';
 export { default as randomList } from './randomList.json';
 export { default as research } from './research.json';
 export { default as researchGridSquares } from './researchGridSquares.json';
+export { default as resourceFund } from './resourceFund.json';
 export { default as slab } from './slab.json';
 export { default as stamps } from './stamps.json';
 export { default as summoningEnemies } from './summoningEnemies.json';
@@ -64,6 +65,7 @@ export const {
   cookingMenu,
   coralReef,
   cosmoUpgrades,
+  dailyGifts,
   deathNote,
   divStyles,
   dungeonCreditShop,
@@ -121,6 +123,7 @@ export const {
   npcRoster,
   obols,
   orbletMarket,
+  oreMunchers,
   owlData,
   p2w,
   petGenes,

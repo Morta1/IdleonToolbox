@@ -202,6 +202,7 @@ corale stamp
 cosmo
 crabbo
 cracked glas
+crit damage past 5x
 crop bonu
 crop chapter
 crop evo stamp

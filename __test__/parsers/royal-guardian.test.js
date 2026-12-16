@@ -491,8 +491,8 @@ describe('the Armory Upgrade Optimizer decays the Legend-Talent-23 discount acro
 // drawn map left `hasClearableMap` permanently true and the idle-units alert never went quiet.
 describe('a world whose every outpost slot is claimed has nothing left to clear', () => {
   // Read out of the running game: every world 1 map with HasOutpost == 1.
-  const WORLD_1_SLOTS = [1, 2, 6, 7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 24, 26, 27, 28, 30,
-    31, 32, 42];
+  const WORLD_1_SLOTS = [1, 2, 3, 6, 7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 24, 25, 26, 27, 28, 30,
+    31, 32, 33, 34, 35, 42, 44, 45];
   // Blacklisted (8, 9, 39, 41, 43), the town (0), and the non-AFK screens (36, 40).
   const NOT_SLOTS = [0, 8, 9, 36, 39, 40, 41, 43];
 

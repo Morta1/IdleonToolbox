@@ -1,3 +1,4 @@
+import { getOreMuncherMulti } from '@parsers/world-1/oreMunchers';
 import { cleanUnderscore, commaNotation, gameFill, notateNumber, number2letter, tryToParse } from "@utility/helpers";
 import {
   additiveGroup,
@@ -645,7 +646,8 @@ export const getNinjaCharmBonus = (account: any, playerIndex: number, subType: n
   return isSolo ? total * Math.round(2 + Math.floor(subType / 13)) : total;
 };
 
-// Game: Ninja("Stealth", t). Split so the UI can re-run it for any floor / flower count / floor-mates:
+// game: "Ninja:Stealth"
+// Split so the UI can re-run it for any floor / flower count / floor-mates:
 // stealth = baseStealth * (1 + sum(floorMates' floorMateBonus) / 100) * (1 + flowers * flowerBonus / 100).
 // The game reads farming level, star sign and statue talent from the logged-in character, approximated
 // by the most recently played one.
@@ -692,6 +694,7 @@ const getNinjaStealthParts = (account: any, characters: any[], playerIndex: numb
     multiplier('Emperor', 1 + getEmperorBonus(account, 0) / 100),
     multiplier('Sushi', 1 + getSushiBonus(account, 32) / 100),
     multiplier('Jelly', 1 + getJellyBonus(account, 16) / 100),
+    multiplier('Ore muncher', getOreMuncherMulti(account, 2, 2)),
     multiplier('Shhhhhhhhhhh', 1 + shhhh / 100),
     multiplier(companionLineName(163), 1 + 39 * (isCompanionBonusActive(account, 163) ? 1 : 0))
   ];

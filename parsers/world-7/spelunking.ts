@@ -1,3 +1,4 @@
+import { getOreMuncherMulti } from '@parsers/world-1/oreMunchers';
 import { cleanUnderscore, gameFill, growth, lavaLog, notateNumber } from '@utility/helpers';
 import { generalSpelunky, items, spelunkingChapters, spelunkingRocks, spelunkingUpgrades } from '@website-data';
 import { getWinnerBonus } from '@parsers/world-6/summoning';
@@ -808,6 +809,7 @@ const getPower = (account: any, _unused1?: any) => {
     * clamWork11Factor
     * crucibleFactor
     * (1 + menagerieBoost22 / 100)
+    * getOreMuncherMulti(account, 1, 2)
     * (1 + meritBonus / 100)
     * gemItemBonus
     // The game also multiplies by max(1, 100 * delve[10]) and divides by 1 + min(99, 99 * delve[9]):
@@ -843,6 +845,7 @@ const getPower = (account: any, _unused1?: any) => {
           multiplier('Clam Work', clamWork11Factor),
           multiplier('Crucible', crucibleFactor),
           multiplier('Menagerie', 1 + menagerieBoost22 / 100),
+          multiplier('Ore muncher', getOreMuncherMulti(account, 1, 2)),
           multiplier('Merit (Tasks)', 1 + meritBonus / 100),
           multiplier('Gem Item', gemItemBonus),
           multiplier('Chapters', chapterBonus1_2 * chapterBonus4_2 * chapterBonus5_0 * chapterBonus6_2),

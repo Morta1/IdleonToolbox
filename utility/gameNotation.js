@@ -71,7 +71,8 @@ export const templeAmount = (value, billionsFrom) => {
 };
 
 // The game's Cash multi fill (N.js, the stat screen): Big past 1e16, its own B past 1e10 and M past 1e7, MultiplierInfo under.
-export const cashMultiText = (value) => (value > 1e16 || value <= 1e7 ? formatGame(value, 'ArbitraryCode.MonsterCash')
+export const cashMultiText = (value) => (value > 1e16 ? notateNumber(value, 'Big')
+  : value <= 1e7 ? notateNumber(value, 'MultiplierInfo')
   : value > 1e10 ? `${Math.floor(value / 1e8) / 10}B` : `${Math.floor(value / 1e5) / 10}M`);
 
 // The game's Minor Link Bonus line (N.js, the Divinity panel): Arctis counts whole talent levels (Math.ceil), so its

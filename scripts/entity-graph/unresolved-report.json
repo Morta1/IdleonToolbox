@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "id": "item:EquipmentHats151",
+    "source": "crafts",
+    "from": "item:EquipmentHats151",
+    "to": "item:EquipmentHats119",
+    "rel": "craftedFrom"
+  },
+  {
+    "id": "item:EquipmentHats151",
+    "source": "crafts",
+    "from": "item:EquipmentHats151",
+    "to": "item:PrehistriumBar",
+    "rel": "craftedFrom"
+  }
+]

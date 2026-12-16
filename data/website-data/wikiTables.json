@@ -1516,7 +1516,12 @@
         "from": 20,
         "span": 23
       }
-    ]
+    ],
+    "late": {
+      "from": 64,
+      "jumpPower": 3,
+      "perRift": 4.5
+    }
   },
   "tomeLevelReq": {
     "perPosition": 40,

@@ -1,3 +1,7 @@
+import { CELESTIAL_BONUS, getCelestialSkullBonus } from '@parsers/world-3/celestialSkulls';
+import { getDailyGiftBonus, GIFT_BONUS } from '@parsers/dailyGifts';
+import { FUND_MINING, FUND_TAB, getResourceFundBonus } from '@parsers/world-1/resourceFund';
+import { getOreMuncherMulti, isOreMuncherMap } from '@parsers/world-1/oreMunchers';
 import {
   bonuses,
   cardBonuses,
@@ -14,6 +18,7 @@ import {
   mapPortals,
   monsters,
   ninjaExtraInfo,
+  oreMunchers,
   randomList,
   rawMapNames,
   deathNote,
@@ -130,6 +135,7 @@ import {
   NUMBERED_GROUP,
   percent,
   productGroup,
+  softcapLine,
   sourceName,
   sumGroup
 } from '@parsers/breakdown';
@@ -656,6 +662,24 @@ export const SAILING_EXP_CAP_NOTE = 'The game caps this whole multi at x1 when t
 const RESPECTFUL_MINDED_UPGRADE = 2;
 const ADMIRING_THE_ART_UPGRADE = 19;
 
+// The ore cards that multiply mining EXP, with the share each card level adds
+const MINING_EXP_ORE_CARDS: [string, number][] = [['Ore2', 0.8], ['Ore5', 1.5], ['Ore8', 2.5], ['Ore10', 3], ['Ore12', 5]];
+const MINING_EXP_ARCADE = 74;
+
+const getMiningExpExpansionGroup = (character: any, account: any) => {
+  const { value: gear } = getStatsFromGear(character, 109, account);
+  return productGroup('Mining expansion', [
+    multiplier('Gear (Mining EXP multi)', 1 + gear / 100),
+    multiplier('Resource fund', 1 + getResourceFundBonus(account, FUND_TAB.mining, FUND_MINING.expPct) / 100),
+    ...MINING_EXP_ORE_CARDS.map(([rawName, perLevel]) =>
+      multiplier(sourceName('Card', (items as any)?.[rawName]?.displayName), 1 + perLevel * getCardLevel(account?.cards, rawName))),
+    multiplier('Arcade', 1 + (getArcadeBonus(account?.arcade?.shop, MINING_EXP_ARCADE)?.bonus ?? 0) / 100),
+    productGroup('Ore munchers', [0, 2, 4].map((muncher) =>
+      multiplier(sourceName('Ore muncher', (oreMunchers as any)?.[muncher]?.[0]?.name), getOreMuncherMulti(account, muncher, 0)))),
+    multiplier('Daily gifts', 1 + getDailyGiftBonus(account, 0, GIFT_BONUS.miningExp) / 100)
+  ]);
+};
+
 const getSkillExpMultiParts = (skillName: string, character: any, characters: any[], account: any, playerInfo?: any): {
   value: number,
   formattedValue?: string,
@@ -691,10 +715,12 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
     const voteBonus = getVoteBonus(account, 13);
     const leftHandTalentBonus = getMaestroHand(character, 'mining', characters, account, 'LEFT_HAND_OF_LEARNING');
     // game: SkillStats("AllSkillxpMULTI") * (...)
-    const allSkillExpMulti = getAllSkillExpMultiplier(account);
+    const allSkillExpMulti = getAllSkillExpMultiplier(account, character);
+    const miningExpansion = getMiningExpExpansionGroup(character, account);
+    // game: "MiningEXPmulti"
     const value = Math.max(
       0.1,
-      allSkillExpMulti * (1 +
+      allSkillExpMulti * evaluateBreakdownNode(miningExpansion) * (1 +
       (
         talentBonus +
         stampBonus +
@@ -718,7 +744,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
       value: value,
       tree: [
         productGroup(NUMBERED_GROUP, [
-          getAllSkillExpMultiplierBreakdown(account)
+          getAllSkillExpMultiplierBreakdown(account, character)
         ]),
         additiveGroup(NUMBERED_GROUP, [
           allSkillExp?.breakdown,
@@ -748,7 +774,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
 
 
     // game: SkillStats("AllSkillxpMULTI") * (...)
-    const allSkillExpMulti = getAllSkillExpMultiplier(account);
+    const allSkillExpMulti = getAllSkillExpMultiplier(account, character);
     const value = allSkillExpMulti * (1 + (talentBonus
       + (stampBonus
         + (bubbleBonus
@@ -761,7 +787,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
       value,
       tree: [
         productGroup(NUMBERED_GROUP, [
-          getAllSkillExpMultiplierBreakdown(account)
+          getAllSkillExpMultiplierBreakdown(account, character)
         ]),
         additiveGroup(NUMBERED_GROUP, [
           allSkillExp?.breakdown,
@@ -841,7 +867,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
     const cardBonus = getSkillCardBonus(character, account, 'fishing', 'Fishing_EXP');
     const fishingKit = character?.fishingKit?.bait?.exp + character?.fishingKit?.line?.exp;
     // game: SkillStats("AllSkillxpMULTI") * (...)
-    const allSkillExpMulti = getAllSkillExpMultiplier(account);
+    const allSkillExpMulti = getAllSkillExpMultiplier(account, character);
     const value = Math.max(
       0.1,
       allSkillExpMulti * (1 +
@@ -873,7 +899,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
       value,
       tree: [
         productGroup(NUMBERED_GROUP, [
-          getAllSkillExpMultiplierBreakdown(account)
+          getAllSkillExpMultiplierBreakdown(account, character)
         ]),
         additiveGroup(NUMBERED_GROUP, [
           allSkillExp?.breakdown,
@@ -949,7 +975,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
     const cardBonus = getSkillCardBonus(character, account, 'catching', 'Catching_EXP');
 
     // game: SkillStats("AllSkillxpMULTI") * (...)
-    const allSkillExpMulti = getAllSkillExpMultiplier(account);
+    const allSkillExpMulti = getAllSkillExpMultiplier(account, character);
     const value = Math.max(
       0.1,
       allSkillExpMulti * (1 +
@@ -977,7 +1003,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
       value,
       tree: [
         productGroup(NUMBERED_GROUP, [
-          getAllSkillExpMultiplierBreakdown(account)
+          getAllSkillExpMultiplierBreakdown(account, character)
         ]),
         additiveGroup(NUMBERED_GROUP, [
           allSkillExp?.breakdown,
@@ -1008,7 +1034,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
     const arcadeBonus = getArcadeBonus(account?.arcade?.shop, 'Trapping_EXP')?.bonus;
 
     // game: SkillStats("AllSkillxpMULTI") * (...)
-    const allSkillExpMulti = getAllSkillExpMultiplier(account);
+    const allSkillExpMulti = getAllSkillExpMultiplier(account, character);
     const value = Math.max(0.1, allSkillExpMulti * (1 + (talentBonus
       + (stampBonus +
         (talentBonus2 +
@@ -1027,7 +1053,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
       value,
       tree: [
         productGroup(NUMBERED_GROUP, [
-          getAllSkillExpMultiplierBreakdown(account)
+          getAllSkillExpMultiplierBreakdown(account, character)
         ]),
         additiveGroup(NUMBERED_GROUP, [
           allSkillExp?.breakdown,
@@ -1057,7 +1083,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
     const leftHandTalentBonus = getMaestroHand(character, 'worship', characters, account, 'LEFT_HAND_OF_LEARNING');
 
     // game: SkillStats("AllSkillxpMULTI") * (...)
-    const allSkillExpMulti = getAllSkillExpMultiplier(account);
+    const allSkillExpMulti = getAllSkillExpMultiplier(account, character);
     const value = Math.max(0.1, allSkillExpMulti * (1 + (character?.skillsInfo?.worship?.level / 3
       + (talentBonus
         + (talentBonus2
@@ -1072,7 +1098,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
       value,
       tree: [
         productGroup(NUMBERED_GROUP, [
-          getAllSkillExpMultiplierBreakdown(account)
+          getAllSkillExpMultiplierBreakdown(account, character)
         ]),
         additiveGroup(NUMBERED_GROUP, [
           allSkillExp?.breakdown,
@@ -1101,7 +1127,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
     const masteryBonus = isMasteryBonusUnlocked(account?.rift, account?.totalSkillsLevels?.cooking?.rank, 0);
     const voteBonus = getVoteBonus(account, 13);
     const cookingDef = monsters?.Cooking?.Defence;
-    const allSkillExpMulti = getAllSkillExpMultiplier(account);
+    const allSkillExpMulti = getAllSkillExpMultiplier(account, character);
 
     const prowessExponent = 0.25 + getCookingProwess(character, account);
     const efficiencyTerm = Math.min(Math.pow(cookingEff / (10 * cookingDef), prowessExponent), 1);
@@ -1129,7 +1155,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
           flat('Prowess exponent', prowessExponent)
         ]),
         productGroup(NUMBERED_GROUP, [
-          getAllSkillExpMultiplierBreakdown(account),
+          getAllSkillExpMultiplierBreakdown(account, character),
           multiplier('Upgrade vault', 1 + upgradeVaultBonus / 100)
         ]),
         additiveGroup(NUMBERED_GROUP, [
@@ -1161,7 +1187,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
 
 
     // game: SkillStats("AllSkillxpMULTI") * (...)
-    const allSkillExpMulti = getAllSkillExpMultiplier(account);
+    const allSkillExpMulti = getAllSkillExpMultiplier(account, loggedInCharacter);
     const value = Math.max(0.1, allSkillExpMulti * (1 + (talentBonus
       + sapphireRhombol
       + (mealBonus
@@ -1178,7 +1204,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
       value,
       tree: [
         productGroup(NUMBERED_GROUP, [
-          getAllSkillExpMultiplierBreakdown(account)
+          getAllSkillExpMultiplierBreakdown(account, loggedInCharacter)
         ]),
         additiveGroup(NUMBERED_GROUP, [
           percent('Talent', talentBonus),
@@ -1225,7 +1251,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
       ? 30
       : 0;
     const talentBonus2 = getTalentBonus(character?.flatTalents, 'INNER_PEACE');
-    const allSkillExpMulti = getAllSkillExpMultiplier(account);
+    const allSkillExpMulti = getAllSkillExpMultiplier(account, character);
     const legendBonus = getLegendTalentBonus(account, 15);
     const sushiBonus = getSushiBonus(account, 43);
     const paletteBonus = getPaletteBonus(account, 27) ?? 0;
@@ -1258,7 +1284,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
         ]),
         multiplier('Efficiency term', efficiencyTerm),
         productGroup(NUMBERED_GROUP, [
-          getAllSkillExpMultiplierBreakdown(account),
+          getAllSkillExpMultiplierBreakdown(account, character),
           multiplier(companionLineName(16), 1 + companionBonus),
           multiplier('Legend talent', 1 + legendBonus / 100),
           multiplier('Sushi', 1 + sushiBonus / 100)
@@ -1296,7 +1322,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
     const masteryBonus = isMasteryBonusUnlocked(account?.rift, account?.totalSkillsLevels?.sailing?.rank, 0);
     const guildBonus = getGuildBonusBonus(account?.guild?.guildBonuses, 14);
     const vaultBonus = getUpgradeVaultBonus(account?.upgradeVault?.upgrades, 66);
-    const allSkillExpMulti = getAllSkillExpMultiplier(account);
+    const allSkillExpMulti = getAllSkillExpMultiplier(account, loggedInCharacter);
 
     // game: Sailing("SailingExpMulti"), the value the in-game Sailing tab shows. Trips grant sailing EXP as
     // giveEXP(13, CaptainEXPgain * Math.min(1, SailingExpMulti)), so above 1 it changes nothing.
@@ -1309,7 +1335,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
       value,
       tree: [
         productGroup(NUMBERED_GROUP, [
-          getAllSkillExpMultiplierBreakdown(account)
+          getAllSkillExpMultiplierBreakdown(account, loggedInCharacter)
         ], { note: SAILING_EXP_CAP_NOTE }),
         additiveGroup(NUMBERED_GROUP, [
           percent('Talent', talentBonus),
@@ -1351,7 +1377,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
     const coralKidBonus = getCoralKidUpgBonus(account, 0);
     // game: "Thingies:CoralKidUpgBonus" (8), the page 2 Divinity EXP upgrade (2.3.540)
     const coralKidBonus8 = getCoralKidUpgBonus(account, 8);
-    const allSkillExpMulti = getAllSkillExpMultiplier(account);
+    const allSkillExpMulti = getAllSkillExpMultiplier(account, character);
 
     // game: Divinity("DivPerHr_EXP"). King Doot's Pet Mart+ and sushi bonus 46 belong to the points
     // formula (DivPerHr, 999), not this one.
@@ -1388,7 +1414,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
         productGroup(NUMBERED_GROUP, [
           multiplier('Gem shop', 1 + gemShopBonus / 4),
           multiplier('Legend talent', 1 + legendBonus / 100),
-          getAllSkillExpMultiplierBreakdown(account),
+          getAllSkillExpMultiplierBreakdown(account, character),
           multiplier('Coral Kid', 1 + coralKidBonus / 100),
           multiplier('Coral Kid (page 2)', 1 + coralKidBonus8 / 100),
           multiplier('Purrmep major link', Math.max(1, 1 + purrmepMajor)),
@@ -1431,7 +1457,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
     const guildBonus = getGuildBonusBonus(account?.guild?.guildBonuses, 14);
     const vaultBonus = getUpgradeVaultBonus(account?.upgradeVault?.upgrades, 69);
     const taskBonus = 10 * (account?.tasks?.[2]?.[4]?.[4] ?? 0);
-    const allSkillExpMulti = getAllSkillExpMultiplier(account);
+    const allSkillExpMulti = getAllSkillExpMultiplier(account, loggedInCharacter);
 
     // game: GamingStatType("GamingExpPCT"), applied in GardenETC as AllSkillxpMULTI * (1 + pct / 100)
     const expPercent = stampBonus + mealBonus + vialBonus + talentBonus + talentBonus2
@@ -1441,7 +1467,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
     return {
       value,
       tree: [
-        getAllSkillExpMultiplierBreakdown(account, 'Not included in the in-game Gaming tab'),
+        getAllSkillExpMultiplierBreakdown(account, loggedInCharacter, 'Not included in the in-game Gaming tab'),
         additiveGroup(NUMBERED_GROUP, [
           getStampNode(account, { effect: 'Gaming_EXP_Gain' }, stampBonus),
           percent('Meal', mealBonus),
@@ -1480,7 +1506,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
     const exotic21 = getExoticMarketBonus(account, 21);
     const exotic22 = getExoticMarketBonus(account, 22);
     const taskBonus = 2 * (account?.tasks?.[2]?.[5]?.[2] ?? 0);
-    const allSkillExpMulti = getAllSkillExpMultiplier(account);
+    const allSkillExpMulti = getAllSkillExpMultiplier(account, loggedInCharacter);
 
     // game: FarmingStuffs("FarmingEXP")
     let value = Math.max(1, marketBonus)
@@ -1521,7 +1547,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
       formattedValue,
       tree: [
         multiplier('EXP GMO (Market)', Math.max(1, marketBonus)),
-        getAllSkillExpMultiplierBreakdown(account),
+        getAllSkillExpMultiplierBreakdown(account, loggedInCharacter),
         multiplier('Farmer Knowhow (Exotic)', 1 + exotic22 / 100),
         multiplier('Summoning', 1 + winnerBonus / 100),
         multiplier('Land Rank', 1 + landRankBonus / 100),
@@ -1575,7 +1601,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
     const talentMulti = getHighestTalentAcrossCharacters(characters, 'SNEAKY_SKILLING', loggedInCharacter, true);
     const admiringTheArt = getNinjaUpgradeBonus(account, ADMIRING_THE_ART_UPGRADE);
     const vaultBonus = getUpgradeVaultBonus(account?.upgradeVault?.upgrades, 82);
-    const allSkillExpMulti = getAllSkillExpMultiplier(account);
+    const allSkillExpMulti = getAllSkillExpMultiplier(account, loggedInCharacter);
     const achievementBonus = getAchievementStatus(account?.achievements, 370);
     const voteBonus = getVoteBonus(account, 25);
     const winBonus = getWinnerBonus(account, '<x Sneak EXP');
@@ -1625,7 +1651,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
       tree: [
         flat('Floor base EXP', Number(baseExp) || 0),
         productGroup(NUMBERED_GROUP, [
-          getAllSkillExpMultiplierBreakdown(account),
+          getAllSkillExpMultiplierBreakdown(account, loggedInCharacter),
           multiplier('Respect for the Art', 1 + ninjaUpgradeBonus / 100),
           multiplier('Admiring the Art', 1 + admiringTheArt / 100),
           multiplier('Arcade', 1 + arcadeBonus / 100),
@@ -1670,7 +1696,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
     const guildBonus = getGuildBonusBonus(account?.guild?.guildBonuses, 14);
     const voteBonus = getVoteBonus(account, 28)
     const vaultBonus84 = getUpgradeVaultBonus(account?.upgradeVault?.upgrades, 84);
-    const allSkillExpMulti = getAllSkillExpMultiplier(account);
+    const allSkillExpMulti = getAllSkillExpMultiplier(account, loggedInCharacter);
     const companionBonus = isCompanionBonusActive(account, 121) ? (account?.companions?.list?.at(121)?.bonus ?? 0) : 0;
 
     // game: "SummEXPgain"
@@ -1693,7 +1719,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
       value,
       tree: [
         multiplier('Passion of the Summon talent', Math.max(1, talentBonus)),
-        getAllSkillExpMultiplierBreakdown(account),
+        getAllSkillExpMultiplierBreakdown(account, loggedInCharacter),
         multiplier(companionLineName(121), 1 + companionBonus),
         multiplier('Arcade', 1 + arcadeBonus / 100),
         additiveGroup(NUMBERED_GROUP, [
@@ -1747,7 +1773,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
           percent('Stamina Trackometer', trackometerBonus)
         ]),
         multiplier('Killroy', killroyBonus),
-        getAllSkillExpMultiplierBreakdown(account),
+        getAllSkillExpMultiplierBreakdown(account, character),
         additiveGroup(NUMBERED_GROUP, [
           percent('Grandiose EXP', grandioseExpBonus),
           percent('Golden food', goldenFoodBonus),
@@ -1771,18 +1797,23 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
   }
 }
 
+const getCardSetBonus = (character: any, rawName: string): number =>
+  character?.cards?.cardSet?.rawName === rawName ? character?.cards?.cardSet?.bonus ?? 0 : 0;
+
 // game: SkillStats("AllSkillxpMULTI"), which multiplies the EXP of every skill but smithing, alchemy
 // and construction.
-export const getAllSkillExpMultiplierBreakdown = (account: any, note?: string) => {
+export const getAllSkillExpMultiplierBreakdown = (account: any, character: any, note?: string) => {
   const companionBonus = isCompanionBonusActive(account, 32) ? (account?.companions?.list?.at(32)?.bonus ?? 0) : 0;
   return productGroup(NUMBERED_GROUP, [
     multiplier('Meritocracy', 1 + getMeritocracyBonus(account, 10) / 100),
     multiplier('Legend talent', 1 + getLegendTalentBonus(account, 20) / 100),
-    multiplier(companionLineName(32), 1 + companionBonus)
+    multiplier(companionLineName(32), 1 + companionBonus),
+    multiplier('Card Set (Extreme Resources)', 1 + getCardSetBonus(character, 'CardSet11') / 100)
   ], note ? { note } : {});
 }
 
-export const getAllSkillExpMultiplier = (account: any) => evaluateBreakdownNode(getAllSkillExpMultiplierBreakdown(account));
+export const getAllSkillExpMultiplier = (account: any, character: any) =>
+  evaluateBreakdownNode(getAllSkillExpMultiplierBreakdown(account, character));
 
 // game: "AllSkillxpz"
 export const getAllSkillsExp = (character: any, characters: any[], account: any) => {
@@ -2214,7 +2245,8 @@ export const getClassExpMulti = (character: any, account: any, characters: any) 
   const coralKidUpgPow = Math.max(0, godRank);
 
   // CardSetBonuses(0, '12'), BubbaRoG(6)
-  const cardSet12Bonus = account?.cards?.cardSets?.['CardSet12']?.bonus ?? 0;
+  const cardSet12Bonus = getCardSetBonus(character, 'CardSet10');
+  const celestialSkullMulti = getCelestialSkullBonus(account, CELESTIAL_BONUS.classExp);
   const bubbaRoGBonus = account?.bubba?.bonuses?.expMulti?.bonus ?? 0;
 
   const fountainClassExpBonus = getFountainBonusTotal(account?.hole?.holesObject, 0, 16);
@@ -2234,7 +2266,8 @@ export const getClassExpMulti = (character: any, account: any, characters: any) 
     * (1 + sushiClassExpBonus / 100)
     * (1 + equinoxClassExpMulti / 100)
     * (1 + fountainClassExpBonus / 100)
-    * (1 + royalStatueClassExpBonus / 100);
+    * (1 + royalStatueClassExpBonus / 100)
+    * celestialSkullMulti;
 
   // SuperBitType(24) * pow(1.03, spelunk[6].length), Meritocracy(27). 2.3.540 dropped the
   // 5 * (OptionsListAccount[464] - 8) term.
@@ -2386,7 +2419,8 @@ export const getClassExpMulti = (character: any, account: any, characters: any) 
       multiplier('Spelunk (Big Fish)', 1 + spelunkBigFish / 100),
       multiplier('Dancing Coral', 1 + dancingCoralBonus / 100),
       multiplier('Coral Kid Upgrade', Math.pow(1 + coralKidUpgBonus / 100, coralKidUpgPow)),
-      multiplier('Card Set (12)', 1 + cardSet12Bonus / 100),
+      multiplier('Card Set (Shimmerfin Deep)', 1 + cardSet12Bonus / 100),
+      multiplier('Celestial Skulls', celestialSkullMulti),
       multiplier('Bubba (RoG)', 1 + bubbaRoGBonus / 100),
       multiplier('Sushi (Tobiko Temaki)', 1 + sushiClassExpBonus / 100),
       multiplier('Equinox Multi', 1 + equinoxClassExpMulti / 100),
@@ -2460,7 +2494,7 @@ export const getClassExpMulti = (character: any, account: any, characters: any) 
 * companions * researchGrid * sticker * experiencedGamer * zenithMarket * santaSnakeMulti
 * classExpMultiEquip * arcadeClassXPMulti * vialClassExp * slayerAbominator
 * arcaneMapMulti * spelunkBigFish * dancingCoral * coralKidUpg * cardSet12 * bubbaRoG
-* sushiClassExp * equinoxClassExpMulti * fountainClassExp * royalStatueBonus * classyDiscoveries
+* sushiClassExp * equinoxClassExpMulti * fountainClassExp * royalStatueBonus * celestialSkulls * classyDiscoveries
 * (1 + classExpMultiEquip / 100)
 * (
     luckMulti * (1 + luckyCharmTalentBonus / 100) / 1.8
@@ -2515,8 +2549,7 @@ export const getHighestDropRate = (account: any, characters: any[]): number => (
   .reduce((best, character) => Math.max(best, getDropRate(character, account, characters)?.dropRate || 0), 1);
 
 export const getDropRate = (character: any, account: any, characters: any) => {
-  // _customBlock_TotalStats
-  // "Drop_Rarity" == e
+  // game: "Drop_Rarity"
   // luck defaults to 0 for the same reason as getClassExpMulti above - undefined luck breaks the
   // `luck < 1e3` branch check (always false) and falls through to a NaN-producing formula.
   const { luck = 0 } = character?.stats || {};
@@ -2699,30 +2732,34 @@ export const getDropRate = (character: any, account: any, characters: any) => {
   // game: "MenagerieStuff:BoostQTY" (24), right after the Royal Statue in the Drop_Rarity chain
   const menagerieDropRateBonus = getMenagerieBoost(account, 24);
 
-  // Game: *= (1+tesseract/100) * (1+royalStatue/100) * (1+menagerie24/100) * (1+cardMulti/100) * (1+famBonus32/100) * (1+0.3*comp168)
-  //       * (1+min(0.5,comp132)+0.2*compLV2(132)) * (1+(sushi48+jelly14)/100) * max(1,glimboDR) * (1+tomeMulti/100)
-  //       * (1+equip99/100) * (1+mineheadQTY0/100) * (1+5*cloud69/100)
-  final *= (1 + (tesseractMapBonus || 0) / 100)
-    * (1 + royalStatueDropRateBonus / 100)
-    * (1 + menagerieDropRateBonus / 100)
-    * (1 + cardMulti / 100)
-    * (1 + familyDropRateMulti / 100)
-    * (1 + 0.3 * crystalGlunkoDropRate)
-    * (1 + (Math.min(0.5, mamaTrollDropRate) + 0.2 * mamaTrollLvl2))
-    * (1 + (sushiDropRateBonus + jellyDropRateBonus) / 100)
-    * Math.max(1, glimboDRmulti)
-    * (1 + tomeMulti / 100)
-    * (1 + dropChanceEquip2 / 100)
-    * (1 + mineheadBonusQTY0 / 100)
-    * (1 + equinoxDropRateMulti / 100);
-
-  // Game: *= (1+charm/100) * (1+equip91/100) * (1+vial7drMulto/100)
-  final *= (1 + charmBonus / 100) * (1 + equipmentDrMulti / 100) * (1 + vialDrMulti / 100);
-
-  // Game: *= max(1, min(1.3, 1+comp26) * (1+0.5*comp160)) * max(1, min(1.01, 1+comp50/2500)) - only
-  // Mallay (comp26) is capped; the Glunko term (comp160) has no cap.
-  final *= Math.max(1, Math.min(1.3, 1 + thirdCompanionDropRate) * (1 + 0.5 * seventhCompanionDropRate));
-  final *= Math.max(1, Math.min(1.01, 1 + fourthCompanionDropRate / 2500));
+  // What the game multiplies on last, in its order. The value and the breakdown both read this list.
+  const finalMultipliers = [
+    multiplier('Tesseract Map', 1 + (tesseractMapBonus || 0) / 100),
+    multiplier('Royal Statue', 1 + royalStatueDropRateBonus / 100),
+    multiplier('Menagerie', 1 + menagerieDropRateBonus / 100),
+    multiplier('Card Multi', 1 + cardMulti / 100),
+    multiplier('Royal Guardian family', 1 + familyDropRateMulti / 100),
+    multiplier('Crystal Glunko', 1 + 0.3 * crystalGlunkoDropRate),
+    multiplier('Mama Troll', 1 + (Math.min(0.5, mamaTrollDropRate) + 0.2 * mamaTrollLvl2)),
+    additiveGroup('World 7 bonuses', [
+      percent('Sushi (Unagi Nigiri)', sushiDropRateBonus),
+      percent('Jelly Operator', jellyDropRateBonus)
+    ]),
+    multiplier('Celestial Skulls', getCelestialSkullBonus(account, CELESTIAL_BONUS.dropRate)),
+    multiplier('Glimbo DR', Math.max(1, glimboDRmulti)),
+    multiplier('Tome Multi', 1 + tomeMulti / 100),
+    additiveGroup('Bonus drop rate gear', [gearGroup(newDropChanceEquip2Breakdown)]),
+    multiplier('Minehead', 1 + mineheadBonusQTY0 / 100),
+    multiplier('Equinox Multi', 1 + equinoxDropRateMulti / 100),
+    multiplier('Pristine Charm', 1 + charmBonus / 100),
+    additiveGroup('Drop rate multi gear', [gearGroup(newEquipmentDrMultiBreakdown)]),
+    multiplier('DR Vial', 1 + vialDrMulti / 100),
+    // Only Mallay is capped: the Glunko next to it has no cap
+    multiplier('Mallay', Math.min(1.3, 1 + thirdCompanionDropRate), { note: 'Max ×1.3' }),
+    multiplier('Glunko The Massive', 1 + 0.5 * seventhCompanionDropRate),
+    multiplier('Santa Snake', Math.max(1, Math.min(1.01, 1 + fourthCompanionDropRate / 2500)), { note: 'Max ×1.01' })
+  ];
+  final = finalMultipliers.reduce((product: number, node) => product * evaluateBreakdownNode(node), final);
 
   // The bundle's flat 2 lands after the chip's cap and before Siege Breaker, so it sits with the additive lines
   const breakdown = createBreakdown('Drop Rate', notateNumber(final, 'ThreeDecimals'), [
@@ -2782,28 +2819,7 @@ export const getDropRate = (character: any, account: any, characters: any) => {
     ]),
     productGroup(NUMBERED_GROUP, [
       multiplier('Gem Bundle', hasDrBundle ? DR_BUNDLE_MULTI : 1),
-      multiplier('Tesseract Map', 1 + (tesseractMapBonus || 0) / 100),
-      multiplier('Royal Statue', 1 + royalStatueDropRateBonus / 100),
-      multiplier('Menagerie', 1 + menagerieDropRateBonus / 100),
-      multiplier('Card Multi', 1 + cardMulti / 100),
-      multiplier('Royal Guardian family', 1 + familyDropRateMulti / 100),
-      multiplier('Crystal Glunko', 1 + 0.3 * crystalGlunkoDropRate),
-      multiplier('Mama Troll', 1 + (Math.min(0.5, mamaTrollDropRate) + 0.2 * mamaTrollLvl2)),
-      additiveGroup('World 7 bonuses', [
-        percent('Sushi (Unagi Nigiri)', sushiDropRateBonus),
-        percent('Jelly Operator', jellyDropRateBonus)
-      ]),
-      multiplier('Glimbo DR', Math.max(1, glimboDRmulti)),
-      multiplier('Tome Multi', 1 + tomeMulti / 100),
-      additiveGroup('Bonus drop rate gear', [gearGroup(newDropChanceEquip2Breakdown)]),
-      multiplier('Minehead', 1 + mineheadBonusQTY0 / 100),
-      multiplier('Equinox Multi', 1 + equinoxDropRateMulti / 100),
-      multiplier('Pristine Charm', 1 + charmBonus / 100),
-      additiveGroup('Drop rate multi gear', [gearGroup(newEquipmentDrMultiBreakdown)]),
-      multiplier('DR Vial', 1 + vialDrMulti / 100),
-      multiplier('Mallay', Math.min(1.3, 1 + thirdCompanionDropRate), { note: 'Max ×1.3' }),
-      multiplier('Glunko The Massive', 1 + 0.5 * seventhCompanionDropRate),
-      multiplier('Santa Snake', Math.max(1, Math.min(1.01, 1 + fourthCompanionDropRate / 2500)), { note: 'Max ×1.01' })
+      ...finalMultipliers
     ])
   ]);
 
@@ -3420,6 +3436,9 @@ const MIN_AFK_GAINS = 0.01;
 
 // afkTypeOverride rates a skill the character is not doing. Its map is then unknown, so the bonuses that depend on the
 // map it stands on (Shrine, Tesseract Map) apply only where they apply off-map.
+// What the ore muncher maps raise AFK gains past 100% to
+const MUNCHER_MAP_AFK_POWER = 0.2;
+
 export const getAfkGain = (character: any, characters: any, account: any, afkTypeOverride?: string) => {
   // null until a branch below claims the afkType, so an unhandled type stays distinguishable from a real 0
   let gains: number | null = null;
@@ -3623,6 +3642,10 @@ export const getAfkGain = (character: any, characters: any, account: any, afkTyp
 
     const mainStat = mainStatMap?.[character?.class];
     const bubbleBonus = getBubbleBonus(account, 'DREAM_OF_IRONFISH', false, mainStat === 'strength');
+    const fundBonus = getResourceFundBonus(account, FUND_TAB.mining, FUND_MINING.afkPct);
+    const { value: miningAfkGear } = getStatsFromGear(character, 111, account);
+    const giftBonus = getDailyGiftBonus(account, 0, GIFT_BONUS.miningAfk);
+    // game: "AFKgainrates:Mining"
     gains = (0.5 + (idleSkillingBonus
       + (dwarvenSupliesBonus
         + (trappingBonus
@@ -3631,7 +3654,8 @@ export const getAfkGain = (character: any, characters: any, account: any, afkTyp
             + (cardBonus
               + (starSignBonus
                 + (bribeAfkGains
-                  + bubbleBonus))))))) / 100) * afkMulti;
+                  + (bubbleBonus
+                    + fundBonus + miningAfkGear + giftBonus)))))))) / 100) * afkMulti;
 
     categories = afkCategories(50, [
       percent('Talents', idleSkillingBonus + tickTockTalentBonus),
@@ -3641,9 +3665,18 @@ export const getAfkGain = (character: any, characters: any, account: any, afkTyp
       percent('Card', cardBonus),
       percent('Post Office', dwarvenSupliesBonus),
       percent(bubbleLineName('DREAM_OF_IRONFISH'), bubbleBonus),
+      percent('Resource fund', fundBonus),
+      percent('Gear (Mining AFK gains)', miningAfkGear),
+      percent('Daily gifts', giftBonus),
       skillAfkPool,
       allAfkPool
     ]);
+    // game: "AFK_Hardmode"
+    if (isOreMuncherMap(character?.mapIndex) && gains > 1) {
+      const before: number = gains;
+      gains = 1 + Math.pow(before - 1, MUNCHER_MAP_AFK_POWER);
+      categories.push(softcapLine(gains, before, 'Ore muncher maps shrink AFK gains past 100%', 'Ore muncher map'));
+    }
   }
   else if (afkType === 'CHOPPIN') {
     const tapedUpTimberBonus = getPostOfficeBonus(character?.postOffice, 'Taped_Up_Timber', 2);

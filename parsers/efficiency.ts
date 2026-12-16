@@ -1,3 +1,7 @@
+import { getArcadeBonus } from '@parsers/world-2/arcade';
+import { getDailyGiftBonus, GIFT_BONUS } from '@parsers/dailyGifts';
+import { FUND_MINING, FUND_TAB, getResourceFundBonus } from '@parsers/world-1/resourceFund';
+import { getOreMuncherMulti } from '@parsers/world-1/oreMunchers';
 import { getActiveBubbleBonus, getBubbleBonus, getVialsBonusByStat } from '@parsers/world-2/alchemy';
 import { getStarSignBonus } from '@parsers/starSigns';
 import { getCookingEffParts, getMealsBonusByEffectOrStat } from '@parsers/world-4/cooking';
@@ -23,7 +27,7 @@ import {
 import { getVoteBonus } from '@parsers/world-2/voteBallot';
 import { getArmorSetBonus } from '@parsers/world-3/armorSmithy';
 import { getMonumentBonus } from '@parsers/world-5/caverns/bravery';
-import { bonuses } from '@website-data';
+import { bonuses, items, oreMunchers } from '@website-data';
 import { calculateItemTotalAmount, getStatsFromGear } from '@parsers/items';
 import { getJewelBonus, getLabBonus, getLabEfficiencyParts } from '@parsers/world-4/lab';
 import { getCardBonusByEffect, getCardLevel, getEquippedCardBonus } from '@parsers/cards';
@@ -47,6 +51,7 @@ import {
   NUMBERED_GROUP,
   percent,
   productGroup,
+  sourceName,
   sumGroup
 } from '@parsers/breakdown';
 import type { BreakdownCombine, BreakdownLine, BreakdownNode } from '@parsers/breakdown';
@@ -244,7 +249,30 @@ const getSkillPowerLines = (character: any, account: any, options: SkillPowerOpt
   ];
 }
 
-// game: SkillStats("MiningEfficiency"): 12 + base power * every multiplier
+// The ore cards that multiply mining efficiency, with the share each card level adds
+const EFFICIENCY_ORE_CARDS: [string, number][] = [
+  ['Ore1', 0.25], ['Ore3', 0.5], ['Ore6', 0.75], ['Ore7', 1], ['Ore11', 1.5], ['Ore13', 2]
+];
+const MINING_EFF_ARCADE = 75;
+
+const getMiningExpansionGroup = (character: any, account: any) => {
+  const { value: effMultiGear } = getStatsFromGear(character, 110, account);
+  const { value: extraEffGear } = getStatsFromGear(character, 112, account);
+  return productGroup('Mining expansion', [
+    multiplier('Resource fund', 1 + getResourceFundBonus(account, FUND_TAB.mining, FUND_MINING.efficiencyMulti) / 100),
+    multiplier('Gear (Mining Eff multi)', 1 + effMultiGear / 100),
+    multiplier('Gear (Extra Mining Eff)', 1 + extraEffGear / 100),
+    ...EFFICIENCY_ORE_CARDS.map(([rawName, perLevel]) =>
+      multiplier(sourceName('Card', (items as any)?.[rawName]?.displayName), 1 + perLevel * getCardLevel(account?.cards, rawName))),
+    multiplier('Arcade', 1 + (getArcadeBonus(account?.arcade?.shop, MINING_EFF_ARCADE)?.bonus ?? 0) / 100),
+    productGroup('Ore munchers', [1, 3, 5, 6].map((muncher) =>
+      multiplier(sourceName('Ore muncher', (oreMunchers as any)?.[muncher]?.[0]?.name), getOreMuncherMulti(account, muncher, 0)))),
+    multiplier('Daily gifts', 1 + getDailyGiftBonus(account, 0, GIFT_BONUS.miningEfficiency) / 100)
+  ]);
+};
+
+// 12 + base power * every multiplier
+// game: "MiningEfficiency"
 const getMiningEffParts = (character: any, characters: any, account: any, playerInfo: any) => {
   const mainStat = mainStatMap?.[character?.class];
   const talentBonus = getTalentBonus(character?.flatTalents, 'TOOL_PROFICIENCY');
@@ -284,12 +312,15 @@ const getMiningEffParts = (character: any, characters: any, account: any, player
   const atomBonus = getAtomBonus(account, 'Helium_-_Talent_Power_Stacker');
   const copperOwned = calculateItemTotalAmount(account?.storage?.list, 'Copper_Ore', true);
   const allEfficiencies = getAllEff(character, characters, account);
+  const fundBaseEff = getResourceFundBonus(account, FUND_TAB.mining, FUND_MINING.baseEfficiency);
+  const fundEffPct = getResourceFundBonus(account, FUND_TAB.mining, FUND_MINING.efficiencyPct);
+  const miningExpansion = getMiningExpansionGroup(character, account);
 
   const value = 12 + (Math.pow(baseMiningEff, 1.3)
       + (Math.pow(character?.stats?.strength + 1, .6)
         * (1 + secondTalentBonus / 100)
         + (stampBonus
-          + allBaseSkillEff)))
+          + allBaseSkillEff + fundBaseEff)))
     * (1 + miningLevel / 200)
     * (1 + (postOfficeBonus
       + rightHandBonus) / 100)
@@ -298,11 +329,12 @@ const getMiningEffParts = (character: any, characters: any, account: any, player
     * goldenFoodMulti
     * (1 + (thirdTalentBonus
       + ((etcFromGear + etcFromObols)
-        + (10 * masteryBonus + (voteBonus + copperSetBonus)))) / 100)
+        + (10 * masteryBonus + (voteBonus + copperSetBonus + fundEffPct)))) / 100)
     * (1 + (cardBonus
       + (starSignBonus
         + (vialBonus + monumentBonus))) / 100)
     * (1 + baseMiningEff / 100)
+    * evaluateBreakdownNode(miningExpansion)
     * 1 // BIG PICK
     * (1 + thirdBubbleBonus * lavaLog(playerInfo?.maxHp) / 100)
     * (1 + fourthTalentBonus
@@ -317,7 +349,8 @@ const getMiningEffParts = (character: any, characters: any, account: any, player
         sumGroup(names.power, miningPowerLines, { power: 1.3, note: 'Mining power also multiplies below' }),
         flat('Strength', Math.pow(character?.stats?.strength + 1, .6) * (1 + secondTalentBonus / 100)),
         getStampNode(account, { effect: 'Base_Mining' }, stampBonus, character, 'flat'),
-        getAllBaseSkillEffBreakdown(character, account, characters, playerInfo)
+        getAllBaseSkillEffBreakdown(character, account, characters, playerInfo),
+        flat('Resource fund', fundBaseEff)
       ]),
       productGroup(names.bonuses, [
         multiplier('Mining level', 1 + miningLevel / 200),
@@ -326,6 +359,7 @@ const getMiningEffParts = (character: any, characters: any, account: any, player
         multiplier('Mining power', 1 + baseMiningEff / 100),
         multiplier('Hearty Diggy bubble', 1 + thirdBubbleBonus * lavaLog(playerInfo?.maxHp) / 100),
         multiplier('Copper Collector talent', 1 + fourthTalentBonus * (atomBonus + lavaLog(copperOwned)) / 100),
+        miningExpansion,
         getAllEffBreakdown(character, characters, account),
         additiveGroup(NUMBERED_GROUP, [
           percent('Post office', postOfficeBonus),
@@ -333,6 +367,7 @@ const getMiningEffParts = (character: any, characters: any, account: any, player
         ]),
         additiveGroup(NUMBERED_GROUP, [
           percent('Brute Efficiency talent', thirdTalentBonus),
+          percent('Resource fund', fundEffPct),
           percent('Gear', etcFromGear),
           percent('Obols', etcFromObols),
           percent('Skill mastery', 10 * masteryBonus),

@@ -1552,7 +1552,8 @@
     "Defeat_{_Summoning_Bosses",
     "Achieve_{_Deathnote_PTS_for_the_Bosses_Page",
     "Achieve_a_total_Sigil_LV_of_{",
-    "Achieve_{_total_Killroy_Prime_kills"
+    "Achieve_{_total_Killroy_Prime_kills",
+    "Claim_{_Celestial_Skulls_from_the_Rift"
   ],
   [
     "2000",
@@ -1587,7 +1588,8 @@
     "5",
     "15",
     "10",
-    "50000"
+    "50000",
+    "15"
   ],
   [
     "4000",
@@ -1622,7 +1624,8 @@
     "25",
     "25",
     "80",
-    "150000"
+    "150000",
+    "10"
   ],
   [
     "Account_LV",
@@ -1893,5 +1896,19 @@
     "86",
     "87",
     "88"
+  ],
+  [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11"
   ]
 ]

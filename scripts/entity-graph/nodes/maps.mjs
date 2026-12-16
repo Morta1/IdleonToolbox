@@ -6,7 +6,6 @@ const PLACEHOLDER_NAMES = new Set(['z', 'unused', 'playerselect']);
 // The game keeps a map's internal name and the name it shows a player in two lists, and a map it
 // never finished carries the internal one in both: MapName 3 and MapDispName 3 are each "JungleZ".
 // That is the game's own answer to which areas are real, and it is stricter than reading the name:
-// NOTHINGLOL displays as "How_Did_u_get_here", a joke area someone deliberately named, while
 // TutorialA looks harmless and is a dead end.
 //
 // Of the nine it flags, four keep their pages because something reaches them: the Secretkeeper

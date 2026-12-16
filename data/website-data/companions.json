@@ -2681,5 +2681,20 @@
     "upgradedTourPower": 650,
     "upgradedEffect": "Bonus_still_unknown..._for_now...",
     "upgradedBonus": 1
+  },
+  {
+    "name": "Ore_Muncher",
+    "rawName": "OM1",
+    "effect": "2x_all_Ore_Muncher_EXP_Gain",
+    "bonus": 100,
+    "x": "-40",
+    "y": "0",
+    "z": "-25",
+    "filler": "1",
+    "tourPower": 210,
+    "upgradeCost": 3900,
+    "upgradedTourPower": 300,
+    "upgradedEffect": "3.5x_all_Ore_Muncher_EXP_Gain",
+    "upgradedBonus": 250
   }
 ]

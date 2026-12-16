@@ -56,12 +56,16 @@ import { getPrinter } from './world-3/printer';
 import { getTraps } from './world-3/traps';
 import { getQuests, isWorldFinished } from './quests';
 import { getDeathNote, getTopKilledMonsters } from './world-3/deathNote';
+import { getCelestialSkulls } from './world-3/celestialSkulls';
 import { addBreedingChance, getBreeding } from './world-4/breeding';
 import { applyGodCost, getDivinity } from './world-5/divinity';
 import { getArtifacts, getLockedSailing, getSailing } from './world-5/sailing';
 import { getGaming } from './world-5/gaming';
 import { getAtoms } from './world-3/atomCollider';
 import { getRift } from './world-4/rift';
+import { getOreMuncherSave, getOreMunchers } from './world-1/oreMunchers';
+import { getResourceFund, getResourceFundTotals } from './world-1/resourceFund';
+import { getDailyGifts, getDailyGiftTotals } from './dailyGifts';
 import { getPostOfficeShipments } from './world-3/postoffice';
 import { getIslands } from './world-2/islands';
 import { getEquinox, getLockedEquinox } from './world-3/equinox';
@@ -216,6 +220,10 @@ const getStaticData = (idleonData: IdleonData, charNames: string[], companion: C
     accountOptions,
     // Read by Menagerie helpers from parsers that run before getMenagerie (forge, cooking, sailing...)
     menagerieSave: safeSection<any>('menagerieSave', [], () => getMenagerieSave(idleonData)),
+    // Read by the mining, damage and currency formulas these boost, whichever order their parsers run in
+    oreMuncherSave: safeSection<any>('oreMuncherSave', {}, () => getOreMuncherSave(idleonData)),
+    resourceFundTotals: safeSection<any>('resourceFundTotals', [], () => getResourceFundTotals(idleonData)),
+    dailyGiftTotals: safeSection<any>('dailyGiftTotals', [], () => getDailyGiftTotals(idleonData)),
     menagerieNightmarinerLevels: safeSection<number>('menagerieNightmarinerLevels', 0, () => getNightmarinerTotalLevels(idleonData)),
     gemShopPurchases: safeSection<any>('gemShopPurchases', [], () => getGemShop(idleonData)),
     bribes: safeSection<any>('bribes', [], () => getBribes(idleonData)),
@@ -291,6 +299,9 @@ const serializeData = (idleonData: IdleonData, serverVars: ServerVars, staticDat
   if (accountData.alchemy) {
     accountData.alchemy.vials = updateVials(accountData);
   }
+  accountData.oreMunchers = safeSection<any>('oreMunchers', { munchers: [] }, () => getOreMunchers(accountData));
+  accountData.resourceFund = safeSection<any>('resourceFund', { tabs: [] }, () => getResourceFund(idleonData, accountData));
+  accountData.dailyGifts = safeSection<any>('dailyGifts', { unlocked: false, sets: [] }, () => getDailyGifts(idleonData, accountData));
   accountData.equinox = safeSection<any>('equinox', getLockedEquinox(), () => getEquinox(idleonData, accountData));
   const spelunkerObolMulti = getLabBonus(accountData.lab?.labBonuses, 8);
   const blackDiamondRhinestone = getJewelBonus(accountData.lab?.jewels, 16, spelunkerObolMulti);
@@ -370,6 +381,7 @@ const serializeData = (idleonData: IdleonData, serverVars: ServerVars, staticDat
   accountData.totalQuestsCompleted = safeSection<number>('totalQuestsCompleted', 0, () => calcTotalQuestCompleted(charactersData) as number);
   accountData.islands = safeSection<any>('islands', {}, () => getIslands(accountData, charactersData));
   accountData.deathNote = safeSection<any>('deathNote', {}, () => getDeathNote(idleonData, charactersData, accountData));
+  accountData.celestialSkulls = safeSection<any>('celestialSkulls', { unlocked: false, claimed: 0, tasks: [], bonuses: [] }, () => getCelestialSkulls(idleonData, accountData));
   accountData.topKilledMonsters = safeSection<any>('topKilledMonsters', [], () => getTopKilledMonsters(charactersData));
   accountData.killroy = safeSection<any>('killroy', {}, () => getKillRoy(idleonData, charactersData, accountData, serverVars));
   accountData.anvil = charactersData.map(({ anvil }: any) => anvil);

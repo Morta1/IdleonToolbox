@@ -212,7 +212,7 @@ const arcadeTerm = (upgrade, by = 1) => {
 // game: "ArcadeBonus" - an upgrade at 101 (Super) doubles its bonus, at 102 (Omega) multiplies it by 6.
 const ARCADE_TIERS = [{ label: 'Super', level: 101, by: 2 }, { label: 'Omega', level: 102, by: 6 }];
 
-// UPKEEP: the unreleased arcade rows read "+{%_who_knows" (74-79 since 2.3.540), as the arcade page hides them.
+// UPKEEP: the unreleased arcade rows read "+{%_who_knows" (77-79 since 2.3.562), as the arcade page hides them.
 const ARCADE_PLACEHOLDER = /who_knows/;
 
 // The max level is arcadeMaxLevel (DungeonCalc:ArcadeCost); without it the level field has no cap.

@@ -1,3 +1,4 @@
+import { getOreMuncherMulti } from '@parsers/world-1/oreMunchers';
 import { gameFill, lavaLog, notateNumber, tryToParse } from '@utility/helpers';
 import { artifacts, captainsBonuses, gameTables, islands } from '@website-data';
 import {
@@ -977,7 +978,8 @@ const getBoatArtifactChance = (artifacts: any, captain: any, account: any, chara
     (1 + paletteBonus / 100),
     Math.max(1, spelunkSuperbit),
     (1 + sushiBonus / 100),
-    (1 + getButtonBonus(account, 3) / 100)
+    (1 + getButtonBonus(account, 3) / 100),
+    getOreMuncherMulti(account, 0, 2)
   ];
   const total = factors.reduce((res, factor) => res * factor, Math.max(1, (1 + additive / 100)));
   const product = factors.reduce((res, factor) => res * factor, 1);
@@ -1020,7 +1022,8 @@ const getBoatArtifactChance = (artifacts: any, captain: any, account: any, chara
       multiplier('Palette Bonus', 1 + paletteBonus / 100),
       multiplier('Spelunking Discoveries', Math.max(1, spelunkSuperbit)),
       multiplier('Sushi Station', 1 + sushiBonus / 100),
-      multiplier('Button Bonus', 1 + getButtonBonus(account, 3) / 100)
+      multiplier('Button Bonus', 1 + getButtonBonus(account, 3) / 100),
+      multiplier('Ore muncher', getOreMuncherMulti(account, 0, 2))
     ])
   ]);
 

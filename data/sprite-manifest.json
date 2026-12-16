@@ -87,6 +87,104 @@
         "static"
       ]
     },
+    "Ore1": {
+      "name": "Sparkie",
+      "face": 0,
+      "variants": [
+        "static"
+      ]
+    },
+    "Ore2": {
+      "name": "Flintil",
+      "face": 0,
+      "variants": [
+        "static"
+      ]
+    },
+    "Ore3": {
+      "name": "Lunarite",
+      "face": 0,
+      "variants": [
+        "static"
+      ]
+    },
+    "Ore4": {
+      "name": "Celestium",
+      "face": 0,
+      "variants": [
+        "static"
+      ]
+    },
+    "Ore5": {
+      "name": "Faberge",
+      "face": 0,
+      "variants": [
+        "static"
+      ]
+    },
+    "Ore6": {
+      "name": "Vampirium",
+      "face": 0,
+      "variants": [
+        "static"
+      ]
+    },
+    "Ore7": {
+      "name": "Glausse",
+      "face": 0,
+      "variants": [
+        "static"
+      ]
+    },
+    "Ore8": {
+      "name": "Evermere",
+      "face": 0,
+      "variants": [
+        "static"
+      ]
+    },
+    "Ore9": {
+      "name": "Molt",
+      "face": 0,
+      "variants": [
+        "static"
+      ]
+    },
+    "Ore10": {
+      "name": "Bauble",
+      "face": 0,
+      "variants": [
+        "static"
+      ]
+    },
+    "Ore11": {
+      "name": "Gemerald",
+      "face": 0,
+      "variants": [
+        "static"
+      ]
+    },
+    "Ore12": {
+      "name": "Topazium",
+      "face": 0,
+      "variants": [
+        "static"
+      ]
+    },
+    "Ore13": {
+      "name": "Quartz",
+      "face": 0,
+      "variants": [
+        "static"
+      ]
+    },
+    "Ore14": {
+      "name": "Behemoure",
+      "face": 0,
+      "variants": [
+        "static"
+      ]
+    },
     "Marble": {
       "name": "Marble",
       "face": 0,
@@ -2880,6 +2978,15 @@
         "walk"
       ]
     },
+    "OM1": {
+      "name": "Ore_Muncher",
+      "face": 23,
+      "variants": [
+        "static",
+        "idle",
+        "walk"
+      ]
+    },
     "fm_frog": {
       "name": "Abacus_Frog",
       "face": 23,
@@ -3403,6 +3510,20 @@
     "Dreadlo": "Dreadlo",
     "Godshard": "Godshard",
     "Prehistrium": "Prehistrium",
+    "Sparkie": "Ore1",
+    "Flintil": "Ore2",
+    "Lunarite": "Ore3",
+    "Celestium": "Ore4",
+    "Faberge": "Ore5",
+    "Vampirium": "Ore6",
+    "Glausse": "Ore7",
+    "Evermere": "Ore8",
+    "Molt": "Ore9",
+    "Bauble": "Ore10",
+    "Gemerald": "Ore11",
+    "Topazium": "Ore12",
+    "Quartz": "Ore13",
+    "Behemoure": "Ore14",
     "Marble": "Marble",
     "Motherlode": "Motherlode",
     "Oak_Tree": "OakTree",
@@ -3719,6 +3840,7 @@
     "Bubba_Supreme": "bubbab",
     "Poppy": "poppy",
     "Catherine": "cathie",
+    "Ore_Muncher": "OM1",
     "Abacus_Frog": "fm_frog",
     "Bin_Goosey": "fm_goose",
     "Verminous": "fm_rat",

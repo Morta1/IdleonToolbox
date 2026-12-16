@@ -262,4 +262,7 @@ export const OPT = {
   crucibleBestWave: 628,
   // Golden Vines bought with Ask Cathie at the Cape Vine (each needs class Lv 1000 + 500 x this)
   capeVineGoldenVinesUnlocked: 669,
+  celestialSkullsClaimed: 670,
+  // Toward the next Celestial Skull; claiming one empties it
+  crystalSkullsFound: 671,
 } as const;

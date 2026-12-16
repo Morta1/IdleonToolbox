@@ -1,3 +1,4 @@
+import { getOreMuncherMulti } from '@parsers/world-1/oreMunchers';
 import { poppyBonuses, poppyTarBonuses } from '@website-data';
 import { gameFill } from '@utility/helpers';
 import { getUpgradeVaultBonus } from '@parsers/misc/upgradeVault';
@@ -60,6 +61,7 @@ const parseKangaroo = (account: any) => {
     * (1 + vaultUpgradeBonus / 100)
     * (1 + 3 * getPetArenaCrucBonus(account, 7))
     * (1 + getGambitBonus(account, 8) / 100)
+    * getOreMuncherMulti(account, 4, 2)
     * (1 + getJellyBonus(account, 20) / 100)
     * (1 + fountainPoppyBonus / 100)
     // Meritocracy Bonus 12 (2.3.525 fix): was missing from Poppy's fish gain, only boosted Orion.

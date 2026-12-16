@@ -1,3 +1,5 @@
+import { FUND_CLASS, FUND_TAB, getResourceFundBonus } from './world-1/resourceFund';
+import { getMaxOverkillTiers } from './world-3/celestialSkulls';
 import type { Account, Character } from './types';
 import { CLASSES, getTalentBonus, getTalentBonusIfActive, mainStatMap, getHighestTalentAcrossCharacters, getApocalypseCount } from './talents';
 import { getPostOfficeBonus } from './world-3/postoffice';
@@ -253,6 +255,8 @@ const getMastery = (character: Character, characters: Character[], account: Acco
 const MIN_DAMAGE_CURSE_MULTI = .05;
 const DMG_BUNDLE_MULTI = 1.5;
 const SCURGE_CLAMWORKS_MAP_INDEX = 306;
+// A crit hits for at most this: the crit damage past it multiplies the damage itself
+export const CRIT_DAMAGE_CAP = 5;
 
 // The game's damage softcap chains. Each tier past its start shrinks what the previous tiers left, the first
 // one only the part above its start.
@@ -316,7 +320,7 @@ const getDamageScaling = (before: number) => {
   return { value, shrink, tierLine };
 }
 
-const getDamagePercent = (character: Character, characters: Character[], account: Account, _unused3?: any) => {
+const getDamagePercent = (character: Character, characters: Character[], account: Account, playerInfo: any) => {
   const mainStat = mainStatMap?.[character?.class];
   const { strength, agility, wisdom, luck } = character?.stats || {};
 
@@ -516,11 +520,13 @@ const getDamagePercent = (character: Character, characters: Character[], account
 
   const fountainSwingyBonus = getFountainBonusTotal(account?.hole?.holesObject, 1, 16);
   const sushiDmgBonus = getSushiBonus(account, 49);
+  const critOverflowMulti = Math.max(1, playerInfo.critDamage / CRIT_DAMAGE_CAP);
   const postMulti1 = (1 + postEtcBonus72 / 100)
     * (1 + postEtcBonus75 / 100)
     * (1 + postEtcBonus104 / 100)
     * (1 + postVoteBonus / 100)
     * (1 + fountainSwingyBonus / 100)
+    * critOverflowMulti
     * (1 + 0.1 * postSuperbit64)
     * (1 + accountOpt232 / 100)
     * (1 + postCardBonus96 / 100)
@@ -664,6 +670,7 @@ const getDamagePercent = (character: Character, characters: Character[], account
       multiplier('Equipment (EtcBonus 104)', 1 + postEtcBonus104 / 100),
       multiplier('Vote Bonus', 1 + postVoteBonus / 100),
       multiplier('Fountain', 1 + fountainSwingyBonus / 100),
+      multiplier('Crit damage past 5x', critOverflowMulti, { note: `Crit damage ÷ ${CRIT_DAMAGE_CAP}` }),
       multiplier('Superbit (Destructive Gamer)', 1 + 0.1 * postSuperbit64),
       multiplier('Account Option (232)', 1 + accountOpt232 / 100),
       multiplier('Card multi', 1 + postCardBonus96 / 100),
@@ -777,6 +784,7 @@ const getDamageFromPerX = (character: Character, characters: Character[], accoun
   const questBonus = Math.min(totalQuestsCompleted as number, questTalent);
 
   const minorBonus = getCharacterMinorDivinityBonus(character, account, GOD_INDEX.Nobisect);
+  const fundDamagePct = getResourceFundBonus(account, FUND_TAB.class, FUND_CLASS.damagePct);
 
   const goldenKebabMulti = getGoldenFoodMultiplier('Golden_Kebabs', character, account, characters);
 
@@ -798,7 +806,8 @@ const getDamageFromPerX = (character: Character, characters: Character[], accoun
           + dmgPerGarbageBonus
           + (dmgPerDungeonCreditsBonus
             + questBonus))
-        + minorBonus)) / 100)
+        + minorBonus
+        + fundDamagePct)) / 100)
     * goldenKebabMulti;
 
   const { value } = applyDamageScaling(damage, PER_X_DAMAGE_SCALING);
@@ -824,7 +833,8 @@ const getDamageFromPerX = (character: Character, characters: Character[], accoun
       percent('Garbage', dmgPerGarbageBonus),
       percent('Dungeon Credits', dmgPerDungeonCreditsBonus),
       percent('Quests', questBonus),
-      percent('Minor Divinity', minorBonus)
+      percent('Minor Divinity', minorBonus),
+      percent('Resource fund', fundDamagePct)
     ]),
     multiplier('Golden Kebabs', goldenKebabMulti),
     softcapLine(value, damage, 'Softcapped past ×100')
@@ -935,6 +945,7 @@ const getBaseDamage = (character: Character, characters: Character[], account: A
   const sigilBonus = getSigilBonus(account?.alchemy?.p2w?.sigils, 'PLUNGING_SWORD');
   // game: RunCodeOfTypeXforThingY("CardLv", "fallEvent2") - the Halloween Grave card's level, whatever its "% Total Damage" text says
   const halloweenGraveCard = getCardLevel(account?.cards, 'fallEvent2');
+  const fundBaseDamage = getResourceFundBonus(account, FUND_TAB.class, FUND_CLASS.baseDamage);
   const cosmoBonus = getCosmoBonus({ majik: account?.hole?.holesObject?.idleonMajiks, t: 2, i: 4 });
   const owlBonus = getOwlBonus(account?.owl?.bonuses, 'Base DMG') || 0;
   const vaultUpgBonus0 = getUpgradeVaultBonus(account?.upgradeVault?.upgrades, 0) || 0;
@@ -969,7 +980,7 @@ const getBaseDamage = (character: Character, characters: Character[], account: A
         + (hpBubbleTerm
           + speedBubbleTerm
           + (mpBubbleTerm
-            + (cardBonus + (sigilBonus + halloweenGraveCard))))));
+            + (cardBonus + (sigilBonus + (halloweenGraveCard + fundBaseDamage)))))));
   let damage = uncapped;
   if (damage > 4e3) {
     damage = 4e3 + Math.max(Math.pow(damage - 4e3, .91), 0);
@@ -1002,6 +1013,7 @@ const getBaseDamage = (character: Character, characters: Character[], account: A
     flat('Cards', cardBonus),
     flat('Sigil', sigilBonus),
     flat('Halloween Grave card', halloweenGraveCard),
+    flat('Resource fund', fundBaseDamage),
     flat('Softcap', softcapped - uncapped, { note: 'Base damage past 4,000 is softcapped' }),
     flat('Food', foodBonus)
   ]);
@@ -1482,8 +1494,9 @@ const getKillsPerHour = (character: Character, characters: Character[], account:
   const actionWaitTime = Math.max(0.1, (1 + (10 - charWeapon) / 5) /
     (1 + ((equipmentBonus + obolsBonus) + (mealBonus + (chipBonus + (bubbleBonus
       + postOfficeBonus)))) / 100));
+  // game: "HourlyKillRate"
   const first = playerInfo?.maxDamage * (playerInfo.mastery + (1 - playerInfo.mastery) / 2)
-    * (1 + (playerInfo.critDamage - 1) * (playerInfo.critChance / 100))
+    * (1 + (Math.min(CRIT_DAMAGE_CAP, playerInfo.critDamage) - 1) * Math.min(1, playerInfo.critChance / 100))
     * (playerInfo.hitChance / 100) * Math.max(dEffect, 1);
 
   // game: CalcAwayKills("Killing") pushes 0 when the hit chance is 0, and HourlyKillRate reads that slot
@@ -1923,13 +1936,10 @@ export const getMultiKillDiminished = (value: number) => {
 
 // How many overkill tiers `maxDamage` reaches against a monster with `monsterHp`. The exponent is
 // 5 from World 7 onwards and 2 before it (DNSM.OverkillEXPONENT).
-export const getMultiKillTiers = (maxDamage: number, monsterHp: number, exponent = 2) => {
+// game: "OverkillStuffs"
+export const getMultiKillTiers = (maxDamage: number, monsterHp: number, exponent: number, maxTiers: number) => {
   let tiers = 1;
-  for (let i = 0; i < 50; i++) {
-    if (maxDamage >= (exponent * monsterHp * Math.pow(exponent, i + 1))) {
-      tiers = i + 2;
-    }
-  }
+  while (tiers < maxTiers && maxDamage >= exponent * monsterHp * Math.pow(exponent, tiers)) tiers++;
   return tiers;
 }
 
@@ -1940,7 +1950,7 @@ export const getClamworksMultiKill = (character: Character, characters: Characte
   const base = getMultiKillDiminished(getMultiKillBase(character, characters, account));
   // World 7 death note rank, regardless of where the character currently stands.
   const perTier = getMultiKillDiminished(getMultiKillPerTier(character, characters, account, 6));
-  const tiers = getMultiKillTiers(maxDamage, clamHp, 5);
+  const tiers = getMultiKillTiers(maxDamage, clamHp, 5, getMaxOverkillTiers(account));
   return Math.floor(base + tiers * perTier);
 }
 
@@ -1948,7 +1958,7 @@ const getMultiKillTotal = (character: Character, characters: Character[], accoun
   const monster = monsters?.[character?.targetMonster];
   const monsterHp = getMonsterHpTotal(monster?.MonsterHPTotal, character, account);
   const diminished = character?.mapIndex >= DIMINISHED_MULTIKILL_MAP_INDEX;
-  const multiKills = getMultiKillTiers(playerInfo?.maxDamage, monsterHp, diminished ? 5 : 2);
+  const multiKills = getMultiKillTiers(playerInfo?.maxDamage, monsterHp, diminished ? 5 : 2, getMaxOverkillTiers(account));
   if (playerInfo) playerInfo.multiKillTiers = multiKills;
 
   const base = getMultiKillBase(character, characters, account);

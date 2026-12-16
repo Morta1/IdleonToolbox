@@ -7,6 +7,180 @@
     "count": 41,
     "skipped": []
   },
+  "muncherupgrade": {
+    "count": 28,
+    "skipped": [
+      {
+        "index": 24,
+        "reason": "placeholder: no bonus yet"
+      },
+      {
+        "index": 27,
+        "reason": "placeholder: no bonus yet"
+      },
+      {
+        "index": 28,
+        "reason": "placeholder: no bonus yet"
+      },
+      {
+        "index": 29,
+        "reason": "placeholder: no bonus yet"
+      },
+      {
+        "index": 32,
+        "reason": "placeholder: no bonus yet"
+      },
+      {
+        "index": 33,
+        "reason": "placeholder: no bonus yet"
+      },
+      {
+        "index": 34,
+        "reason": "placeholder: no bonus yet"
+      }
+    ]
+  },
+  "fundupgrade": {
+    "count": 312,
+    "skipped": [
+      {
+        "index": 240,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 241,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 242,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 243,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 244,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 245,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 246,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 247,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 248,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 249,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 250,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 251,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 252,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 253,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 254,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 255,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 256,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 257,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 258,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 259,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 260,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 261,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 262,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 263,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 264,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 265,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 266,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 267,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 268,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 269,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 270,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 271,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 272,
+        "reason": "the tab is not open in the game yet"
+      },
+      {
+        "index": 273,
+        "reason": "the tab is not open in the game yet"
+      }
+    ]
+  },
   "owl": {
     "count": 9,
     "skipped": []
@@ -66,32 +240,11 @@
     "skipped": []
   },
   "rift": {
-    "count": 65,
-    "skipped": [
-      {
-        "index": 65,
-        "reason": "placeholder: no rift here yet"
-      },
-      {
-        "index": 66,
-        "reason": "placeholder: no rift here yet"
-      },
-      {
-        "index": 67,
-        "reason": "placeholder: no rift here yet"
-      },
-      {
-        "index": 68,
-        "reason": "placeholder: no rift here yet"
-      },
-      {
-        "index": 69,
-        "reason": "placeholder: no rift here yet"
-      }
-    ]
+    "count": 70,
+    "skipped": []
   },
   "riftbonus": {
-    "count": 12,
+    "count": 13,
     "skipped": [
       {
         "index": 0,
@@ -303,10 +456,6 @@
       },
       {
         "index": 64,
-        "reason": "no name"
-      },
-      {
-        "index": 65,
         "reason": "no name"
       },
       {
@@ -1842,7 +1991,7 @@
     "skipped": []
   },
   "menageriemission": {
-    "count": 33,
+    "count": 34,
     "skipped": []
   },
   "menagerieunlock": {
@@ -2007,6 +2156,10 @@
   },
   "orbletupgrade": {
     "count": 10,
+    "skipped": []
+  },
+  "plushie": {
+    "count": 5,
     "skipped": []
   },
   "guildbonus": {

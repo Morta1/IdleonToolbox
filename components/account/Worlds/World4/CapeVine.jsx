@@ -5,7 +5,6 @@ import { formatGame } from '@utility/gameNotation';
 import { gameTables } from '@website-data';
 import CardGrid from '@components/common/cards/CardGrid';
 import BonusesPanel, { bonusRows } from '@components/account/BonusesPanel';
-import InfoButton from '@components/common/InfoButton';
 import { CatalogList, catalogCard } from '@components/account/Worlds/World7/Gallery/Trophies';
 
 const BASE_STATS = gameTables.galleryBonusStats;
@@ -25,11 +24,7 @@ const vineMeta = ({ golden, capeMultiplier }) => {
 const CapeVine = ({ capesUsed, capeBonuses, allCapes, sectionFailed }) => {
   const shownBonuses = (capeBonuses || []).filter(({ name, value }) => !BASE_STATS.includes(name) || value > 0);
   return <>
-    <BonusesPanel rows={bonusRows(shownBonuses, vineValue)} sx={{ mb: 3 }} aside={<InfoButton label={'Bonuses'}>
-      Game bug: the base stats (Weapon Power, STR, AGI, WIS, LUK, Defence) are your Hat Rack totals plus only the last
-      cape&apos;s stats, so the Hat Rack&apos;s base stats count twice. The other bonuses add up every cape. The numbers here match
-      the game.
-    </InfoButton>}/>
+    <BonusesPanel rows={bonusRows(shownBonuses, vineValue)} sx={{ mb: 3 }}/>
     {capesUsed?.length ? <Stack gap={1.5} sx={{ mb: 3 }}>
       <Typography variant={'sectionTitle'} component={'h2'}>On the vine</Typography>
       <CardGrid size={'s'}>

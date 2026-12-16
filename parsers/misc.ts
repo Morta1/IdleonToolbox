@@ -1,3 +1,6 @@
+import { getDailyGiftBonus, GIFT_BONUS } from '@parsers/dailyGifts';
+import { FUND_MINING, FUND_TAB, getResourceFundBonus } from '@parsers/world-1/resourceFund';
+import { getOreMuncherMulti } from '@parsers/world-1/oreMunchers';
 import { cleanUnderscore, createRange, formatDuration, lavaLog, notateNumber, number2letter, tryToParse } from '@utility/helpers';
 import { filteredGemShopItems, filteredLootyItems, keysMap, skillIndexMap, unrealisticGreenstackItems } from './parseMaps';
 import {
@@ -524,7 +527,8 @@ export const getSlab = (idleonData: any) => {
     greenStacked: greenStacksSet.has(name),
     greenstackable: isGreenstackable(allItems?.[name]),
     onRotation: filteredGemShopItems?.[name],
-    unobtainable: filteredLootyItems?.[name],
+    // The game lists a few ids it defines no item for, so nobody can loot them
+    unobtainable: filteredLootyItems?.[name] || (!allItems?.[name] && !slabItemNames?.[name as keyof typeof slabItemNames]),
     unrealisticGreenstack: unrealisticGreenstackItems?.[name]
   }));
   const missingItems = slabItems?.filter(({ obtained, unobtainable }) => !obtained && !unobtainable)?.length;
@@ -1321,12 +1325,16 @@ export const getItemCapacity = (type = '', character: any, account?: any, forceM
     { name: '' }
   ];
   if ('bOre' === type || 'bBar' === type || 'cOil' === type) {
-    value = Math.floor(Math.min(hardCap, (allCapBase + character?.maxCarryCap?.Mining) * (1 + minCapStamps / 100) * (1 + (25 * gemshop) / 100) * (1 + (allCarryStamps + starSignBonus) / 100) * allCap?.value));
+    const fundCapacity = getResourceFundBonus(account, FUND_TAB.mining, FUND_MINING.oreCapacity);
+    const giftCapacity = getDailyGiftBonus(account, 0, GIFT_BONUS.oreCapacity);
+    value = Math.floor(Math.min(hardCap, (allCapBase + character?.maxCarryCap?.Mining + (fundCapacity + giftCapacity)) * (1 + minCapStamps / 100) * (1 + (25 * gemshop) / 100) * (1 + (allCarryStamps + starSignBonus) / 100) * allCap?.value));
     breakdown = [
       ...breakdown,
       { title: 'Mining' },
       { name: '' },
       { value: character?.maxCarryCap?.Mining, name: 'Base Bag' },
+      { value: fundCapacity, name: 'Resource fund' },
+      { value: giftCapacity, name: 'Daily gifts' },
       { value: minCapStamps, name: 'Stamps' },
       { value: gemshop, name: 'Gemshop' },
       { value: allCarryStamps, name: 'All Stamps' },
@@ -1915,6 +1923,7 @@ export const getAllMasterclassDropz = (character: any, account: any) => {
   const value = killroy
     * (1 + spelunkShop / 100)
     * (1 + vial / 100)
+    * getOreMuncherMulti(account, 1, 4)
     * (1 + button / 100)
     * (1 + companion)
     * (1 + gear101 / 100)
@@ -1925,6 +1934,7 @@ export const getAllMasterclassDropz = (character: any, account: any) => {
     multiplier('Killroy', killroy),
     multiplier('Spelunking Shop (Turquoise Hardhat)', 1 + spelunkShop / 100),
     multiplier('Vial', 1 + vial / 100),
+    multiplier('Ore muncher', getOreMuncherMulti(account, 1, 4)),
     multiplier('Button', 1 + button / 100),
     multiplier(companionLineName(38), 1 + companion),
     multiplier('Gear (Masterclass drops)', 1 + gear101 / 100),

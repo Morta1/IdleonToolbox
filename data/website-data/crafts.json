@@ -29179,6 +29179,3180 @@
       }
     ]
   },
+  "undefined": {
+    "rawName": "EquipmentHats151",
+    "itemQuantity": 1,
+    "materials": [
+      {
+        "itemName": "Emperor_Kabuto",
+        "type": "Equip",
+        "subType": "HELMET",
+        "rawName": "EquipmentHats119",
+        "itemQuantity": 1,
+        "materials": [
+          {
+            "itemName": "Crown_of_the_Gods",
+            "type": "Equip",
+            "subType": "HELMET",
+            "rawName": "EquipmentHats106",
+            "itemQuantity": 1,
+            "materials": [
+              {
+                "itemName": "Marbiglass_Headdress",
+                "type": "Equip",
+                "subType": "HELMET",
+                "rawName": "EquipmentHats105",
+                "itemQuantity": 1,
+                "materials": [
+                  {
+                    "itemName": "Skulled_Helmet_of_the_Divine",
+                    "type": "Equip",
+                    "subType": "HELMET",
+                    "rawName": "EquipmentHats83",
+                    "itemQuantity": 1,
+                    "materials": [
+                      {
+                        "itemName": "Magma_Core_Headdress",
+                        "type": "Equip",
+                        "subType": "HELMET",
+                        "rawName": "EquipmentHats77",
+                        "itemQuantity": 1,
+                        "materials": [
+                          {
+                            "itemName": "Thin_Veil_of_The_Troll",
+                            "type": "Equip",
+                            "subType": "HELMET",
+                            "rawName": "EquipmentHats74",
+                            "itemQuantity": 1,
+                            "materials": [
+                              {
+                                "itemName": "Troll_Scales",
+                                "type": "Quest",
+                                "subType": "MONSTER_DROP",
+                                "rawName": "TrollPart",
+                                "itemQuantity": 50
+                              },
+                              {
+                                "itemName": "Gold_Twine",
+                                "type": "Quest",
+                                "subType": "FISHING_ACCESSORY",
+                                "rawName": "Line3",
+                                "itemQuantity": 3
+                              },
+                              {
+                                "itemName": "Starfire_Bar",
+                                "type": "Item",
+                                "subType": "BAR",
+                                "rawName": "StarfireBar",
+                                "itemQuantity": 20000
+                              },
+                              {
+                                "itemName": "Nullo_Salt",
+                                "type": "Quest",
+                                "subType": "REFINERY_SALTS",
+                                "rawName": "Refinery6",
+                                "itemQuantity": 4000
+                              }
+                            ]
+                          },
+                          {
+                            "itemName": "Dust_Mote",
+                            "type": "Consumable",
+                            "subType": "BUG",
+                            "rawName": "Bug10",
+                            "itemQuantity": 80000
+                          },
+                          {
+                            "itemName": "Dreadlo_Bar",
+                            "type": "Item",
+                            "subType": "BAR",
+                            "rawName": "DreadloBar",
+                            "itemQuantity": 2500
+                          }
+                        ]
+                      },
+                      {
+                        "itemName": "Kruk_Tooth",
+                        "type": "Quest",
+                        "subType": "MONSTER_DROP",
+                        "rawName": "KrukPart",
+                        "itemQuantity": 50
+                      },
+                      {
+                        "itemName": "Kruk_Cavity_Tooth",
+                        "type": "Quest",
+                        "subType": "MONSTER_DROP",
+                        "rawName": "KrukPart2",
+                        "itemQuantity": 2
+                      }
+                    ]
+                  },
+                  {
+                    "itemName": "Willow_Logs",
+                    "type": "Item",
+                    "subType": "LOG",
+                    "rawName": "Tree11",
+                    "itemQuantity": 3000000
+                  },
+                  {
+                    "itemName": "Marble_Bar",
+                    "type": "Item",
+                    "subType": "BAR",
+                    "rawName": "MarbleBar",
+                    "itemQuantity": 15000
+                  }
+                ]
+              },
+              {
+                "itemName": "Caulifish",
+                "type": "Consumable",
+                "subType": "FISH",
+                "rawName": "Fish12",
+                "itemQuantity": 10000000
+              },
+              {
+                "itemName": "Royal_Fabric",
+                "type": "Quest",
+                "subType": "MONSTER_DROP",
+                "rawName": "SpiD2",
+                "itemQuantity": 10000000
+              },
+              {
+                "itemName": "Godshard_Bar",
+                "type": "Item",
+                "subType": "BAR",
+                "rawName": "GodshardBar",
+                "itemQuantity": 50000
+              }
+            ]
+          },
+          {
+            "itemName": "Emperor_Ribbon",
+            "type": "Quest",
+            "subType": "MONSTER_DROP",
+            "rawName": "EmpPart",
+            "itemQuantity": 40
+          }
+        ]
+      },
+      {
+        "itemName": "Prehistrium_Bar",
+        "type": "Item",
+        "subType": "BAR",
+        "rawName": "PrehistriumBar",
+        "itemQuantity": 150000
+      }
+    ]
+  },
+  "Brimstone_Armament": {
+    "rawName": "EquipmentShirts42",
+    "type": "Equip",
+    "subType": "SHIRT",
+    "itemName": "Brimstone_Armament",
+    "itemQuantity": 1,
+    "materials": [
+      {
+        "itemName": "Emperor_Sokutai_Ho",
+        "type": "Equip",
+        "subType": "SHIRT",
+        "rawName": "EquipmentShirts39",
+        "itemQuantity": 1,
+        "materials": [
+          {
+            "itemName": "Robe_of_the_Gods",
+            "type": "Equip",
+            "subType": "SHIRT",
+            "rawName": "EquipmentShirts38",
+            "itemQuantity": 1,
+            "materials": [
+              {
+                "itemName": "Marbiglass_Tunic",
+                "type": "Equip",
+                "subType": "SHIRT",
+                "rawName": "EquipmentShirts37",
+                "itemQuantity": 1,
+                "materials": [
+                  {
+                    "itemName": "Serrated_Chest_of_the_Divine",
+                    "type": "Equip",
+                    "subType": "SHIRT",
+                    "rawName": "EquipmentShirts36",
+                    "itemQuantity": 1,
+                    "materials": [
+                      {
+                        "itemName": "Magma_Core_Wavemaille",
+                        "type": "Equip",
+                        "subType": "SHIRT",
+                        "rawName": "EquipmentShirts35",
+                        "itemQuantity": 1,
+                        "materials": [
+                          {
+                            "itemName": "Trollish_Garb",
+                            "type": "Equip",
+                            "subType": "SHIRT",
+                            "rawName": "EquipmentShirts34",
+                            "itemQuantity": 1,
+                            "materials": [
+                              {
+                                "itemName": "Troll_Scales",
+                                "type": "Quest",
+                                "subType": "MONSTER_DROP",
+                                "rawName": "TrollPart",
+                                "itemQuantity": 25
+                              },
+                              {
+                                "itemName": "Pearler_Shell",
+                                "type": "Quest",
+                                "subType": "MONSTER_DROP",
+                                "rawName": "GalaxyC1b",
+                                "itemQuantity": 5
+                              },
+                              {
+                                "itemName": "Starfire_Bar",
+                                "type": "Item",
+                                "subType": "BAR",
+                                "rawName": "StarfireBar",
+                                "itemQuantity": 10000
+                              },
+                              {
+                                "itemName": "Nullo_Salt",
+                                "type": "Quest",
+                                "subType": "REFINERY_SALTS",
+                                "rawName": "Refinery6",
+                                "itemQuantity": 2800
+                              }
+                            ]
+                          },
+                          {
+                            "itemName": "Sundried_Glass",
+                            "type": "Quest",
+                            "subType": "MONSTER_DROP",
+                            "rawName": "LavaA3",
+                            "itemQuantity": 900000
+                          },
+                          {
+                            "itemName": "Dreadlo_Bar",
+                            "type": "Item",
+                            "subType": "BAR",
+                            "rawName": "DreadloBar",
+                            "itemQuantity": 1200
+                          }
+                        ]
+                      },
+                      {
+                        "itemName": "Kruk_Tooth",
+                        "type": "Quest",
+                        "subType": "MONSTER_DROP",
+                        "rawName": "KrukPart",
+                        "itemQuantity": 30
+                      }
+                    ]
+                  },
+                  {
+                    "itemName": "Shellfish",
+                    "type": "Consumable",
+                    "subType": "FISH",
+                    "rawName": "Fish10",
+                    "itemQuantity": 2000000
+                  },
+                  {
+                    "itemName": "Marble_Bar",
+                    "type": "Item",
+                    "subType": "BAR",
+                    "rawName": "MarbleBar",
+                    "itemQuantity": 10000
+                  }
+                ]
+              },
+              {
+                "itemName": "Effervescent_Logs",
+                "type": "Item",
+                "subType": "LOG",
+                "rawName": "Tree13",
+                "itemQuantity": 10000000
+              },
+              {
+                "itemName": "Shattered_Ceramic",
+                "type": "Quest",
+                "subType": "MONSTER_DROP",
+                "rawName": "SpiC1",
+                "itemQuantity": 10000000
+              },
+              {
+                "itemName": "Godshard_Bar",
+                "type": "Item",
+                "subType": "BAR",
+                "rawName": "GodshardBar",
+                "itemQuantity": 40000
+              }
+            ]
+          },
+          {
+            "itemName": "Emperor_Ribbon",
+            "type": "Quest",
+            "subType": "MONSTER_DROP",
+            "rawName": "EmpPart",
+            "itemQuantity": 25
+          }
+        ]
+      },
+      {
+        "itemName": "Litterbug",
+        "type": "Consumable",
+        "subType": "BUG",
+        "rawName": "Bug15",
+        "itemQuantity": 2000000
+      },
+      {
+        "itemName": "Prehistrium_Bar",
+        "type": "Item",
+        "subType": "BAR",
+        "rawName": "PrehistriumBar",
+        "itemQuantity": 100000
+      }
+    ]
+  },
+  "Brimstone_Stronguards": {
+    "rawName": "EquipmentPants33",
+    "type": "Equip",
+    "subType": "PANTS",
+    "itemName": "Brimstone_Stronguards",
+    "itemQuantity": 1,
+    "materials": [
+      {
+        "itemName": "Emperor_Zubon",
+        "type": "Equip",
+        "subType": "PANTS",
+        "rawName": "EquipmentPants31",
+        "itemQuantity": 1,
+        "materials": [
+          {
+            "itemName": "Tatters_of_the_Gods",
+            "type": "Equip",
+            "subType": "PANTS",
+            "rawName": "EquipmentPants30",
+            "itemQuantity": 1,
+            "materials": [
+              {
+                "itemName": "Marbiglass_Legplates",
+                "type": "Equip",
+                "subType": "PANTS",
+                "rawName": "EquipmentPants29",
+                "itemQuantity": 1,
+                "materials": [
+                  {
+                    "itemName": "Spiked_Leggings_of_the_Divine",
+                    "type": "Equip",
+                    "subType": "PANTS",
+                    "rawName": "EquipmentPants27",
+                    "itemQuantity": 1,
+                    "materials": [
+                      {
+                        "itemName": "Magma_Core_Battleskirt",
+                        "type": "Equip",
+                        "subType": "PANTS",
+                        "rawName": "EquipmentPants26",
+                        "itemQuantity": 1,
+                        "materials": [
+                          {
+                            "itemName": "Twisted_Scales",
+                            "type": "Equip",
+                            "subType": "PANTS",
+                            "rawName": "EquipmentPants8",
+                            "itemQuantity": 1,
+                            "materials": [
+                              {
+                                "itemName": "Troll_Scales",
+                                "type": "Quest",
+                                "subType": "MONSTER_DROP",
+                                "rawName": "TrollPart",
+                                "itemQuantity": 15
+                              },
+                              {
+                                "itemName": "Condensed_Zap",
+                                "type": "Quest",
+                                "subType": "MONSTER_DROP",
+                                "rawName": "GalaxyC4",
+                                "itemQuantity": 333333
+                              },
+                              {
+                                "itemName": "Starfire_Bar",
+                                "type": "Item",
+                                "subType": "BAR",
+                                "rawName": "StarfireBar",
+                                "itemQuantity": 5000
+                              },
+                              {
+                                "itemName": "Nullo_Salt",
+                                "type": "Quest",
+                                "subType": "REFINERY_SALTS",
+                                "rawName": "Refinery6",
+                                "itemQuantity": 1600
+                              }
+                            ]
+                          },
+                          {
+                            "itemName": "Cheesy_Crumbs",
+                            "type": "Quest",
+                            "subType": "MONSTER_DROP",
+                            "rawName": "LavaA4",
+                            "itemQuantity": 1000000
+                          },
+                          {
+                            "itemName": "Dreadlo_Bar",
+                            "type": "Item",
+                            "subType": "BAR",
+                            "rawName": "DreadloBar",
+                            "itemQuantity": 1600
+                          }
+                        ]
+                      },
+                      {
+                        "itemName": "Kruk_Tooth",
+                        "type": "Quest",
+                        "subType": "MONSTER_DROP",
+                        "rawName": "KrukPart",
+                        "itemQuantity": 20
+                      }
+                    ]
+                  },
+                  {
+                    "itemName": "Leafy_Droplet",
+                    "type": "Quest",
+                    "subType": "MONSTER_DROP",
+                    "rawName": "SpiA1",
+                    "itemQuantity": 5000000
+                  },
+                  {
+                    "itemName": "Marble_Bar",
+                    "type": "Item",
+                    "subType": "BAR",
+                    "rawName": "MarbleBar",
+                    "itemQuantity": 10000
+                  }
+                ]
+              },
+              {
+                "itemName": "Breezy_Soul",
+                "type": "Consumable",
+                "subType": "SOUL",
+                "rawName": "Soul7",
+                "itemQuantity": 10000000
+              },
+              {
+                "itemName": "Chopped_Leek",
+                "type": "Quest",
+                "subType": "MONSTER_DROP",
+                "rawName": "SpiB4",
+                "itemQuantity": 10000000
+              },
+              {
+                "itemName": "Godshard_Bar",
+                "type": "Item",
+                "subType": "BAR",
+                "rawName": "GodshardBar",
+                "itemQuantity": 30000
+              }
+            ]
+          },
+          {
+            "itemName": "Emperor_Ribbon",
+            "type": "Quest",
+            "subType": "MONSTER_DROP",
+            "rawName": "EmpPart",
+            "itemQuantity": 20
+          }
+        ]
+      },
+      {
+        "itemName": "Seaweed_Logs",
+        "type": "Item",
+        "subType": "LOG",
+        "rawName": "Tree14",
+        "itemQuantity": 5000000
+      },
+      {
+        "itemName": "Prehistrium_Bar",
+        "type": "Item",
+        "subType": "BAR",
+        "rawName": "PrehistriumBar",
+        "itemQuantity": 100000
+      }
+    ]
+  },
+  "Brimstone_Battleboots": {
+    "rawName": "EquipmentShoes42",
+    "type": "Equip",
+    "subType": "SHOES",
+    "itemName": "Brimstone_Battleboots",
+    "itemQuantity": 1,
+    "materials": [
+      {
+        "itemName": "Emperor_Geta",
+        "type": "Equip",
+        "subType": "SHOES",
+        "rawName": "EquipmentShoes40",
+        "itemQuantity": 1,
+        "materials": [
+          {
+            "itemName": "Drip_of_the_Gods",
+            "type": "Equip",
+            "subType": "SHOES",
+            "rawName": "EquipmentShoes38",
+            "itemQuantity": 1,
+            "materials": [
+              {
+                "itemName": "Marbiglass_Soles",
+                "type": "Equip",
+                "subType": "SHOES",
+                "rawName": "EquipmentShoes37",
+                "itemQuantity": 1,
+                "materials": [
+                  {
+                    "itemName": "Devious_Slippers_of_the_Divine",
+                    "type": "Equip",
+                    "subType": "SHOES",
+                    "rawName": "EquipmentShoes36",
+                    "itemQuantity": 1,
+                    "materials": [
+                      {
+                        "itemName": "Magma_Core_Lavarunners",
+                        "type": "Equip",
+                        "subType": "SHOES",
+                        "rawName": "EquipmentShoes35",
+                        "itemQuantity": 1,
+                        "materials": [
+                          {
+                            "itemName": "Soles_of_the_Troll",
+                            "type": "Equip",
+                            "subType": "SHOES",
+                            "rawName": "EquipmentShoes34",
+                            "itemQuantity": 1,
+                            "materials": [
+                              {
+                                "itemName": "Cooking_Clogs",
+                                "type": "Equip",
+                                "subType": "SHOES",
+                                "rawName": "EquipmentShoes30",
+                                "itemQuantity": 8
+                              },
+                              {
+                                "itemName": "Troll_Scales",
+                                "type": "Quest",
+                                "subType": "MONSTER_DROP",
+                                "rawName": "TrollPart",
+                                "itemQuantity": 10
+                              },
+                              {
+                                "itemName": "Starfire_Bar",
+                                "type": "Item",
+                                "subType": "BAR",
+                                "rawName": "StarfireBar",
+                                "itemQuantity": 3000
+                              },
+                              {
+                                "itemName": "Nullo_Salt",
+                                "type": "Quest",
+                                "subType": "REFINERY_SALTS",
+                                "rawName": "Refinery6",
+                                "itemQuantity": 750
+                              }
+                            ]
+                          },
+                          {
+                            "itemName": "Orange_Slice",
+                            "type": "Quest",
+                            "subType": "MONSTER_DROP",
+                            "rawName": "LavaB3",
+                            "itemQuantity": 1200000
+                          },
+                          {
+                            "itemName": "Dreadlo_Bar",
+                            "type": "Item",
+                            "subType": "BAR",
+                            "rawName": "DreadloBar",
+                            "itemQuantity": 2000
+                          }
+                        ]
+                      },
+                      {
+                        "itemName": "Kruk_Tooth",
+                        "type": "Quest",
+                        "subType": "MONSTER_DROP",
+                        "rawName": "KrukPart",
+                        "itemQuantity": 10
+                      }
+                    ]
+                  },
+                  {
+                    "itemName": "Bamboo_Logs",
+                    "type": "Item",
+                    "subType": "LOG",
+                    "rawName": "Tree12",
+                    "itemQuantity": 2500000
+                  },
+                  {
+                    "itemName": "Marble_Bar",
+                    "type": "Item",
+                    "subType": "BAR",
+                    "rawName": "MarbleBar",
+                    "itemQuantity": 10000
+                  }
+                ]
+              },
+              {
+                "itemName": "Firefly",
+                "type": "Consumable",
+                "subType": "BUG",
+                "rawName": "Bug13",
+                "itemQuantity": 10000000
+              },
+              {
+                "itemName": "Troll_Flower",
+                "type": "Quest",
+                "subType": "MONSTER_DROP",
+                "rawName": "SpiB3",
+                "itemQuantity": 10000000
+              },
+              {
+                "itemName": "Godshard_Bar",
+                "type": "Item",
+                "subType": "BAR",
+                "rawName": "GodshardBar",
+                "itemQuantity": 30000
+              }
+            ]
+          },
+          {
+            "itemName": "Emperor_Ribbon",
+            "type": "Quest",
+            "subType": "MONSTER_DROP",
+            "rawName": "EmpPart",
+            "itemQuantity": 10
+          }
+        ]
+      },
+      {
+        "itemName": "Chapter_One_'The_Fear_Within'",
+        "type": "Consumable",
+        "subType": "SPELUNKY_PAGE",
+        "rawName": "Spelunking0",
+        "itemQuantity": 100000
+      },
+      {
+        "itemName": "Prehistrium_Bar",
+        "type": "Item",
+        "subType": "BAR",
+        "rawName": "PrehistriumBar",
+        "itemQuantity": 100000
+      }
+    ]
+  },
+  "Brimstone_Bruisers_": {
+    "rawName": "EquipmentPunching13",
+    "type": "Equip",
+    "subType": "FISTICUFF",
+    "itemName": "Brimstone_Bruisers_",
+    "itemQuantity": 1,
+    "materials": [
+      {
+        "itemName": "Mittens_of_the_Gods",
+        "type": "Equip",
+        "subType": "FISTICUFF",
+        "rawName": "EquipmentPunching11",
+        "itemQuantity": 1,
+        "materials": [
+          {
+            "itemName": "Pentastud_Slapper",
+            "type": "Equip",
+            "subType": "FISTICUFF",
+            "rawName": "EquipmentPunching10",
+            "itemQuantity": 1,
+            "materials": [
+              {
+                "itemName": "Crackled_Skull_Destroyer",
+                "type": "Equip",
+                "subType": "FISTICUFF",
+                "rawName": "EquipmentPunching9",
+                "itemQuantity": 1,
+                "materials": [
+                  {
+                    "itemName": "Molten_Core_Knucklers",
+                    "type": "Equip",
+                    "subType": "FISTICUFF",
+                    "rawName": "EquipmentPunching8",
+                    "itemQuantity": 1,
+                    "materials": [
+                      {
+                        "itemName": "Diabolical_Gauntlet",
+                        "type": "Equip",
+                        "subType": "FISTICUFF",
+                        "rawName": "EquipmentPunching7",
+                        "itemQuantity": 1,
+                        "materials": [
+                          {
+                            "itemName": "Knuckle_Sabers",
+                            "type": "Equip",
+                            "subType": "FISTICUFF",
+                            "rawName": "EquipmentPunching6",
+                            "itemQuantity": 1,
+                            "materials": [
+                              {
+                                "itemName": "Eclectic_Ordeal",
+                                "type": "Equip",
+                                "subType": "FISTICUFF",
+                                "rawName": "EquipmentPunching5",
+                                "itemQuantity": 1,
+                                "materials": [
+                                  {
+                                    "itemName": "Yellow_Snowflake",
+                                    "type": "Quest",
+                                    "subType": "MONSTER_DROP",
+                                    "rawName": "SnowA2a",
+                                    "itemQuantity": 100
+                                  },
+                                  {
+                                    "itemName": "Minervowl",
+                                    "type": "Consumable",
+                                    "subType": "CRITTER",
+                                    "rawName": "Critter5A",
+                                    "itemQuantity": 50
+                                  },
+                                  {
+                                    "itemName": "Dootjat_Eye",
+                                    "type": "Quest",
+                                    "subType": "SUMMON_ITEM",
+                                    "rawName": "Quest36",
+                                    "itemQuantity": 10,
+                                    "materials": [
+                                      {
+                                        "itemName": "Silver_Antique",
+                                        "type": "Quest",
+                                        "subType": "HUNK_OF_JUNK",
+                                        "rawName": "Quest37",
+                                        "itemQuantity": 10
+                                      },
+                                      {
+                                        "itemName": "Gold_Bar",
+                                        "type": "Item",
+                                        "subType": "BAR",
+                                        "rawName": "GoldBar",
+                                        "itemQuantity": 800
+                                      },
+                                      {
+                                        "itemName": "Ghost",
+                                        "type": "Quest",
+                                        "subType": "MONSTER_DROP",
+                                        "rawName": "DesertC2b",
+                                        "itemQuantity": 50
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "itemName": "Dense_Water",
+                                    "type": "Quest",
+                                    "subType": "MATERIAL",
+                                    "rawName": "PureWater2",
+                                    "itemQuantity": 15
+                                  }
+                                ]
+                              },
+                              {
+                                "itemName": "Thingymabob",
+                                "type": "Quest",
+                                "subType": "MATERIAL",
+                                "rawName": "CraftMat12",
+                                "itemQuantity": 50000
+                              },
+                              {
+                                "itemName": "Dioxide_Synthesis",
+                                "type": "Quest",
+                                "subType": "REFINERY_SALTS",
+                                "rawName": "Refinery4",
+                                "itemQuantity": 2000
+                              }
+                            ]
+                          },
+                          {
+                            "itemName": "Starfire_Bar",
+                            "type": "Item",
+                            "subType": "BAR",
+                            "rawName": "StarfireBar",
+                            "itemQuantity": 50000
+                          },
+                          {
+                            "itemName": "Nullo_Salt",
+                            "type": "Quest",
+                            "subType": "REFINERY_SALTS",
+                            "rawName": "Refinery6",
+                            "itemQuantity": 5000
+                          }
+                        ]
+                      },
+                      {
+                        "itemName": "Golden_Hampter_Gummy_Candy",
+                        "type": "Consumable",
+                        "subType": "GOLDEN_FOOD",
+                        "rawName": "FoodG10",
+                        "itemQuantity": 1000
+                      },
+                      {
+                        "itemName": "Hampter",
+                        "type": "Quest",
+                        "subType": "MONSTER_DROP",
+                        "rawName": "LavaA5b",
+                        "itemQuantity": 500
+                      }
+                    ]
+                  },
+                  {
+                    "itemName": "Kruk_Tooth",
+                    "type": "Quest",
+                    "subType": "MONSTER_DROP",
+                    "rawName": "KrukPart",
+                    "itemQuantity": 100
+                  },
+                  {
+                    "itemName": "Kruk_Cavity_Tooth",
+                    "type": "Quest",
+                    "subType": "MONSTER_DROP",
+                    "rawName": "KrukPart2",
+                    "itemQuantity": 4
+                  },
+                  {
+                    "itemName": "Mongo_Worm_Slices",
+                    "type": "Quest",
+                    "subType": "MONSTER_DROP",
+                    "rawName": "LavaC2",
+                    "itemQuantity": 20000000
+                  }
+                ]
+              },
+              {
+                "itemName": "Dream_Particulate",
+                "type": "Consumable",
+                "subType": "BUG",
+                "rawName": "Bug11",
+                "itemQuantity": 10000000
+              },
+              {
+                "itemName": "Stacked_Rice_Cake",
+                "type": "Quest",
+                "subType": "MONSTER_DROP",
+                "rawName": "SpiA2b",
+                "itemQuantity": 5000
+              }
+            ]
+          },
+          {
+            "itemName": "Dark_Lantern",
+            "type": "Quest",
+            "subType": "MONSTER_DROP",
+            "rawName": "SpiB2b",
+            "itemQuantity": 100000
+          },
+          {
+            "itemName": "Spontaneity_Salts",
+            "type": "Quest",
+            "subType": "REFINERY_SALTS",
+            "rawName": "Refinery3",
+            "itemQuantity": 1000000
+          },
+          {
+            "itemName": "Godshard_Bar",
+            "type": "Item",
+            "subType": "BAR",
+            "rawName": "GodshardBar",
+            "itemQuantity": 1000000
+          }
+        ]
+      },
+      {
+        "itemName": "Guardian_Mace",
+        "type": "Quest",
+        "subType": "MONSTER_DROP",
+        "rawName": "w7A12",
+        "itemQuantity": 500000000
+      }
+    ]
+  },
+  "Brimstone_Warraxe": {
+    "rawName": "EquipmentSword11",
+    "type": "Equip",
+    "subType": "SPEAR",
+    "itemName": "Brimstone_Warraxe",
+    "itemQuantity": 1,
+    "materials": [
+      {
+        "itemName": "Massive_Godbreaker",
+        "type": "Equip",
+        "subType": "SPEAR",
+        "rawName": "EquipmentSword9",
+        "itemQuantity": 1,
+        "materials": [
+          {
+            "itemName": "Elegant_Spear",
+            "type": "Equip",
+            "subType": "SPEAR",
+            "rawName": "EquipmentSword8",
+            "itemQuantity": 1,
+            "materials": [
+              {
+                "itemName": "Skull_Lance",
+                "type": "Equip",
+                "subType": "SPEAR",
+                "rawName": "EquipmentSword7",
+                "itemQuantity": 1,
+                "materials": [
+                  {
+                    "itemName": "Magma_Maul",
+                    "type": "Equip",
+                    "subType": "SPEAR",
+                    "rawName": "EquipmentSword6",
+                    "itemQuantity": 1,
+                    "materials": [
+                      {
+                        "itemName": "Diabolical_Flesh_Ripper",
+                        "type": "Equip",
+                        "subType": "SPEAR",
+                        "rawName": "EquipmentSword5",
+                        "itemQuantity": 1,
+                        "materials": [
+                          {
+                            "itemName": "Slimsharp_Fin",
+                            "type": "Equip",
+                            "subType": "SPEAR",
+                            "rawName": "EquipmentSword4",
+                            "itemQuantity": 1,
+                            "materials": [
+                              {
+                                "itemName": "Deuscythe",
+                                "type": "Equip",
+                                "subType": "SPEAR",
+                                "rawName": "EquipmentSword3",
+                                "itemQuantity": 1,
+                                "materials": [
+                                  {
+                                    "itemName": "The_Ice_Breaker",
+                                    "type": "Equip",
+                                    "subType": "SPEAR",
+                                    "rawName": "EquipmentSword2",
+                                    "itemQuantity": 1,
+                                    "materials": [
+                                      {
+                                        "itemName": "Enforced_Slasher",
+                                        "type": "Equip",
+                                        "subType": "SPEAR",
+                                        "rawName": "EquipmentSword1",
+                                        "itemQuantity": 1,
+                                        "materials": [
+                                          {
+                                            "itemName": "Nuget_Cake",
+                                            "type": "Quest",
+                                            "subType": "MONSTER_DROP",
+                                            "rawName": "DesertA3b",
+                                            "itemQuantity": 3
+                                          },
+                                          {
+                                            "itemName": "Leather_Hide",
+                                            "type": "Quest",
+                                            "subType": "MATERIAL",
+                                            "rawName": "CraftMat9",
+                                            "itemQuantity": 2500
+                                          },
+                                          {
+                                            "itemName": "Royal_Bayonet",
+                                            "type": "Equip",
+                                            "subType": "SPEAR",
+                                            "rawName": "TestObj3",
+                                            "itemQuantity": 1,
+                                            "materials": [
+                                              {
+                                                "itemName": "Forest_Fibres",
+                                                "type": "Item",
+                                                "subType": "LOG",
+                                                "rawName": "ForestTree",
+                                                "itemQuantity": 1250
+                                              },
+                                              {
+                                                "itemName": "Steel_Axe",
+                                                "type": "Equip",
+                                                "subType": "SPEAR",
+                                                "rawName": "TestObj7",
+                                                "itemQuantity": 1,
+                                                "materials": [
+                                                  {
+                                                    "itemName": "Slime_Sludge",
+                                                    "type": "Quest",
+                                                    "subType": "MONSTER_DROP",
+                                                    "rawName": "Jungle1",
+                                                    "itemQuantity": 125
+                                                  },
+                                                  {
+                                                    "itemName": "Trusty_Nails",
+                                                    "type": "Quest",
+                                                    "subType": "MATERIAL",
+                                                    "rawName": "CraftMat5",
+                                                    "itemQuantity": 125
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "itemName": "Distilled_Water",
+                                                "type": "Quest",
+                                                "subType": "MATERIAL",
+                                                "rawName": "PureWater",
+                                                "itemQuantity": 8
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "itemName": "Melty_Cube",
+                                        "type": "Quest",
+                                        "subType": "MONSTER_DROP",
+                                        "rawName": "SnowA2",
+                                        "itemQuantity": 25000
+                                      },
+                                      {
+                                        "itemName": "Redox_Salts",
+                                        "type": "Quest",
+                                        "subType": "REFINERY_SALTS",
+                                        "rawName": "Refinery1",
+                                        "itemQuantity": 150
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "itemName": "Black_Lense",
+                                    "type": "Quest",
+                                    "subType": "MONSTER_DROP",
+                                    "rawName": "SnowC4a",
+                                    "itemQuantity": 2
+                                  },
+                                  {
+                                    "itemName": "Eternal_Lord_of_The_Undying_Ember",
+                                    "type": "Consumable",
+                                    "subType": "CRITTER",
+                                    "rawName": "Critter6A",
+                                    "itemQuantity": 15
+                                  },
+                                  {
+                                    "itemName": "Dense_Water",
+                                    "type": "Quest",
+                                    "subType": "MATERIAL",
+                                    "rawName": "PureWater2",
+                                    "itemQuantity": 7
+                                  }
+                                ]
+                              },
+                              {
+                                "itemName": "Alien_Hive_Chunk",
+                                "type": "Item",
+                                "subType": "LOG",
+                                "rawName": "AlienTree",
+                                "itemQuantity": 90000
+                              },
+                              {
+                                "itemName": "Dioxide_Synthesis",
+                                "type": "Quest",
+                                "subType": "REFINERY_SALTS",
+                                "rawName": "Refinery4",
+                                "itemQuantity": 500
+                              }
+                            ]
+                          },
+                          {
+                            "itemName": "Kraken",
+                            "type": "Consumable",
+                            "subType": "FISH",
+                            "rawName": "Fish8",
+                            "itemQuantity": 200000
+                          },
+                          {
+                            "itemName": "Starfire_Bar",
+                            "type": "Item",
+                            "subType": "BAR",
+                            "rawName": "StarfireBar",
+                            "itemQuantity": 3000
+                          },
+                          {
+                            "itemName": "Nullo_Salt",
+                            "type": "Quest",
+                            "subType": "REFINERY_SALTS",
+                            "rawName": "Refinery6",
+                            "itemQuantity": 750
+                          }
+                        ]
+                      },
+                      {
+                        "itemName": "Dandielogs",
+                        "type": "Item",
+                        "subType": "LOG",
+                        "rawName": "Tree10",
+                        "itemQuantity": 500000
+                      },
+                      {
+                        "itemName": "Hampter",
+                        "type": "Quest",
+                        "subType": "MONSTER_DROP",
+                        "rawName": "LavaA5b",
+                        "itemQuantity": 100
+                      }
+                    ]
+                  },
+                  {
+                    "itemName": "Kruk_Tooth",
+                    "type": "Quest",
+                    "subType": "MONSTER_DROP",
+                    "rawName": "KrukPart",
+                    "itemQuantity": 30
+                  },
+                  {
+                    "itemName": "Kruk_Cavity_Tooth",
+                    "type": "Quest",
+                    "subType": "MONSTER_DROP",
+                    "rawName": "KrukPart2",
+                    "itemQuantity": 4
+                  },
+                  {
+                    "itemName": "Wormie_Slices",
+                    "type": "Quest",
+                    "subType": "MONSTER_DROP",
+                    "rawName": "LavaC1",
+                    "itemQuantity": 3000000
+                  }
+                ]
+              },
+              {
+                "itemName": "Ladybug",
+                "type": "Consumable",
+                "subType": "BUG",
+                "rawName": "Bug12",
+                "itemQuantity": 1000000
+              },
+              {
+                "itemName": "Bamboo",
+                "type": "Quest",
+                "subType": "MONSTER_DROP",
+                "rawName": "SpiA3",
+                "itemQuantity": 4000000
+              }
+            ]
+          },
+          {
+            "itemName": "Effervescent_Logs",
+            "type": "Item",
+            "subType": "LOG",
+            "rawName": "Tree13",
+            "itemQuantity": 10000000
+          },
+          {
+            "itemName": "Godshard_Bar",
+            "type": "Item",
+            "subType": "BAR",
+            "rawName": "GodshardBar",
+            "itemQuantity": 150000
+          }
+        ]
+      },
+      {
+        "itemName": "Deepsea_Soul",
+        "type": "Consumable",
+        "subType": "SOUL",
+        "rawName": "Soul8",
+        "itemQuantity": 2000
+      },
+      {
+        "itemName": "Earl_Tail",
+        "type": "Quest",
+        "subType": "MONSTER_DROP",
+        "rawName": "w7A3",
+        "itemQuantity": 100000
+      }
+    ]
+  },
+  "Brimstone_Launcher": {
+    "rawName": "EquipmentBows16",
+    "type": "Equip",
+    "subType": "BOW",
+    "itemName": "Brimstone_Launcher",
+    "itemQuantity": 1,
+    "materials": [
+      {
+        "itemName": "Doublestring_Godshooter",
+        "type": "Equip",
+        "subType": "BOW",
+        "rawName": "EquipmentBows14",
+        "itemQuantity": 1,
+        "materials": [
+          {
+            "itemName": "Pristine_Longbow",
+            "type": "Equip",
+            "subType": "BOW",
+            "rawName": "EquipmentBows13",
+            "itemQuantity": 1,
+            "materials": [
+              {
+                "itemName": "Spine_Tingler_Sniper",
+                "type": "Equip",
+                "subType": "BOW",
+                "rawName": "EquipmentBows12",
+                "itemQuantity": 1,
+                "materials": [
+                  {
+                    "itemName": "Sediment_Core_Grunkler",
+                    "type": "Equip",
+                    "subType": "BOW",
+                    "rawName": "EquipmentBows11",
+                    "itemQuantity": 1,
+                    "materials": [
+                      {
+                        "itemName": "Diabolical_Continuit",
+                        "type": "Equip",
+                        "subType": "BOW",
+                        "rawName": "EquipmentBows10",
+                        "itemQuantity": 1,
+                        "materials": [
+                          {
+                            "itemName": "Shardsure_Leif",
+                            "type": "Equip",
+                            "subType": "BOW",
+                            "rawName": "EquipmentBows9",
+                            "itemQuantity": 1,
+                            "materials": [
+                              {
+                                "itemName": "Blackhole_Bow",
+                                "type": "Equip",
+                                "subType": "BOW",
+                                "rawName": "EquipmentBows8",
+                                "itemQuantity": 1,
+                                "materials": [
+                                  {
+                                    "itemName": "Blizzard_Bow",
+                                    "type": "Equip",
+                                    "subType": "BOW",
+                                    "rawName": "EquipmentBows7",
+                                    "itemQuantity": 1,
+                                    "materials": [
+                                      {
+                                        "itemName": "Pharaoh_Bow",
+                                        "type": "Equip",
+                                        "subType": "BOW",
+                                        "rawName": "EquipmentBows6",
+                                        "itemQuantity": 1,
+                                        "materials": [
+                                          {
+                                            "itemName": "Spiked_Menace",
+                                            "type": "Equip",
+                                            "subType": "BOW",
+                                            "rawName": "EquipmentBows5",
+                                            "itemQuantity": 1,
+                                            "materials": [
+                                              {
+                                                "itemName": "Birch_Longbow",
+                                                "type": "Equip",
+                                                "subType": "BOW",
+                                                "rawName": "EquipmentBows3",
+                                                "itemQuantity": 1,
+                                                "materials": [
+                                                  {
+                                                    "itemName": "Slime_Sludge",
+                                                    "type": "Quest",
+                                                    "subType": "MONSTER_DROP",
+                                                    "rawName": "Jungle1",
+                                                    "itemQuantity": 125
+                                                  },
+                                                  {
+                                                    "itemName": "Bleach_Logs",
+                                                    "type": "Item",
+                                                    "subType": "LOG",
+                                                    "rawName": "BirchTree",
+                                                    "itemQuantity": 100
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "itemName": "Gold_Bar",
+                                                "type": "Item",
+                                                "subType": "BAR",
+                                                "rawName": "GoldBar",
+                                                "itemQuantity": 250
+                                              },
+                                              {
+                                                "itemName": "Distilled_Water",
+                                                "type": "Quest",
+                                                "subType": "MATERIAL",
+                                                "rawName": "PureWater",
+                                                "itemQuantity": 8
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "itemName": "Woodular_Circle",
+                                            "type": "Quest",
+                                            "subType": "MONSTER_DROP",
+                                            "rawName": "TreeInterior1b",
+                                            "itemQuantity": 3
+                                          },
+                                          {
+                                            "itemName": "Bloach",
+                                            "type": "Consumable",
+                                            "subType": "FISH",
+                                            "rawName": "Fish4",
+                                            "itemQuantity": 1400
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "itemName": "Forest_Soul",
+                                        "type": "Consumable",
+                                        "subType": "SOUL",
+                                        "rawName": "Soul1",
+                                        "itemQuantity": 7000
+                                      },
+                                      {
+                                        "itemName": "Redox_Salts",
+                                        "type": "Quest",
+                                        "subType": "REFINERY_SALTS",
+                                        "rawName": "Refinery1",
+                                        "itemQuantity": 150
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "itemName": "Black_Lense",
+                                    "type": "Quest",
+                                    "subType": "MONSTER_DROP",
+                                    "rawName": "SnowC4a",
+                                    "itemQuantity": 2
+                                  },
+                                  {
+                                    "itemName": "Spontaneity_Salts",
+                                    "type": "Quest",
+                                    "subType": "REFINERY_SALTS",
+                                    "rawName": "Refinery3",
+                                    "itemQuantity": 350
+                                  },
+                                  {
+                                    "itemName": "Dense_Water",
+                                    "type": "Quest",
+                                    "subType": "MATERIAL",
+                                    "rawName": "PureWater2",
+                                    "itemQuantity": 7
+                                  }
+                                ]
+                              },
+                              {
+                                "itemName": "Skelefish",
+                                "type": "Consumable",
+                                "subType": "FISH",
+                                "rawName": "Fish5",
+                                "itemQuantity": 110000
+                              },
+                              {
+                                "itemName": "Dioxide_Synthesis",
+                                "type": "Quest",
+                                "subType": "REFINERY_SALTS",
+                                "rawName": "Refinery4",
+                                "itemQuantity": 500
+                              }
+                            ]
+                          },
+                          {
+                            "itemName": "Voodofish",
+                            "type": "Consumable",
+                            "subType": "CRITTER",
+                            "rawName": "Critter10A",
+                            "itemQuantity": 10
+                          },
+                          {
+                            "itemName": "Starfire_Bar",
+                            "type": "Item",
+                            "subType": "BAR",
+                            "rawName": "StarfireBar",
+                            "itemQuantity": 3000
+                          },
+                          {
+                            "itemName": "Nullo_Salt",
+                            "type": "Quest",
+                            "subType": "REFINERY_SALTS",
+                            "rawName": "Refinery6",
+                            "itemQuantity": 750
+                          }
+                        ]
+                      },
+                      {
+                        "itemName": "Dandielogs",
+                        "type": "Item",
+                        "subType": "LOG",
+                        "rawName": "Tree10",
+                        "itemQuantity": 500000
+                      },
+                      {
+                        "itemName": "Hampter",
+                        "type": "Quest",
+                        "subType": "MONSTER_DROP",
+                        "rawName": "LavaA5b",
+                        "itemQuantity": 100
+                      }
+                    ]
+                  },
+                  {
+                    "itemName": "Kruk_Tooth",
+                    "type": "Quest",
+                    "subType": "MONSTER_DROP",
+                    "rawName": "KrukPart",
+                    "itemQuantity": 30
+                  },
+                  {
+                    "itemName": "Kruk_Cavity_Tooth",
+                    "type": "Quest",
+                    "subType": "MONSTER_DROP",
+                    "rawName": "KrukPart2",
+                    "itemQuantity": 4
+                  },
+                  {
+                    "itemName": "Hard_Hat",
+                    "type": "Quest",
+                    "subType": "MONSTER_DROP",
+                    "rawName": "LavaB6",
+                    "itemQuantity": 4000000
+                  }
+                ]
+              },
+              {
+                "itemName": "Ladybug",
+                "type": "Consumable",
+                "subType": "BUG",
+                "rawName": "Bug12",
+                "itemQuantity": 1000000
+              },
+              {
+                "itemName": "Leafy_Horn",
+                "type": "Quest",
+                "subType": "MONSTER_DROP",
+                "rawName": "SpiA4",
+                "itemQuantity": 4000000
+              }
+            ]
+          },
+          {
+            "itemName": "Effervescent_Logs",
+            "type": "Item",
+            "subType": "LOG",
+            "rawName": "Tree13",
+            "itemQuantity": 10000000
+          },
+          {
+            "itemName": "Godshard_Bar",
+            "type": "Item",
+            "subType": "BAR",
+            "rawName": "GodshardBar",
+            "itemQuantity": 150000
+          }
+        ]
+      },
+      {
+        "itemName": "Deepsea_Soul",
+        "type": "Consumable",
+        "subType": "SOUL",
+        "rawName": "Soul8",
+        "itemQuantity": 2000
+      },
+      {
+        "itemName": "Cracked_Shell",
+        "type": "Quest",
+        "subType": "MONSTER_DROP",
+        "rawName": "w7A4",
+        "itemQuantity": 100000
+      }
+    ]
+  },
+  "Brimstone_Aegistaff": {
+    "rawName": "EquipmentWands15",
+    "type": "Equip",
+    "subType": "WAND",
+    "itemName": "Brimstone_Aegistaff",
+    "itemQuantity": 1,
+    "materials": [
+      {
+        "itemName": "Magnifique_Godcaster",
+        "type": "Equip",
+        "subType": "WAND",
+        "rawName": "EquipmentWands13",
+        "itemQuantity": 1,
+        "materials": [
+          {
+            "itemName": "Sparky_Marble_Staff",
+            "type": "Equip",
+            "subType": "WAND",
+            "rawName": "EquipmentWands12",
+            "itemQuantity": 1,
+            "materials": [
+              {
+                "itemName": "Staff_of_the_Undead_Plague",
+                "type": "Equip",
+                "subType": "WAND",
+                "rawName": "EquipmentWands11",
+                "itemQuantity": 1,
+                "materials": [
+                  {
+                    "itemName": "Cattle_Core_Soothsayer_Staff",
+                    "type": "Equip",
+                    "subType": "WAND",
+                    "rawName": "EquipmentWands10",
+                    "itemQuantity": 1,
+                    "materials": [
+                      {
+                        "itemName": "Diabolical_Opticule",
+                        "type": "Equip",
+                        "subType": "WAND",
+                        "rawName": "EquipmentWands9",
+                        "itemQuantity": 1,
+                        "materials": [
+                          {
+                            "itemName": "Skullslip_Hallow",
+                            "type": "Equip",
+                            "subType": "WAND",
+                            "rawName": "EquipmentWands8",
+                            "itemQuantity": 1,
+                            "materials": [
+                              {
+                                "itemName": "Grey_Gatsby",
+                                "type": "Equip",
+                                "subType": "WAND",
+                                "rawName": "EquipmentWands7",
+                                "itemQuantity": 1,
+                                "materials": [
+                                  {
+                                    "itemName": "Spriggly_Storm",
+                                    "type": "Equip",
+                                    "subType": "WAND",
+                                    "rawName": "EquipmentWands3",
+                                    "itemQuantity": 1,
+                                    "materials": [
+                                      {
+                                        "itemName": "Crows_Nest",
+                                        "type": "Equip",
+                                        "subType": "WAND",
+                                        "rawName": "EquipmentWands6",
+                                        "itemQuantity": 1,
+                                        "materials": [
+                                          {
+                                            "itemName": "Starlight",
+                                            "type": "Equip",
+                                            "subType": "WAND",
+                                            "rawName": "EquipmentWands5",
+                                            "itemQuantity": 1,
+                                            "materials": [
+                                              {
+                                                "itemName": "Quarterstaff",
+                                                "type": "Equip",
+                                                "subType": "WAND",
+                                                "rawName": "EquipmentWands2",
+                                                "itemQuantity": 1,
+                                                "materials": [
+                                                  {
+                                                    "itemName": "Slime_Sludge",
+                                                    "type": "Quest",
+                                                    "subType": "MONSTER_DROP",
+                                                    "rawName": "Jungle1",
+                                                    "itemQuantity": 125
+                                                  },
+                                                  {
+                                                    "itemName": "Copper_Bar",
+                                                    "type": "Item",
+                                                    "subType": "BAR",
+                                                    "rawName": "CopperBar",
+                                                    "itemQuantity": 30
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "itemName": "Chain_Link",
+                                                "type": "Quest",
+                                                "subType": "MATERIAL",
+                                                "rawName": "CraftMat7",
+                                                "itemQuantity": 1000
+                                              },
+                                              {
+                                                "itemName": "Distilled_Water",
+                                                "type": "Quest",
+                                                "subType": "MATERIAL",
+                                                "rawName": "PureWater",
+                                                "itemQuantity": 8
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "itemName": "Golden_Plop",
+                                            "type": "Quest",
+                                            "subType": "MONSTER_DROP",
+                                            "rawName": "Sewers1b",
+                                            "itemQuantity": 3
+                                          },
+                                          {
+                                            "itemName": "Fruitfly",
+                                            "type": "Consumable",
+                                            "subType": "BUG",
+                                            "rawName": "Bug4",
+                                            "itemQuantity": 4000
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "itemName": "Tundra_Logs",
+                                        "type": "Item",
+                                        "subType": "LOG",
+                                        "rawName": "SaharanFoal",
+                                        "itemQuantity": 10000
+                                      },
+                                      {
+                                        "itemName": "Redox_Salts",
+                                        "type": "Quest",
+                                        "subType": "REFINERY_SALTS",
+                                        "rawName": "Refinery1",
+                                        "itemQuantity": 150
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "itemName": "Black_Lense",
+                                    "type": "Quest",
+                                    "subType": "MONSTER_DROP",
+                                    "rawName": "SnowC4a",
+                                    "itemQuantity": 2
+                                  },
+                                  {
+                                    "itemName": "Frigid_Soul",
+                                    "type": "Consumable",
+                                    "subType": "SOUL",
+                                    "rawName": "Soul4",
+                                    "itemQuantity": 5000
+                                  },
+                                  {
+                                    "itemName": "Dense_Water",
+                                    "type": "Quest",
+                                    "subType": "MATERIAL",
+                                    "rawName": "PureWater2",
+                                    "itemQuantity": 7
+                                  }
+                                ]
+                              },
+                              {
+                                "itemName": "Bunny",
+                                "type": "Consumable",
+                                "subType": "CRITTER",
+                                "rawName": "Critter7",
+                                "itemQuantity": 50000
+                              },
+                              {
+                                "itemName": "Dioxide_Synthesis",
+                                "type": "Quest",
+                                "subType": "REFINERY_SALTS",
+                                "rawName": "Refinery4",
+                                "itemQuantity": 500
+                              }
+                            ]
+                          },
+                          {
+                            "itemName": "Squishy_Soul",
+                            "type": "Consumable",
+                            "subType": "SOUL",
+                            "rawName": "Soul5",
+                            "itemQuantity": 15000
+                          },
+                          {
+                            "itemName": "Starfire_Bar",
+                            "type": "Item",
+                            "subType": "BAR",
+                            "rawName": "StarfireBar",
+                            "itemQuantity": 3000
+                          },
+                          {
+                            "itemName": "Nullo_Salt",
+                            "type": "Quest",
+                            "subType": "REFINERY_SALTS",
+                            "rawName": "Refinery6",
+                            "itemQuantity": 800
+                          }
+                        ]
+                      },
+                      {
+                        "itemName": "Dandielogs",
+                        "type": "Item",
+                        "subType": "LOG",
+                        "rawName": "Tree10",
+                        "itemQuantity": 500000
+                      },
+                      {
+                        "itemName": "Hampter",
+                        "type": "Quest",
+                        "subType": "MONSTER_DROP",
+                        "rawName": "LavaA5b",
+                        "itemQuantity": 100
+                      }
+                    ]
+                  },
+                  {
+                    "itemName": "Kruk_Tooth",
+                    "type": "Quest",
+                    "subType": "MONSTER_DROP",
+                    "rawName": "KrukPart",
+                    "itemQuantity": 30
+                  },
+                  {
+                    "itemName": "Kruk_Cavity_Tooth",
+                    "type": "Quest",
+                    "subType": "MONSTER_DROP",
+                    "rawName": "KrukPart2",
+                    "itemQuantity": 4
+                  },
+                  {
+                    "itemName": "Molten_Lamp",
+                    "type": "Quest",
+                    "subType": "MONSTER_DROP",
+                    "rawName": "LavaB4",
+                    "itemQuantity": 5000000
+                  }
+                ]
+              },
+              {
+                "itemName": "Ladybug",
+                "type": "Consumable",
+                "subType": "BUG",
+                "rawName": "Bug12",
+                "itemQuantity": 1000000
+              },
+              {
+                "itemName": "Wooden_Aortic_Mass",
+                "type": "Quest",
+                "subType": "MONSTER_DROP",
+                "rawName": "SpiA5",
+                "itemQuantity": 4000000
+              }
+            ]
+          },
+          {
+            "itemName": "Effervescent_Logs",
+            "type": "Item",
+            "subType": "LOG",
+            "rawName": "Tree13",
+            "itemQuantity": 10000000
+          },
+          {
+            "itemName": "Godshard_Bar",
+            "type": "Item",
+            "subType": "BAR",
+            "rawName": "GodshardBar",
+            "itemQuantity": 150000
+          }
+        ]
+      },
+      {
+        "itemName": "Deepsea_Soul",
+        "type": "Consumable",
+        "subType": "SOUL",
+        "rawName": "Soul8",
+        "itemQuantity": 2000
+      },
+      {
+        "itemName": "Scaled_Fragment",
+        "type": "Quest",
+        "subType": "MONSTER_DROP",
+        "rawName": "w7A5",
+        "itemQuantity": 100000
+      }
+    ]
+  },
+  "Brimstone_Pickaxe": {
+    "rawName": "EquipmentTools17",
+    "type": "Equip",
+    "subType": "PICKAXE",
+    "itemName": "Brimstone_Pickaxe",
+    "itemQuantity": 1,
+    "materials": [
+      {
+        "itemName": "Destroyer_of_the_Mollo_Gomme",
+        "type": "Equip",
+        "subType": "PICKAXE",
+        "rawName": "EquipmentTools15",
+        "itemQuantity": 1,
+        "materials": [
+          {
+            "itemName": "Marbiglass_Pickaxe",
+            "type": "Equip",
+            "subType": "PICKAXE",
+            "rawName": "EquipmentTools14",
+            "itemQuantity": 1,
+            "materials": [
+              {
+                "itemName": "Dreadlo_Pickolo",
+                "type": "Equip",
+                "subType": "PICKAXE",
+                "rawName": "EquipmentTools9",
+                "itemQuantity": 1,
+                "materials": [
+                  {
+                    "itemName": "Starfire_Pickaxe",
+                    "type": "Equip",
+                    "subType": "PICKAXE",
+                    "rawName": "EquipmentTools12",
+                    "itemQuantity": 1,
+                    "materials": [
+                      {
+                        "itemName": "Lustre_Pickaxe",
+                        "type": "Equip",
+                        "subType": "PICKAXE",
+                        "rawName": "EquipmentTools8",
+                        "itemQuantity": 1,
+                        "materials": [
+                          {
+                            "itemName": "Void_Imperium_Pik",
+                            "type": "Equip",
+                            "subType": "PICKAXE",
+                            "rawName": "EquipmentTools11",
+                            "itemQuantity": 1,
+                            "materials": [
+                              {
+                                "itemName": "Dementia_Pickaxe",
+                                "type": "Equip",
+                                "subType": "PICKAXE",
+                                "rawName": "EquipmentTools7",
+                                "itemQuantity": 1,
+                                "materials": [
+                                  {
+                                    "itemName": "Platinum_Pickaxe",
+                                    "type": "Equip",
+                                    "subType": "PICKAXE",
+                                    "rawName": "EquipmentTools6",
+                                    "itemQuantity": 1,
+                                    "materials": [
+                                      {
+                                        "itemName": "Gold_Pickaxe",
+                                        "type": "Equip",
+                                        "subType": "PICKAXE",
+                                        "rawName": "EquipmentTools5",
+                                        "itemQuantity": 1,
+                                        "materials": [
+                                          {
+                                            "itemName": "Iron_Pickaxe",
+                                            "type": "Equip",
+                                            "subType": "PICKAXE",
+                                            "rawName": "EquipmentTools3",
+                                            "itemQuantity": 1,
+                                            "materials": [
+                                              {
+                                                "itemName": "Iron_Ore",
+                                                "type": "Consumable",
+                                                "subType": "ORE",
+                                                "rawName": "Iron",
+                                                "itemQuantity": 100
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "itemName": "Megalodon_Tooth",
+                                            "type": "Quest",
+                                            "subType": "MONSTER_DROP",
+                                            "rawName": "DesertA2",
+                                            "itemQuantity": 2500
+                                          },
+                                          {
+                                            "itemName": "Gold_Bar",
+                                            "type": "Item",
+                                            "subType": "BAR",
+                                            "rawName": "GoldBar",
+                                            "itemQuantity": 400
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "itemName": "Platinum_Bar",
+                                        "type": "Item",
+                                        "subType": "BAR",
+                                        "rawName": "PlatBar",
+                                        "itemQuantity": 800
+                                      },
+                                      {
+                                        "itemName": "Pincer_Arm",
+                                        "type": "Quest",
+                                        "subType": "MONSTER_DROP",
+                                        "rawName": "DesertB3",
+                                        "itemQuantity": 10500
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "itemName": "Dementia_Bar",
+                                    "type": "Item",
+                                    "subType": "BAR",
+                                    "rawName": "DementiaBar",
+                                    "itemQuantity": 275
+                                  },
+                                  {
+                                    "itemName": "Moustache_Comb",
+                                    "type": "Quest",
+                                    "subType": "MONSTER_DROP",
+                                    "rawName": "SnowA3",
+                                    "itemQuantity": 15000
+                                  }
+                                ]
+                              },
+                              {
+                                "itemName": "Void_Bar",
+                                "type": "Item",
+                                "subType": "BAR",
+                                "rawName": "VoidBar",
+                                "itemQuantity": 400
+                              },
+                              {
+                                "itemName": "Dense_Water",
+                                "type": "Quest",
+                                "subType": "MATERIAL",
+                                "rawName": "PureWater2",
+                                "itemQuantity": 5
+                              }
+                            ]
+                          },
+                          {
+                            "itemName": "Lustre_Bar",
+                            "type": "Item",
+                            "subType": "BAR",
+                            "rawName": "LustreBar",
+                            "itemQuantity": 250
+                          },
+                          {
+                            "itemName": "Dioxide_Synthesis",
+                            "type": "Quest",
+                            "subType": "REFINERY_SALTS",
+                            "rawName": "Refinery4",
+                            "itemQuantity": 600
+                          }
+                        ]
+                      },
+                      {
+                        "itemName": "Starfire_Bar",
+                        "type": "Item",
+                        "subType": "BAR",
+                        "rawName": "StarfireBar",
+                        "itemQuantity": 500
+                      },
+                      {
+                        "itemName": "Pearler_Shell",
+                        "type": "Quest",
+                        "subType": "MONSTER_DROP",
+                        "rawName": "GalaxyC1b",
+                        "itemQuantity": 5
+                      }
+                    ]
+                  },
+                  {
+                    "itemName": "Dreadlo_Bar",
+                    "type": "Item",
+                    "subType": "BAR",
+                    "rawName": "DreadloBar",
+                    "itemQuantity": 600
+                  }
+                ]
+              },
+              {
+                "itemName": "Marble_Bar",
+                "type": "Item",
+                "subType": "BAR",
+                "rawName": "MarbleBar",
+                "itemQuantity": 7500
+              }
+            ]
+          },
+          {
+            "itemName": "Royal_Yolk",
+            "type": "Quest",
+            "subType": "MONSTER_DROP",
+            "rawName": "SpiD1",
+            "itemQuantity": 5000000
+          },
+          {
+            "itemName": "Godshard_Bar",
+            "type": "Item",
+            "subType": "BAR",
+            "rawName": "GodshardBar",
+            "itemQuantity": 10000
+          }
+        ]
+      },
+      {
+        "itemName": "Prehistrium_Bar",
+        "type": "Item",
+        "subType": "BAR",
+        "rawName": "PrehistriumBar",
+        "itemQuantity": 50000
+      }
+    ]
+  },
+  "Brimstone_Choppah": {
+    "rawName": "EquipmentToolsHatchet14",
+    "type": "Equip",
+    "subType": "HATCHET",
+    "itemName": "Brimstone_Choppah",
+    "itemQuantity": 1,
+    "materials": [
+      {
+        "itemName": "Annihilator_of_the_Yggdrasil",
+        "type": "Equip",
+        "subType": "HATCHET",
+        "rawName": "EquipmentToolsHatchet10",
+        "itemQuantity": 1,
+        "materials": [
+          {
+            "itemName": "Marbiglass_Hatchet",
+            "type": "Equip",
+            "subType": "HATCHET",
+            "rawName": "EquipmentToolsHatchet12",
+            "itemQuantity": 1,
+            "materials": [
+              {
+                "itemName": "Dreadlo_Hatchet",
+                "type": "Equip",
+                "subType": "HATCHET",
+                "rawName": "EquipmentToolsHatchet9",
+                "itemQuantity": 1,
+                "materials": [
+                  {
+                    "itemName": "Starfire_Hatchet",
+                    "type": "Equip",
+                    "subType": "HATCHET",
+                    "rawName": "EquipmentToolsHatchet8",
+                    "itemQuantity": 1,
+                    "materials": [
+                      {
+                        "itemName": "Lustre_Logger",
+                        "type": "Equip",
+                        "subType": "HATCHET",
+                        "rawName": "EquipmentToolsHatchet6",
+                        "itemQuantity": 1,
+                        "materials": [
+                          {
+                            "itemName": "Void_Imperium_Axe",
+                            "type": "Equip",
+                            "subType": "HATCHET",
+                            "rawName": "EquipmentToolsHatchet7",
+                            "itemQuantity": 1,
+                            "materials": [
+                              {
+                                "itemName": "Dementia_Dicer",
+                                "type": "Equip",
+                                "subType": "HATCHET",
+                                "rawName": "EquipmentToolsHatchet5",
+                                "itemQuantity": 1,
+                                "materials": [
+                                  {
+                                    "itemName": "Plat_Hatchet",
+                                    "type": "Equip",
+                                    "subType": "HATCHET",
+                                    "rawName": "EquipmentToolsHatchet4",
+                                    "itemQuantity": 1,
+                                    "materials": [
+                                      {
+                                        "itemName": "Golden_Axe",
+                                        "type": "Equip",
+                                        "subType": "HATCHET",
+                                        "rawName": "EquipmentToolsHatchet2",
+                                        "itemQuantity": 1,
+                                        "materials": [
+                                          {
+                                            "itemName": "Iron_Hatchet",
+                                            "type": "Equip",
+                                            "subType": "HATCHET",
+                                            "rawName": "EquipmentToolsHatchet1",
+                                            "itemQuantity": 1,
+                                            "materials": [
+                                              {
+                                                "itemName": "Jungle_Logs",
+                                                "type": "Item",
+                                                "subType": "LOG",
+                                                "rawName": "JungleTree",
+                                                "itemQuantity": 200
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "itemName": "Golden_Dubloon",
+                                            "type": "Quest",
+                                            "subType": "QUEST_ITEM",
+                                            "rawName": "Quest19",
+                                            "itemQuantity": 5
+                                          },
+                                          {
+                                            "itemName": "Crabby_Cakey",
+                                            "type": "Quest",
+                                            "subType": "MONSTER_DROP",
+                                            "rawName": "DesertA3",
+                                            "itemQuantity": 2000
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "itemName": "Tropilogs",
+                                        "type": "Item",
+                                        "subType": "LOG",
+                                        "rawName": "PalmTree",
+                                        "itemQuantity": 6500
+                                      },
+                                      {
+                                        "itemName": "Chain_Link",
+                                        "type": "Quest",
+                                        "subType": "MATERIAL",
+                                        "rawName": "CraftMat7",
+                                        "itemQuantity": 5000
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "itemName": "Tundra_Logs",
+                                    "type": "Item",
+                                    "subType": "LOG",
+                                    "rawName": "SaharanFoal",
+                                    "itemQuantity": 15000
+                                  },
+                                  {
+                                    "itemName": "Redox_Salts",
+                                    "type": "Quest",
+                                    "subType": "REFINERY_SALTS",
+                                    "rawName": "Refinery1",
+                                    "itemQuantity": 50
+                                  }
+                                ]
+                              },
+                              {
+                                "itemName": "Wispy_Lumber",
+                                "type": "Item",
+                                "subType": "LOG",
+                                "rawName": "Tree7",
+                                "itemQuantity": 50000
+                              },
+                              {
+                                "itemName": "Dense_Water",
+                                "type": "Quest",
+                                "subType": "MATERIAL",
+                                "rawName": "PureWater2",
+                                "itemQuantity": 5
+                              }
+                            ]
+                          },
+                          {
+                            "itemName": "Alien_Hive_Chunk",
+                            "type": "Item",
+                            "subType": "LOG",
+                            "rawName": "AlienTree",
+                            "itemQuantity": 110000
+                          },
+                          {
+                            "itemName": "Dioxide_Synthesis",
+                            "type": "Quest",
+                            "subType": "REFINERY_SALTS",
+                            "rawName": "Refinery4",
+                            "itemQuantity": 600
+                          }
+                        ]
+                      },
+                      {
+                        "itemName": "Cubed_Logs",
+                        "type": "Item",
+                        "subType": "LOG",
+                        "rawName": "Tree8",
+                        "itemQuantity": 100000
+                      },
+                      {
+                        "itemName": "Pearler_Shell",
+                        "type": "Quest",
+                        "subType": "MONSTER_DROP",
+                        "rawName": "GalaxyC1b",
+                        "itemQuantity": 5
+                      }
+                    ]
+                  },
+                  {
+                    "itemName": "Maple_Logs",
+                    "type": "Item",
+                    "subType": "LOG",
+                    "rawName": "Tree9",
+                    "itemQuantity": 250000
+                  }
+                ]
+              },
+              {
+                "itemName": "Willow_Logs",
+                "type": "Item",
+                "subType": "LOG",
+                "rawName": "Tree11",
+                "itemQuantity": 3000000
+              }
+            ]
+          },
+          {
+            "itemName": "Royal_Fabric",
+            "type": "Quest",
+            "subType": "MONSTER_DROP",
+            "rawName": "SpiD2",
+            "itemQuantity": 10000000
+          },
+          {
+            "itemName": "Effervescent_Logs",
+            "type": "Item",
+            "subType": "LOG",
+            "rawName": "Tree13",
+            "itemQuantity": 10000000
+          },
+          {
+            "itemName": "Godshard_Bar",
+            "type": "Item",
+            "subType": "BAR",
+            "rawName": "GodshardBar",
+            "itemQuantity": 30000
+          }
+        ]
+      },
+      {
+        "itemName": "Seaweed_Logs",
+        "type": "Item",
+        "subType": "LOG",
+        "rawName": "Tree14",
+        "itemQuantity": 3000000
+      }
+    ]
+  },
+  "Brimstone_Rod": {
+    "rawName": "FishingRod14",
+    "type": "Equip",
+    "subType": "FISHING_ROD",
+    "itemName": "Brimstone_Rod",
+    "itemQuantity": 1,
+    "materials": [
+      {
+        "itemName": "Angler_of_the_Iliunne",
+        "type": "Equip",
+        "subType": "FISHING_ROD",
+        "rawName": "FishingRod12",
+        "itemQuantity": 1,
+        "materials": [
+          {
+            "itemName": "Marbiglass_Rod",
+            "type": "Equip",
+            "subType": "FISHING_ROD",
+            "rawName": "FishingRod11",
+            "itemQuantity": 1,
+            "materials": [
+              {
+                "itemName": "Dreadlo_Rod",
+                "type": "Equip",
+                "subType": "FISHING_ROD",
+                "rawName": "FishingRod10",
+                "itemQuantity": 1,
+                "materials": [
+                  {
+                    "itemName": "Starfire_Rod",
+                    "type": "Equip",
+                    "subType": "FISHING_ROD",
+                    "rawName": "FishingRod9",
+                    "itemQuantity": 1,
+                    "materials": [
+                      {
+                        "itemName": "Manta_Ray",
+                        "type": "Consumable",
+                        "subType": "FISH",
+                        "rawName": "Fish7",
+                        "itemQuantity": 40000
+                      },
+                      {
+                        "itemName": "Pearler_Shell",
+                        "type": "Quest",
+                        "subType": "MONSTER_DROP",
+                        "rawName": "GalaxyC1b",
+                        "itemQuantity": 5
+                      },
+                      {
+                        "itemName": "Lustre_Rod",
+                        "type": "Equip",
+                        "subType": "FISHING_ROD",
+                        "rawName": "FishingRod8",
+                        "itemQuantity": 1,
+                        "materials": [
+                          {
+                            "itemName": "Skelefish",
+                            "type": "Consumable",
+                            "subType": "FISH",
+                            "rawName": "Fish5",
+                            "itemQuantity": 90000
+                          },
+                          {
+                            "itemName": "Void_Imperium_Rod",
+                            "type": "Equip",
+                            "subType": "FISHING_ROD",
+                            "rawName": "FishingRod7",
+                            "itemQuantity": 1,
+                            "materials": [
+                              {
+                                "itemName": "Spontaneity_Salts",
+                                "type": "Quest",
+                                "subType": "REFINERY_SALTS",
+                                "rawName": "Refinery3",
+                                "itemQuantity": 200
+                              },
+                              {
+                                "itemName": "Minervowl",
+                                "type": "Consumable",
+                                "subType": "CRITTER",
+                                "rawName": "Critter5A",
+                                "itemQuantity": 3
+                              },
+                              {
+                                "itemName": "Dementia_Rod_for_Fishing",
+                                "type": "Equip",
+                                "subType": "FISHING_ROD",
+                                "rawName": "FishingRod6",
+                                "itemQuantity": 1,
+                                "materials": [
+                                  {
+                                    "itemName": "Dementia_Bar",
+                                    "type": "Item",
+                                    "subType": "BAR",
+                                    "rawName": "DementiaBar",
+                                    "itemQuantity": 300
+                                  },
+                                  {
+                                    "itemName": "Redox_Salts",
+                                    "type": "Quest",
+                                    "subType": "REFINERY_SALTS",
+                                    "rawName": "Refinery1",
+                                    "itemQuantity": 50
+                                  },
+                                  {
+                                    "itemName": "Plat_Fishing_Rod",
+                                    "type": "Equip",
+                                    "subType": "FISHING_ROD",
+                                    "rawName": "FishingRod5",
+                                    "itemQuantity": 1,
+                                    "materials": [
+                                      {
+                                        "itemName": "Bloach",
+                                        "type": "Consumable",
+                                        "subType": "FISH",
+                                        "rawName": "Fish4",
+                                        "itemQuantity": 2000
+                                      },
+                                      {
+                                        "itemName": "Platinum_Bar",
+                                        "type": "Item",
+                                        "subType": "BAR",
+                                        "rawName": "PlatBar",
+                                        "itemQuantity": 800
+                                      },
+                                      {
+                                        "itemName": "Gold_Fishing_Rod",
+                                        "type": "Equip",
+                                        "subType": "FISHING_ROD",
+                                        "rawName": "FishingRod4",
+                                        "itemQuantity": 1,
+                                        "materials": [
+                                          {
+                                            "itemName": "Hermit_Can",
+                                            "type": "Consumable",
+                                            "subType": "FISH",
+                                            "rawName": "Fish2",
+                                            "itemQuantity": 2500
+                                          },
+                                          {
+                                            "itemName": "Leather_Hide",
+                                            "type": "Quest",
+                                            "subType": "MATERIAL",
+                                            "rawName": "CraftMat9",
+                                            "itemQuantity": 1000
+                                          },
+                                          {
+                                            "itemName": "Iron_Fishing_Rod",
+                                            "type": "Equip",
+                                            "subType": "FISHING_ROD",
+                                            "rawName": "FishingRod3",
+                                            "itemQuantity": 1,
+                                            "materials": [
+                                              {
+                                                "itemName": "Iron_Bar",
+                                                "type": "Item",
+                                                "subType": "BAR",
+                                                "rawName": "IronBar",
+                                                "itemQuantity": 300
+                                              },
+                                              {
+                                                "itemName": "Hermit_Can",
+                                                "type": "Consumable",
+                                                "subType": "FISH",
+                                                "rawName": "Fish2",
+                                                "itemQuantity": 650
+                                              },
+                                              {
+                                                "itemName": "Distilled_Water",
+                                                "type": "Quest",
+                                                "subType": "MATERIAL",
+                                                "rawName": "PureWater",
+                                                "itemQuantity": 3
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "itemName": "Dense_Water",
+                                "type": "Quest",
+                                "subType": "MATERIAL",
+                                "rawName": "PureWater2",
+                                "itemQuantity": 5
+                              }
+                            ]
+                          },
+                          {
+                            "itemName": "Dioxide_Synthesis",
+                            "type": "Quest",
+                            "subType": "REFINERY_SALTS",
+                            "rawName": "Refinery4",
+                            "itemQuantity": 750
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "itemName": "Kraken",
+                    "type": "Consumable",
+                    "subType": "FISH",
+                    "rawName": "Fish8",
+                    "itemQuantity": 250000
+                  }
+                ]
+              },
+              {
+                "itemName": "Icefish",
+                "type": "Consumable",
+                "subType": "FISH",
+                "rawName": "Fish9",
+                "itemQuantity": 2000000
+              }
+            ]
+          },
+          {
+            "itemName": "Jumbo_Shrimp",
+            "type": "Consumable",
+            "subType": "FISH",
+            "rawName": "Fish11",
+            "itemQuantity": 5000000
+          },
+          {
+            "itemName": "Godshard_Bar",
+            "type": "Item",
+            "subType": "BAR",
+            "rawName": "GodshardBar",
+            "itemQuantity": 30000
+          }
+        ]
+      },
+      {
+        "itemName": "Caulifish",
+        "type": "Consumable",
+        "subType": "FISH",
+        "rawName": "Fish12",
+        "itemQuantity": 100000000
+      }
+    ]
+  },
+  "Brimstone_Netting": {
+    "rawName": "CatchingNet14",
+    "type": "Equip",
+    "subType": "BUG_CATCHING_NET",
+    "itemName": "Brimstone_Netting",
+    "itemQuantity": 1,
+    "materials": [
+      {
+        "itemName": "Wrangler_of_the_Qoxzul",
+        "type": "Equip",
+        "subType": "BUG_CATCHING_NET",
+        "rawName": "CatchingNet12",
+        "itemQuantity": 1,
+        "materials": [
+          {
+            "itemName": "Marbiglass_Netting",
+            "type": "Equip",
+            "subType": "BUG_CATCHING_NET",
+            "rawName": "CatchingNet11",
+            "itemQuantity": 1,
+            "materials": [
+              {
+                "itemName": "Dreadlo_Matted_Netting",
+                "type": "Equip",
+                "subType": "BUG_CATCHING_NET",
+                "rawName": "CatchingNet10",
+                "itemQuantity": 1,
+                "materials": [
+                  {
+                    "itemName": "Starfire_Trim_Netting",
+                    "type": "Equip",
+                    "subType": "BUG_CATCHING_NET",
+                    "rawName": "CatchingNet9",
+                    "itemQuantity": 1,
+                    "materials": [
+                      {
+                        "itemName": "Fairy",
+                        "type": "Consumable",
+                        "subType": "BUG",
+                        "rawName": "Bug8",
+                        "itemQuantity": 100000
+                      },
+                      {
+                        "itemName": "Pearler_Shell",
+                        "type": "Quest",
+                        "subType": "MONSTER_DROP",
+                        "rawName": "GalaxyC1b",
+                        "itemQuantity": 5
+                      },
+                      {
+                        "itemName": "Lustre_Netting",
+                        "type": "Equip",
+                        "subType": "BUG_CATCHING_NET",
+                        "rawName": "CatchingNet8",
+                        "itemQuantity": 1,
+                        "materials": [
+                          {
+                            "itemName": "Worker_Bee",
+                            "type": "Consumable",
+                            "subType": "BUG",
+                            "rawName": "Bug7",
+                            "itemQuantity": 130000
+                          },
+                          {
+                            "itemName": "Void_Imperium_Net",
+                            "type": "Equip",
+                            "subType": "BUG_CATCHING_NET",
+                            "rawName": "CatchingNet7",
+                            "itemQuantity": 1,
+                            "materials": [
+                              {
+                                "itemName": "Flycicle",
+                                "type": "Consumable",
+                                "subType": "BUG",
+                                "rawName": "Bug6",
+                                "itemQuantity": 50000
+                              },
+                              {
+                                "itemName": "Dementia_Net",
+                                "type": "Equip",
+                                "subType": "BUG_CATCHING_NET",
+                                "rawName": "CatchingNet6",
+                                "itemQuantity": 1,
+                                "materials": [
+                                  {
+                                    "itemName": "Mosquisnow",
+                                    "type": "Consumable",
+                                    "subType": "BUG",
+                                    "rawName": "Bug5",
+                                    "itemQuantity": 15000
+                                  },
+                                  {
+                                    "itemName": "Redox_Salts",
+                                    "type": "Quest",
+                                    "subType": "REFINERY_SALTS",
+                                    "rawName": "Refinery1",
+                                    "itemQuantity": 50
+                                  },
+                                  {
+                                    "itemName": "Platinet",
+                                    "type": "Equip",
+                                    "subType": "BUG_CATCHING_NET",
+                                    "rawName": "CatchingNet5",
+                                    "itemQuantity": 1,
+                                    "materials": [
+                                      {
+                                        "itemName": "Fruitfly",
+                                        "type": "Consumable",
+                                        "subType": "BUG",
+                                        "rawName": "Bug4",
+                                        "itemQuantity": 7000
+                                      },
+                                      {
+                                        "itemName": "Platinum_Ore",
+                                        "type": "Consumable",
+                                        "subType": "ORE",
+                                        "rawName": "Plat",
+                                        "itemQuantity": 3000
+                                      },
+                                      {
+                                        "itemName": "Golden_Net",
+                                        "type": "Equip",
+                                        "subType": "BUG_CATCHING_NET",
+                                        "rawName": "CatchingNet4",
+                                        "itemQuantity": 1,
+                                        "materials": [
+                                          {
+                                            "itemName": "Golden_Dubloon",
+                                            "type": "Quest",
+                                            "subType": "QUEST_ITEM",
+                                            "rawName": "Quest19",
+                                            "itemQuantity": 5
+                                          },
+                                          {
+                                            "itemName": "Butterfly",
+                                            "type": "Consumable",
+                                            "subType": "BUG",
+                                            "rawName": "Bug2",
+                                            "itemQuantity": 2500
+                                          },
+                                          {
+                                            "itemName": "Reinforced_Net",
+                                            "type": "Equip",
+                                            "subType": "BUG_CATCHING_NET",
+                                            "rawName": "CatchingNet3",
+                                            "itemQuantity": 1,
+                                            "materials": [
+                                              {
+                                                "itemName": "Forest_Fibres",
+                                                "type": "Item",
+                                                "subType": "LOG",
+                                                "rawName": "ForestTree",
+                                                "itemQuantity": 800
+                                              },
+                                              {
+                                                "itemName": "Butterfly",
+                                                "type": "Consumable",
+                                                "subType": "BUG",
+                                                "rawName": "Bug2",
+                                                "itemQuantity": 850
+                                              },
+                                              {
+                                                "itemName": "Distilled_Water",
+                                                "type": "Quest",
+                                                "subType": "MATERIAL",
+                                                "rawName": "PureWater",
+                                                "itemQuantity": 3
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "itemName": "Dense_Water",
+                                "type": "Quest",
+                                "subType": "MATERIAL",
+                                "rawName": "PureWater2",
+                                "itemQuantity": 5
+                              }
+                            ]
+                          },
+                          {
+                            "itemName": "Dioxide_Synthesis",
+                            "type": "Quest",
+                            "subType": "REFINERY_SALTS",
+                            "rawName": "Refinery4",
+                            "itemQuantity": 750
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "itemName": "Scarab",
+                    "type": "Consumable",
+                    "subType": "BUG",
+                    "rawName": "Bug9",
+                    "itemQuantity": 250000
+                  }
+                ]
+              },
+              {
+                "itemName": "Dream_Particulate",
+                "type": "Consumable",
+                "subType": "BUG",
+                "rawName": "Bug11",
+                "itemQuantity": 2000000
+              }
+            ]
+          },
+          {
+            "itemName": "Firefly",
+            "type": "Consumable",
+            "subType": "BUG",
+            "rawName": "Bug13",
+            "itemQuantity": 5000000
+          },
+          {
+            "itemName": "Godshard_Bar",
+            "type": "Item",
+            "subType": "BAR",
+            "rawName": "GodshardBar",
+            "itemQuantity": 40000
+          }
+        ]
+      },
+      {
+        "itemName": "Litterbug",
+        "type": "Consumable",
+        "subType": "BUG",
+        "rawName": "Bug15",
+        "itemQuantity": 20000000
+      }
+    ]
+  },
+  "Brimstone_Traps": {
+    "rawName": "TrapBoxSet12",
+    "type": "Equip",
+    "subType": "TRAP_BOX_SET",
+    "itemName": "Brimstone_Traps",
+    "itemQuantity": 1,
+    "materials": [
+      {
+        "itemName": "Containment_of_the_Zrgyios",
+        "type": "Equip",
+        "subType": "TRAP_BOX_SET",
+        "rawName": "TrapBoxSet10",
+        "itemQuantity": 1,
+        "materials": [
+          {
+            "itemName": "Forbidden_Traps",
+            "type": "Equip",
+            "subType": "TRAP_BOX_SET",
+            "rawName": "TrapBoxSet9",
+            "itemQuantity": 1,
+            "materials": [
+              {
+                "itemName": "Egalitarian_Traps",
+                "type": "Equip",
+                "subType": "TRAP_BOX_SET",
+                "rawName": "TrapBoxSet8",
+                "itemQuantity": 1,
+                "materials": [
+                  {
+                    "itemName": "Royal_Traps",
+                    "type": "Equip",
+                    "subType": "TRAP_BOX_SET",
+                    "rawName": "TrapBoxSet7",
+                    "itemQuantity": 1,
+                    "materials": [
+                      {
+                        "itemName": "Blobfish",
+                        "type": "Consumable",
+                        "subType": "CRITTER",
+                        "rawName": "Critter10",
+                        "itemQuantity": 100000
+                      },
+                      {
+                        "itemName": "Meaty_Traps",
+                        "type": "Equip",
+                        "subType": "TRAP_BOX_SET",
+                        "rawName": "TrapBoxSet6",
+                        "itemQuantity": 1,
+                        "materials": [
+                          {
+                            "itemName": "Jade_Scarab",
+                            "type": "Consumable",
+                            "subType": "CRITTER",
+                            "rawName": "Critter8A",
+                            "itemQuantity": 10
+                          },
+                          {
+                            "itemName": "Steel_Traps",
+                            "type": "Equip",
+                            "subType": "TRAP_BOX_SET",
+                            "rawName": "TrapBoxSet5",
+                            "itemQuantity": 1,
+                            "materials": [
+                              {
+                                "itemName": "Eternal_Lord_of_The_Undying_Ember",
+                                "type": "Consumable",
+                                "subType": "CRITTER",
+                                "rawName": "Critter6A",
+                                "itemQuantity": 6
+                              },
+                              {
+                                "itemName": "Natural_Traps",
+                                "type": "Equip",
+                                "subType": "TRAP_BOX_SET",
+                                "rawName": "TrapBoxSet4",
+                                "itemQuantity": 1,
+                                "materials": [
+                                  {
+                                    "itemName": "Nakeo_Moleo",
+                                    "type": "Consumable",
+                                    "subType": "CRITTER",
+                                    "rawName": "Critter4A",
+                                    "itemQuantity": 5
+                                  },
+                                  {
+                                    "itemName": "Redox_Salts",
+                                    "type": "Quest",
+                                    "subType": "REFINERY_SALTS",
+                                    "rawName": "Refinery1",
+                                    "itemQuantity": 50
+                                  },
+                                  {
+                                    "itemName": "Wooden_Traps",
+                                    "type": "Equip",
+                                    "subType": "TRAP_BOX_SET",
+                                    "rawName": "TrapBoxSet3",
+                                    "itemQuantity": 1,
+                                    "materials": [
+                                      {
+                                        "itemName": "Mutant_Crabbo",
+                                        "type": "Consumable",
+                                        "subType": "CRITTER",
+                                        "rawName": "Critter2A",
+                                        "itemQuantity": 2
+                                      },
+                                      {
+                                        "itemName": "Redox_Salts",
+                                        "type": "Quest",
+                                        "subType": "REFINERY_SALTS",
+                                        "rawName": "Refinery1",
+                                        "itemQuantity": 20
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "itemName": "Dense_Water",
+                                "type": "Quest",
+                                "subType": "MATERIAL",
+                                "rawName": "PureWater2",
+                                "itemQuantity": 5
+                              }
+                            ]
+                          },
+                          {
+                            "itemName": "Dioxide_Synthesis",
+                            "type": "Quest",
+                            "subType": "REFINERY_SALTS",
+                            "rawName": "Refinery4",
+                            "itemQuantity": 1000
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "itemName": "Voodofish",
+                    "type": "Consumable",
+                    "subType": "CRITTER",
+                    "rawName": "Critter10A",
+                    "itemQuantity": 100
+                  },
+                  {
+                    "itemName": "Nullo_Salt",
+                    "type": "Quest",
+                    "subType": "REFINERY_SALTS",
+                    "rawName": "Refinery6",
+                    "itemQuantity": 10000
+                  }
+                ]
+              },
+              {
+                "itemName": "Minervowl",
+                "type": "Consumable",
+                "subType": "CRITTER",
+                "rawName": "Critter5A",
+                "itemQuantity": 1000
+              },
+              {
+                "itemName": "Explosive_Salts",
+                "type": "Quest",
+                "subType": "REFINERY_SALTS",
+                "rawName": "Refinery2",
+                "itemQuantity": 250000
+              }
+            ]
+          },
+          {
+            "itemName": "Mutant_Crabbo",
+            "type": "Consumable",
+            "subType": "CRITTER",
+            "rawName": "Critter2A",
+            "itemQuantity": 25000
+          },
+          {
+            "itemName": "Godshard_Bar",
+            "type": "Item",
+            "subType": "BAR",
+            "rawName": "GodshardBar",
+            "itemQuantity": 50000
+          }
+        ]
+      },
+      {
+        "itemName": "Voodofish",
+        "type": "Consumable",
+        "subType": "CRITTER",
+        "rawName": "Critter10A",
+        "itemQuantity": 1000
+      },
+      {
+        "itemName": "Purple_Salt",
+        "type": "Quest",
+        "subType": "REFINERY_SALTS",
+        "rawName": "Refinery5",
+        "itemQuantity": 10000
+      }
+    ]
+  },
+  "Brimstone_Skull": {
+    "rawName": "WorshipSkull13",
+    "type": "Equip",
+    "subType": "WORSHIP_SKULL",
+    "itemName": "Brimstone_Skull",
+    "itemQuantity": 1,
+    "materials": [
+      {
+        "itemName": "Crystal_Skull_of_Esquire_Vnoze",
+        "type": "Equip",
+        "subType": "WORSHIP_SKULL",
+        "rawName": "WorshipSkull11",
+        "itemQuantity": 1,
+        "materials": [
+          {
+            "itemName": "Cultist_Skull",
+            "type": "Equip",
+            "subType": "WORSHIP_SKULL",
+            "rawName": "WorshipSkull10",
+            "itemQuantity": 1,
+            "materials": [
+              {
+                "itemName": "Dreadnaught_Skull",
+                "type": "Equip",
+                "subType": "WORSHIP_SKULL",
+                "rawName": "WorshipSkull9",
+                "itemQuantity": 1,
+                "materials": [
+                  {
+                    "itemName": "Slush_Skull",
+                    "type": "Equip",
+                    "subType": "WORSHIP_SKULL",
+                    "rawName": "WorshipSkull8",
+                    "itemQuantity": 1
+                  },
+                  {
+                    "itemName": "Luciferian_Skull",
+                    "type": "Equip",
+                    "subType": "WORSHIP_SKULL",
+                    "rawName": "WorshipSkull7",
+                    "itemQuantity": 1,
+                    "materials": [
+                      {
+                        "itemName": "Squishy_Soul",
+                        "type": "Consumable",
+                        "subType": "SOUL",
+                        "rawName": "Soul5",
+                        "itemQuantity": 60000
+                      },
+                      {
+                        "itemName": "Glauss_Skull",
+                        "type": "Equip",
+                        "subType": "WORSHIP_SKULL",
+                        "rawName": "WorshipSkull6",
+                        "itemQuantity": 1,
+                        "materials": [
+                          {
+                            "itemName": "Frigid_Soul",
+                            "type": "Consumable",
+                            "subType": "SOUL",
+                            "rawName": "Soul4",
+                            "itemQuantity": 40000
+                          },
+                          {
+                            "itemName": "Manifested_Skull",
+                            "type": "Equip",
+                            "subType": "WORSHIP_SKULL",
+                            "rawName": "WorshipSkull5",
+                            "itemQuantity": 1,
+                            "materials": [
+                              {
+                                "itemName": "Frigid_Soul",
+                                "type": "Consumable",
+                                "subType": "SOUL",
+                                "rawName": "Soul4",
+                                "itemQuantity": 8000
+                              },
+                              {
+                                "itemName": "Prickle_Skull",
+                                "type": "Equip",
+                                "subType": "WORSHIP_SKULL",
+                                "rawName": "WorshipSkull4",
+                                "itemQuantity": 1,
+                                "materials": [
+                                  {
+                                    "itemName": "Rooted_Soul",
+                                    "type": "Consumable",
+                                    "subType": "SOUL",
+                                    "rawName": "Soul3",
+                                    "itemQuantity": 7000
+                                  },
+                                  {
+                                    "itemName": "Redox_Salts",
+                                    "type": "Quest",
+                                    "subType": "REFINERY_SALTS",
+                                    "rawName": "Refinery1",
+                                    "itemQuantity": 50
+                                  },
+                                  {
+                                    "itemName": "Horned_Skull",
+                                    "type": "Equip",
+                                    "subType": "WORSHIP_SKULL",
+                                    "rawName": "WorshipSkull3",
+                                    "itemQuantity": 1,
+                                    "materials": [
+                                      {
+                                        "itemName": "Dune_Soul",
+                                        "type": "Consumable",
+                                        "subType": "SOUL",
+                                        "rawName": "Soul2",
+                                        "itemQuantity": 1200
+                                      },
+                                      {
+                                        "itemName": "Redox_Salts",
+                                        "type": "Quest",
+                                        "subType": "REFINERY_SALTS",
+                                        "rawName": "Refinery1",
+                                        "itemQuantity": 25
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "itemName": "Dense_Water",
+                                "type": "Quest",
+                                "subType": "MATERIAL",
+                                "rawName": "PureWater2",
+                                "itemQuantity": 5
+                              }
+                            ]
+                          },
+                          {
+                            "itemName": "Dioxide_Synthesis",
+                            "type": "Quest",
+                            "subType": "REFINERY_SALTS",
+                            "rawName": "Refinery4",
+                            "itemQuantity": 1000
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "itemName": "Oozie_Soul",
+                    "type": "Consumable",
+                    "subType": "SOUL",
+                    "rawName": "Soul6",
+                    "itemQuantity": 125000
+                  },
+                  {
+                    "itemName": "Nullo_Salt",
+                    "type": "Quest",
+                    "subType": "REFINERY_SALTS",
+                    "rawName": "Refinery6",
+                    "itemQuantity": 10000
+                  }
+                ]
+              },
+              {
+                "itemName": "Oozie_Soul",
+                "type": "Consumable",
+                "subType": "SOUL",
+                "rawName": "Soul6",
+                "itemQuantity": 3000000
+              },
+              {
+                "itemName": "Spontaneity_Salts",
+                "type": "Quest",
+                "subType": "REFINERY_SALTS",
+                "rawName": "Refinery3",
+                "itemQuantity": 125000
+              }
+            ]
+          },
+          {
+            "itemName": "Breezy_Soul",
+            "type": "Consumable",
+            "subType": "SOUL",
+            "rawName": "Soul7",
+            "itemQuantity": 5000000
+          },
+          {
+            "itemName": "Godshard_Bar",
+            "type": "Item",
+            "subType": "BAR",
+            "rawName": "GodshardBar",
+            "itemQuantity": 50000
+          }
+        ]
+      },
+      {
+        "itemName": "Deepsea_Soul",
+        "type": "Consumable",
+        "subType": "SOUL",
+        "rawName": "Soul8",
+        "itemQuantity": 50000
+      },
+      {
+        "itemName": "Nullo_Salt",
+        "type": "Quest",
+        "subType": "REFINERY_SALTS",
+        "rawName": "Refinery6",
+        "itemQuantity": 5000
+      }
+    ]
+  },
+  "Anvil_Tab_8": {
+    "rawName": "EquipmentSmithingTabs8",
+    "type": "Quest",
+    "subType": "ANVIL_EXPANSION",
+    "itemName": "Anvil_Tab_8",
+    "itemQuantity": 1,
+    "materials": [
+      {
+        "itemName": "Persephones_Bouquet",
+        "type": "Equip",
+        "subType": "PENDANT",
+        "rawName": "EquipmentPendant23",
+        "itemQuantity": 1
+      },
+      {
+        "itemName": "Spiritlord_Horn_Chain",
+        "type": "Equip",
+        "subType": "KEYCHAIN",
+        "rawName": "EquipmentKeychain29",
+        "itemQuantity": 1
+      },
+      {
+        "itemName": "Royal_Fabric",
+        "type": "Quest",
+        "subType": "MONSTER_DROP",
+        "rawName": "SpiD2",
+        "itemQuantity": 10000000
+      },
+      {
+        "itemName": "Dark_Lantern",
+        "type": "Quest",
+        "subType": "MONSTER_DROP",
+        "rawName": "SpiB2b",
+        "itemQuantity": 50
+      }
+    ]
+  },
   "Cedar_Pendant": {
     "itemName": "Cedar_Pendant",
     "type": "Equip",

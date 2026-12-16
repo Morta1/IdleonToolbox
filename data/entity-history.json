@@ -7986,24 +7986,68 @@
     {
       "v": "2.3.525",
       "t": "added"
+    },
+    {
+      "v": "2.3.562",
+      "t": "changed",
+      "fields": [
+        {
+          "field": "MoveSPEED",
+          "from": 4,
+          "to": 5
+        }
+      ]
     }
   ],
   "monsters/r0b": [
     {
       "v": "2.3.525",
       "t": "added"
+    },
+    {
+      "v": "2.3.562",
+      "t": "changed",
+      "fields": [
+        {
+          "field": "MoveSPEED",
+          "from": 4,
+          "to": 5
+        }
+      ]
     }
   ],
   "monsters/r0c": [
     {
       "v": "2.3.525",
       "t": "added"
+    },
+    {
+      "v": "2.3.562",
+      "t": "changed",
+      "fields": [
+        {
+          "field": "MoveSPEED",
+          "from": 3,
+          "to": 4
+        }
+      ]
     }
   ],
   "monsters/r0d": [
     {
       "v": "2.3.525",
       "t": "added"
+    },
+    {
+      "v": "2.3.562",
+      "t": "changed",
+      "fields": [
+        {
+          "field": "MoveSPEED",
+          "from": 3,
+          "to": 4
+        }
+      ]
     }
   ],
   "companions/0": [
@@ -9169,6 +9213,707 @@
   "bundles/ban_o": [
     {
       "v": "2.3.561",
+      "t": "added"
+    }
+  ],
+  "items/Ore1": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore2": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore3": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore4": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore5": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore6": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore7": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore8": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore9": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore10": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore11": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore12": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore13": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore14": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore1Bar": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore2Bar": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore3Bar": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore4Bar": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore5Bar": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore6Bar": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore7Bar": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore8Bar": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore9Bar": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore10Bar": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore11Bar": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore12Bar": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore13Bar": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Ore14Bar": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/EquipmentHats123": [
+    {
+      "v": "2.3.562",
+      "t": "changed",
+      "fields": [
+        {
+          "field": "Weapon_Power",
+          "from": 32,
+          "to": 50
+        },
+        {
+          "field": "STR",
+          "from": 140,
+          "to": 210
+        },
+        {
+          "field": "AGI",
+          "from": 140,
+          "to": 210
+        },
+        {
+          "field": "WIS",
+          "from": 140,
+          "to": 210
+        },
+        {
+          "field": "LUK",
+          "from": 140,
+          "to": 210
+        },
+        {
+          "field": "Defence",
+          "from": 450,
+          "to": 600
+        },
+        {
+          "field": "UQ1txt",
+          "from": "%_ALL_AFK_GAIN",
+          "to": "%_DROP_RATE"
+        },
+        {
+          "field": "UQ1val",
+          "from": 25,
+          "to": 70
+        },
+        {
+          "field": "UQ2val",
+          "from": 30,
+          "to": 50
+        }
+      ]
+    }
+  ],
+  "items/EquipmentPunching13": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/EquipmentSword11": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/EquipmentBows16": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/EquipmentWands15": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/EquipmentShirts42": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/EquipmentPants33": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/EquipmentShoes42": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/EquipmentCape24": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/EquipmentTools17": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/EquipmentToolsHatchet14": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/FishingRod14": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/CatchingNet14": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/TrapBoxSet12": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/WorshipSkull13": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/EquipmentSmithingTabs8": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/Quest121": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/EquipmentNametag45": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/EquipmentNametagReplica45": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/EquipmentHats152": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/CardsK1": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/CardsK2": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/CardsK3": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/CardsK4": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/CardsK5": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/CardsK6": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/CardsK7": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/CardsK8": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/CardsK9": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/CardsK10": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/CardsK11": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/CardsK12": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/CardsK13": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/CardsK14": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "monsters/OM1": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "monsters/Ore1": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "monsters/Ore2": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "monsters/Ore3": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "monsters/Ore4": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "monsters/Ore5": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "monsters/Ore6": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "monsters/Ore7": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "monsters/Ore8": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "monsters/Ore9": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "monsters/Ore10": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "monsters/Ore11": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "monsters/Ore12": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "monsters/Ore13": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "monsters/Ore14": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "companions/179": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "crafts/undefined": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "crafts/Brimstone_Armament": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "crafts/Brimstone_Stronguards": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "crafts/Brimstone_Battleboots": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "crafts/Brimstone_Bruisers_": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "crafts/Brimstone_Warraxe": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "crafts/Brimstone_Launcher": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "crafts/Brimstone_Aegistaff": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "crafts/Brimstone_Pickaxe": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "crafts/Brimstone_Choppah": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "crafts/Brimstone_Rod": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "crafts/Brimstone_Netting": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "crafts/Brimstone_Traps": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "crafts/Brimstone_Skull": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "crafts/Anvil_Tab_8": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "cards/Ore1": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "cards/Ore2": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "cards/Ore3": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "cards/Ore4": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "cards/Ore5": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "cards/Ore6": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "cards/Ore7": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "cards/Ore8": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "cards/Ore9": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "cards/Ore10": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "cards/Ore11": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "cards/Ore12": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "cards/Ore13": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "cards/Ore14": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "bundles/ban_p": [
+    {
+      "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "bundles/ban_q": [
+    {
+      "v": "2.3.562",
       "t": "added"
     }
   ]

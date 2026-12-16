@@ -1,3 +1,5 @@
+import { CELESTIAL_BONUS, getCelestialSkullBonus } from '@parsers/world-3/celestialSkulls';
+import { getOreMuncherBonus } from '@parsers/world-1/oreMunchers';
 import { gameFill, notateNumber } from '@utility/helpers';
 import {
   mapEnemiesArray,
@@ -702,6 +704,8 @@ function getResearchEXPmulti(account: any, research: any, characters: any) {
   // game: 25 * Breeding("PetArenaCrucBonus", "0", 2, 0) + 35 * Breeding("PetArenaCrucBonus", "0", 8, 0)
   const crucibleBonus = 25 * getPetArenaCrucBonus(account, 2) + 35 * getPetArenaCrucBonus(account, 8);
   const masteryBonus = 10 * getResearchMastery(account, 0) + 15 * getResearchMastery(account, 3);
+  const muncherBonus = getOreMuncherBonus(account, 1, 3);
+  const celestialSkullMulti = getCelestialSkullBonus(account, CELESTIAL_BONUS.researchExp);
   const masteryFactor = 1 + (10 * getResearchMastery(account, 5)) / 100;
   const clamWork9Factor = 1 + 0.25 * getClamWorkBonus(account, 9);
   const menagerieBoost3 = getMenagerieBoost(account, 3);
@@ -737,7 +741,8 @@ function getResearchEXPmulti(account: any, research: any, characters: any) {
     prehistoricSetBonus +
     spelunkingShopUpg63 +
     crucibleBonus +
-    masteryBonus;
+    masteryBonus +
+    muncherBonus;
 
   const additiveFactor = 1 + additive / 100;
   const grid70Factor = 1 + grid70 / 100;
@@ -757,7 +762,7 @@ function getResearchEXPmulti(account: any, research: any, characters: any) {
   const value = additiveFactor * grid70Factor * nametagFactor * (1 + stickerMultiBonus / 100) * masteryFactor * clamWork9Factor * nonstopFactor
     * companionFactor * (1 + getSushiBonus(account, 0) / 100) * (1 + getButtonBonus(account, 0) / 100)
     * (1 + arcade63 / 100) * killroyResearchBonus * greenWaterFactor * cglunkoFactor * jellyFactor
-    * (1 + menagerieBoost3 / 100) * outpostRogFactor;
+    * (1 + menagerieBoost3 / 100) * outpostRogFactor * celestialSkullMulti;
 
   const breakdown = createBreakdown('Research EXP Multi', value, [
     additiveGroup(NUMBERED_GROUP, [
@@ -780,7 +785,8 @@ function getResearchEXPmulti(account: any, research: any, characters: any) {
       percent('Prehistoric Set', prehistoricSetBonus),
       percent('Spelunking Shop', spelunkingShopUpg63),
       percent('Crucible', crucibleBonus),
-      percent('Skill Mastery', masteryBonus)
+      percent('Skill Mastery', masteryBonus),
+      percent('Ore muncher', muncherBonus)
     ]),
     multiplier('Takin\' Notes', grid70Factor),
     multiplier('Spooky Scary Nametag', nametagFactor),
@@ -792,6 +798,7 @@ function getResearchEXPmulti(account: any, research: any, characters: any) {
     multiplier('Sushi Station', 1 + getSushiBonus(account, 0) / 100),
     multiplier('Button Bonus', 1 + getButtonBonus(account, 0) / 100),
     multiplier('Arcade', 1 + arcade63 / 100),
+    multiplier('Celestial Skulls', celestialSkullMulti),
     multiplier('Killroy Research', killroyResearchBonus),
     multiplier('Pen N Paper (Green Water)', greenWaterFactor),
     multiplier('Researchy (Crystal Glunko Cove)', cglunkoFactor),

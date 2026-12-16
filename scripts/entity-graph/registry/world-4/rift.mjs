@@ -22,12 +22,14 @@ const sentenceCase = (text, classes) => {
 };
 
 // RiftStuff("mobHP") (the riftMobHP table): base x (rate plus each ramp's bonus x min(1, max(0, r - from) / span))^r, where r
-// is Rift[0], so Rift N has r = N - 1. The ramps add in the game's order. No table, no HP.
+// is Rift[0], so Rift N has r = N - 1. The ramps add in the game's order. Past `late.from` the HP jumps by 10^jumpPower once and
+// by perRift each rift. No table, no HP.
 const mobHP = (r, data) => {
   const hp = gameTable(data, 'riftMobHP');
   if (!hp) return null;
   const rate = hp.ramps.reduce((sum, { from, span, bonus }) => sum + bonus * Math.min(1, Math.max(0, r - from) / span), hp.rate);
-  return hp.base * Math.pow(rate, r);
+  const past = Math.max(0, r - hp.late.from);
+  return hp.base * Math.pow(10, hp.late.jumpPower * Math.min(1, past)) * Math.pow(rate, r) * Math.pow(hp.late.perRift, past);
 };
 
 // UPKEEP: riftInfo carries no monster id, only monsterName, so the link is an exact, unique join on the monster table's Name; zero or several matches link nothing, and a partial match never does (Ghost is both ghost and pghost, so it stays plain).

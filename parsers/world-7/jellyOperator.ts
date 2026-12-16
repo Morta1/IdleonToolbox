@@ -1,3 +1,4 @@
+import { getOreMuncherMulti } from '@parsers/world-1/oreMunchers';
 import { gameFill, notateNumber, lavaLog, lavaLog2 } from '@utility/helpers';
 import { sumSaveArray } from '@parsers/world-7/saveTotals';
 import { research as researchData, jellyUpgrades as jellyUpgradesData, gameTables } from '@website-data';
@@ -192,6 +193,7 @@ export const computeJellyOperator = (save: JellySave, account: any) => {
     { name: 'Research Grid', value: 1 + gridBonus187 / 100 },
     { name: 'Fever', value: 1 + feverBonus(2) / 100 },
     { name: 'Bundle', value: 1 + hasBundle },
+    { name: 'Ore muncher', value: getOreMuncherMulti(account, 4, 3) },
     { name: 'Obstruction Bonus', value: 1 + jellyBonus(24) / 100 },
     { name: 'DPS Record', value: dpsMulti },
     { name: 'Blood Tribunal', value: (1 + upgradeQTY(26) / 100) * (1 + upgradeQTY(27) / 100) },

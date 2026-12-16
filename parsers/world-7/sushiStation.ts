@@ -1,3 +1,4 @@
+import { getOreMuncherMulti } from '@parsers/world-1/oreMunchers';
 import { gameFill, tryToParse, lavaLog, lavaLog2, GAME_LN10 } from '@utility/helpers';
 import { sumSaveArray } from '@parsers/world-7/saveTotals';
 import { gameTables, research as researchData, superbitsUpgrades, sushiUpgrades as sushiUpgradesData } from '@website-data';
@@ -274,7 +275,9 @@ export const getSushiStation = (idleonData: any, account: any) => {
   const comboOverflow = Math.max(0, bestCombo - 1500);
   const comboMulti = 1 + Math.min(10, Math.pow(bestCombo, 0.3))
     + (comboOverflow / (20000 + comboOverflow)) * 90;
+  // game: "SushiStuff:CurrencyMulti"
   const currencyMulti = (1 + arcadeBonus67 / 100)
+    * getOreMuncherMulti(account, 3, 2)
     * (1 + (100 * eventShopBonus45) / 100)
     * comboMulti
     * Math.pow(1.1, uniqueSushi)

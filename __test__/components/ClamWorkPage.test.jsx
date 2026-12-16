@@ -42,7 +42,7 @@ describe('Clam Work page', () => {
     expect(cardText('Worker class')).toContain('Lv 5');
     expect(cardText('Clam mobs')).toContain('13');
     expect(cardText('Black pearl value')).toContain('450');
-    expect(cardText('Pearl value multiplier')).toContain('41');
+    expect(cardText('Pearl value multiplier')).toContain('42.57');
     fireEvent.click(screen.getByRole('button', { name: /Page settings/ }));
     // Well above the auto-suggested multikill, so the override has to visibly move the value.
     fireEvent.change(screen.getByLabelText('Multikill'), { target: { value: '3585' } });

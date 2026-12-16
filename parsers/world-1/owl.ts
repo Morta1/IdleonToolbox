@@ -1,3 +1,4 @@
+import { getOreMuncherMulti } from '@parsers/world-1/oreMunchers';
 import { owlData, gameTables } from '@website-data';
 import { gameFill } from '@utility/helpers';
 import { isCompanionBonusActive } from '@parsers/misc';
@@ -99,6 +100,7 @@ const parseOwl = (account: any) => {
   const featherRate = (
     (1 + 9 * getMegaFeather(account, 0)) *
     (1 + fountainOrionBonus / 100) *
+    getOreMuncherMulti(account, 4, 2) *
     (1 + 4 * getPetArenaCrucBonus(account, 1)) *
     (1 + vaultUpgradeBonus / 100) *
     (1 + meritocracyBonus / 100) *

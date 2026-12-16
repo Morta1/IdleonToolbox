@@ -12781,6 +12781,54 @@
       100
     ]
   },
+  "OM1": {
+    "Name": "Ore_Muncher",
+    "AFKtype": "FIGHTING",
+    "MonsterFace": 23,
+    "MonsterOffsetX": 38,
+    "MonsterOffsetY": 47,
+    "HeightOfMonster": 80,
+    "MonsterMoving": 1,
+    "MovingFrame": 9,
+    "DeathFrame": 18,
+    "RespawnTime": 40,
+    "MonsterHPTotal": 14000,
+    "Type": "Monster",
+    "SpecialType": "_",
+    "ExpGiven": 420,
+    "ExpType": 0,
+    "Defence": 1,
+    "MoveSPEED": 4,
+    "Damages": [
+      2,
+      1
+    ],
+    "sprite": "sprite-2-269",
+    "spriteAcross": 5,
+    "spriteDown": 4,
+    "spriteNumFrames": 19,
+    "durations": [
+      1,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ]
+  },
   "fm_frog": {
     "Name": "Abacus_Frog",
     "AFKtype": "FIGHTING",
@@ -13490,7 +13538,7 @@
     "ExpGiven": 7000000,
     "ExpType": 0,
     "Defence": 90000,
-    "MoveSPEED": 4,
+    "MoveSPEED": 5,
     "Damages": [
       80000,
       1
@@ -13549,7 +13597,7 @@
     "ExpGiven": 7000000,
     "ExpType": 0,
     "Defence": 90000,
-    "MoveSPEED": 4,
+    "MoveSPEED": 5,
     "Damages": [
       80000,
       1
@@ -13603,7 +13651,7 @@
     "ExpGiven": 7000000,
     "ExpType": 0,
     "Defence": 90000,
-    "MoveSPEED": 3,
+    "MoveSPEED": 4,
     "Damages": [
       80000,
       1
@@ -13665,7 +13713,7 @@
     "ExpGiven": 7000000,
     "ExpType": 0,
     "Defence": 90000,
-    "MoveSPEED": 3,
+    "MoveSPEED": 4,
     "Damages": [
       80000,
       1
@@ -14088,6 +14136,440 @@
       1
     ],
     "sprite": "sprite-2-202",
+    "spriteAcross": 1,
+    "spriteDown": 1,
+    "spriteNumFrames": 1,
+    "durations": [
+      1
+    ]
+  },
+  "Ore1": {
+    "Name": "Sparkie",
+    "AFKtype": "MINING",
+    "MonsterFace": 0,
+    "MonsterOffsetX": 22,
+    "MonsterOffsetY": 38,
+    "HeightOfMonster": 30,
+    "MonsterMoving": 0,
+    "MovingFrame": 0,
+    "DeathFrame": 1,
+    "RespawnTime": 600,
+    "MonsterHPTotal": 5,
+    "Type": "Ore",
+    "SpecialType": "_",
+    "ExpGiven": 10000000,
+    "ExpType": 1,
+    "Defence": 75000000000,
+    "MoveSPEED": 0,
+    "Damages": [
+      0,
+      1
+    ],
+    "mapIndex": 3,
+    "worldIndex": 1,
+    "sprite": "sprite-2-255",
+    "spriteAcross": 1,
+    "spriteDown": 1,
+    "spriteNumFrames": 1,
+    "durations": [
+      1
+    ]
+  },
+  "Ore2": {
+    "Name": "Flintil",
+    "AFKtype": "MINING",
+    "MonsterFace": 0,
+    "MonsterOffsetX": 22,
+    "MonsterOffsetY": 38,
+    "HeightOfMonster": 32,
+    "MonsterMoving": 0,
+    "MovingFrame": 0,
+    "DeathFrame": 1,
+    "RespawnTime": 600,
+    "MonsterHPTotal": 5,
+    "Type": "Ore",
+    "SpecialType": "_",
+    "ExpGiven": 25000000,
+    "ExpType": 1,
+    "Defence": 2000000000000,
+    "MoveSPEED": 0,
+    "Damages": [
+      0,
+      1
+    ],
+    "sprite": "sprite-2-256",
+    "spriteAcross": 1,
+    "spriteDown": 1,
+    "spriteNumFrames": 1,
+    "durations": [
+      1
+    ]
+  },
+  "Ore3": {
+    "Name": "Lunarite",
+    "AFKtype": "MINING",
+    "MonsterFace": 0,
+    "MonsterOffsetX": 22,
+    "MonsterOffsetY": 38,
+    "HeightOfMonster": 35,
+    "MonsterMoving": 0,
+    "MovingFrame": 0,
+    "DeathFrame": 1,
+    "RespawnTime": 600,
+    "MonsterHPTotal": 5,
+    "Type": "Ore",
+    "SpecialType": "_",
+    "ExpGiven": 100000000,
+    "ExpType": 1,
+    "Defence": 600000000000000,
+    "MoveSPEED": 0,
+    "Damages": [
+      0,
+      1
+    ],
+    "mapIndex": 25,
+    "worldIndex": 1,
+    "sprite": "sprite-2-257",
+    "spriteAcross": 1,
+    "spriteDown": 1,
+    "spriteNumFrames": 1,
+    "durations": [
+      1
+    ]
+  },
+  "Ore4": {
+    "Name": "Celestium",
+    "AFKtype": "MINING",
+    "MonsterFace": 0,
+    "MonsterOffsetX": 22,
+    "MonsterOffsetY": 38,
+    "HeightOfMonster": 40,
+    "MonsterMoving": 0,
+    "MovingFrame": 0,
+    "DeathFrame": 1,
+    "RespawnTime": 600,
+    "MonsterHPTotal": 5,
+    "Type": "Ore",
+    "SpecialType": "_",
+    "ExpGiven": 500000000,
+    "ExpType": 1,
+    "Defence": 10000000000000000,
+    "MoveSPEED": 0,
+    "Damages": [
+      0,
+      1
+    ],
+    "sprite": "sprite-2-258",
+    "spriteAcross": 1,
+    "spriteDown": 1,
+    "spriteNumFrames": 1,
+    "durations": [
+      1
+    ]
+  },
+  "Ore5": {
+    "Name": "Faberge",
+    "AFKtype": "MINING",
+    "MonsterFace": 0,
+    "MonsterOffsetX": 22,
+    "MonsterOffsetY": 38,
+    "HeightOfMonster": 42,
+    "MonsterMoving": 0,
+    "MovingFrame": 0,
+    "DeathFrame": 1,
+    "RespawnTime": 600,
+    "MonsterHPTotal": 5,
+    "Type": "Ore",
+    "SpecialType": "_",
+    "ExpGiven": 4000000000,
+    "ExpType": 1,
+    "Defence": 3000000000000000000,
+    "MoveSPEED": 0,
+    "Damages": [
+      0,
+      1
+    ],
+    "mapIndex": 33,
+    "worldIndex": 1,
+    "sprite": "sprite-2-259",
+    "spriteAcross": 1,
+    "spriteDown": 1,
+    "spriteNumFrames": 1,
+    "durations": [
+      1
+    ]
+  },
+  "Ore6": {
+    "Name": "Vampirium",
+    "AFKtype": "MINING",
+    "MonsterFace": 0,
+    "MonsterOffsetX": 22,
+    "MonsterOffsetY": 38,
+    "HeightOfMonster": 46,
+    "MonsterMoving": 0,
+    "MovingFrame": 0,
+    "DeathFrame": 1,
+    "RespawnTime": 600,
+    "MonsterHPTotal": 5,
+    "Type": "Ore",
+    "SpecialType": "_",
+    "ExpGiven": 30000000000,
+    "ExpType": 1,
+    "Defence": 5e+23,
+    "MoveSPEED": 0,
+    "Damages": [
+      0,
+      1
+    ],
+    "sprite": "sprite-2-260",
+    "spriteAcross": 1,
+    "spriteDown": 1,
+    "spriteNumFrames": 1,
+    "durations": [
+      1
+    ]
+  },
+  "Ore7": {
+    "Name": "Glausse",
+    "AFKtype": "MINING",
+    "MonsterFace": 0,
+    "MonsterOffsetX": 22,
+    "MonsterOffsetY": 38,
+    "HeightOfMonster": 50,
+    "MonsterMoving": 0,
+    "MovingFrame": 0,
+    "DeathFrame": 1,
+    "RespawnTime": 600,
+    "MonsterHPTotal": 5,
+    "Type": "Ore",
+    "SpecialType": "_",
+    "ExpGiven": 250000000000,
+    "ExpType": 1,
+    "Defence": 2.5e+28,
+    "MoveSPEED": 0,
+    "Damages": [
+      0,
+      1
+    ],
+    "mapIndex": 34,
+    "worldIndex": 1,
+    "sprite": "sprite-2-261",
+    "spriteAcross": 1,
+    "spriteDown": 1,
+    "spriteNumFrames": 1,
+    "durations": [
+      1
+    ]
+  },
+  "Ore8": {
+    "Name": "Evermere",
+    "AFKtype": "MINING",
+    "MonsterFace": 0,
+    "MonsterOffsetX": 22,
+    "MonsterOffsetY": 38,
+    "HeightOfMonster": 54,
+    "MonsterMoving": 0,
+    "MovingFrame": 0,
+    "DeathFrame": 1,
+    "RespawnTime": 600,
+    "MonsterHPTotal": 5,
+    "Type": "Ore",
+    "SpecialType": "_",
+    "ExpGiven": 1000000000000,
+    "ExpType": 1,
+    "Defence": 7.5e+31,
+    "MoveSPEED": 0,
+    "Damages": [
+      0,
+      1
+    ],
+    "sprite": "sprite-2-262",
+    "spriteAcross": 1,
+    "spriteDown": 1,
+    "spriteNumFrames": 1,
+    "durations": [
+      1
+    ]
+  },
+  "Ore9": {
+    "Name": "Molt",
+    "AFKtype": "MINING",
+    "MonsterFace": 0,
+    "MonsterOffsetX": 22,
+    "MonsterOffsetY": 38,
+    "HeightOfMonster": 58,
+    "MonsterMoving": 0,
+    "MovingFrame": 0,
+    "DeathFrame": 1,
+    "RespawnTime": 600,
+    "MonsterHPTotal": 5,
+    "Type": "Ore",
+    "SpecialType": "_",
+    "ExpGiven": 5000000000000,
+    "ExpType": 1,
+    "Defence": 1e+38,
+    "MoveSPEED": 0,
+    "Damages": [
+      0,
+      1
+    ],
+    "mapIndex": 35,
+    "worldIndex": 1,
+    "sprite": "sprite-2-263",
+    "spriteAcross": 1,
+    "spriteDown": 1,
+    "spriteNumFrames": 1,
+    "durations": [
+      1
+    ]
+  },
+  "Ore10": {
+    "Name": "Bauble",
+    "AFKtype": "MINING",
+    "MonsterFace": 0,
+    "MonsterOffsetX": 22,
+    "MonsterOffsetY": 38,
+    "HeightOfMonster": 60,
+    "MonsterMoving": 0,
+    "MovingFrame": 0,
+    "DeathFrame": 1,
+    "RespawnTime": 600,
+    "MonsterHPTotal": 5,
+    "Type": "Ore",
+    "SpecialType": "_",
+    "ExpGiven": 60000000000000,
+    "ExpType": 1,
+    "Defence": 9e+44,
+    "MoveSPEED": 0,
+    "Damages": [
+      0,
+      1
+    ],
+    "sprite": "sprite-2-264",
+    "spriteAcross": 1,
+    "spriteDown": 1,
+    "spriteNumFrames": 1,
+    "durations": [
+      1
+    ]
+  },
+  "Ore11": {
+    "Name": "Gemerald",
+    "AFKtype": "MINING",
+    "MonsterFace": 0,
+    "MonsterOffsetX": 22,
+    "MonsterOffsetY": 38,
+    "HeightOfMonster": 64,
+    "MonsterMoving": 0,
+    "MovingFrame": 0,
+    "DeathFrame": 1,
+    "RespawnTime": 600,
+    "MonsterHPTotal": 5,
+    "Type": "Ore",
+    "SpecialType": "_",
+    "ExpGiven": 500000000000000,
+    "ExpType": 1,
+    "Defence": 2e+48,
+    "MoveSPEED": 0,
+    "Damages": [
+      0,
+      1
+    ],
+    "mapIndex": 44,
+    "worldIndex": 1,
+    "sprite": "sprite-2-265",
+    "spriteAcross": 1,
+    "spriteDown": 1,
+    "spriteNumFrames": 1,
+    "durations": [
+      1
+    ]
+  },
+  "Ore12": {
+    "Name": "Topazium",
+    "AFKtype": "MINING",
+    "MonsterFace": 0,
+    "MonsterOffsetX": 22,
+    "MonsterOffsetY": 38,
+    "HeightOfMonster": 70,
+    "MonsterMoving": 0,
+    "MovingFrame": 0,
+    "DeathFrame": 1,
+    "RespawnTime": 600,
+    "MonsterHPTotal": 5,
+    "Type": "Ore",
+    "SpecialType": "_",
+    "ExpGiven": 1250000000000000,
+    "ExpType": 1,
+    "Defence": 4e+54,
+    "MoveSPEED": 0,
+    "Damages": [
+      0,
+      1
+    ],
+    "sprite": "sprite-2-266",
+    "spriteAcross": 1,
+    "spriteDown": 1,
+    "spriteNumFrames": 1,
+    "durations": [
+      1
+    ]
+  },
+  "Ore13": {
+    "Name": "Quartz",
+    "AFKtype": "MINING",
+    "MonsterFace": 0,
+    "MonsterOffsetX": 22,
+    "MonsterOffsetY": 38,
+    "HeightOfMonster": 70,
+    "MonsterMoving": 0,
+    "MovingFrame": 0,
+    "DeathFrame": 1,
+    "RespawnTime": 600,
+    "MonsterHPTotal": 5,
+    "Type": "Ore",
+    "SpecialType": "_",
+    "ExpGiven": 7500000000000000,
+    "ExpType": 1,
+    "Defence": 5e+63,
+    "MoveSPEED": 0,
+    "Damages": [
+      0,
+      1
+    ],
+    "mapIndex": 45,
+    "worldIndex": 1,
+    "sprite": "sprite-2-267",
+    "spriteAcross": 1,
+    "spriteDown": 1,
+    "spriteNumFrames": 1,
+    "durations": [
+      1
+    ]
+  },
+  "Ore14": {
+    "Name": "Behemoure",
+    "AFKtype": "MINING",
+    "MonsterFace": 0,
+    "MonsterOffsetX": 22,
+    "MonsterOffsetY": 38,
+    "HeightOfMonster": 70,
+    "MonsterMoving": 0,
+    "MovingFrame": 0,
+    "DeathFrame": 1,
+    "RespawnTime": 600,
+    "MonsterHPTotal": 5,
+    "Type": "Ore",
+    "SpecialType": "_",
+    "ExpGiven": 50000000000000000,
+    "ExpType": 1,
+    "Defence": 1e+69,
+    "MoveSPEED": 0,
+    "Damages": [
+      0,
+      1
+    ],
+    "sprite": "sprite-2-268",
     "spriteAcross": 1,
     "spriteDown": 1,
     "spriteNumFrames": 1,

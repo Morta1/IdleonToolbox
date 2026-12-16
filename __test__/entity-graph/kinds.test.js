@@ -62,7 +62,7 @@ describe('listed kinds', () => {
 
   // Maps have no catalog either: an area is where a trail leads, not where one starts. The pages
   // stay, and what makes that safe is the world above each one listing every area it holds. For
-  // Grand Owl Perch, The Oasis and How_Did_u_get_here, which the portals never reach, their world is
+  // Grand Owl Perch and The Oasis, which the portals never reach, their world is
   // the only route in.
   it('leaves no area reachable from nowhere', () => {
     expect(nodes.some(([, node]) => node.kind === 'map' && node.slug)).toBe(true);
@@ -77,7 +77,7 @@ describe('listed kinds', () => {
   // Without the world listing, the trail is monsters and NPCs plus the portals out of them, and
   // those two are what it misses (The Oasis now hosts an observation). Kept as its own check so removing the world catalog cannot
   // silently strand them again.
-  it('reaches all but one area from the monster and NPC trail alone', () => {
+  it('reaches every area from the monster and NPC trail alone', () => {
     const isMap = (id) => graph.nodes[id]?.kind === 'map';
     const seeds = new Set();
     for (const edge of graph.edges) {
@@ -106,10 +106,7 @@ describe('listed kinds', () => {
     const stranded = nodes
       .filter(([id, node]) => node.kind === 'map' && node.catalog !== false && !seen.has(id))
       .map(([, node]) => node.name);
-    // It hosts nothing, so nothing can link to it. A named area, so it keeps its
-    // page: a joke room you are not meant to reach, which is why it has no
-    // portal in either direction.
-    expect(stranded.sort()).toEqual(['How_Did_u_get_here']);
+    expect(stranded).toEqual([]);
   });
 
   // A kind added to the graph later has no listing until it is named here, which would leave its

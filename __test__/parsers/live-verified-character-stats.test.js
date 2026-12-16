@@ -2,7 +2,7 @@ import '../../polyfills';
 import { describe, expect, it } from 'vitest';
 import latest from '../fixtures/latest.json';
 import { parseFixture } from '../helpers/parsed-fixtures';
-import { within } from '../helpers/live-verified';
+import { within, withCelestialSkulls } from '../helpers/live-verified';
 import { calcHitChance, getMaxDamage, NO_DEFENCE_OVERRIDE } from '@parsers/damage';
 import { evaluateBreakdown, evaluateBreakdownNode } from '@parsers/breakdown';
 
@@ -29,8 +29,9 @@ const GAME = {
   // These two are 2.3.561: times the new Eclectic Sigil factor in DamageDealed("Max"),
   // 1 + min(100, Labb("TotalGreenSigils") x Grid_Bonus(127)) / 100 = x1.07632 on this save
   // (377060223871.6039 and 3.8134902132212144e+24 before)
-  percentDamage: 405837460157.4847,
-  maxDamage: 4.104535786294257e+24,
+  // 2.3.562 also multiplies them by the crit damage past 5x, critDamage / 5
+  percentDamage: 405837460157.4847 * 20.550566756908903 / 5,
+  maxDamage: 4.104535786294257e+24 * 20.550566756908903 / 5,
   nonConsumeChance: 99,
   // CalcAwayKills("Killing") rebuilt from live game values for the saved AFK target (w7b3 on map 317):
   // respawn bound 23 / (9.409 + 0.1)
@@ -96,10 +97,10 @@ describe('Character stats verified against the live game', () => {
   });
 
   // On map 200 with no AFK target the world band is empty and the stat talents still count; the overkill
-  // ladder reaches its 51 tier cap against Nothing (42 HP)
+  // ladder reaches its cap against Nothing (42 HP): 51 tiers when this was read, which is 2 skulls since 2.3.562
   it('kill per kill', () => {
     const onMap200 = { ...hunter, mapIndex: 200, targetMonster: 'Nothing', afkTarget: 'Nothing' };
-    const { killPerkill } = getMaxDamage(onMap200, characters, account);
+    const { killPerkill } = getMaxDamage(onMap200, characters, withCelestialSkulls(account, 2));
     within(killPerkill.value, GAME.killPerKill, TOLERANCE);
     within(evaluateBreakdown(killPerkill.breakdown), GAME.killPerKill, TOLERANCE);
   });

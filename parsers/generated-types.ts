@@ -55,6 +55,7 @@ export interface Account {
     freeClaimAnchor: number;
     petCrystals: number;
     maxStorage: number;
+    storedPets: number;
     tokens: {
       owned: number;
       used: number;
@@ -68,6 +69,7 @@ export interface Account {
       price?: number;
       image?: string;
       starterOffer?: boolean;
+      offered?: boolean;
       evolving?: boolean;
       displayName?: string;
       gems?: number;
@@ -104,6 +106,12 @@ export interface Account {
   serverVars: Record<string, any>;
   accountOptions: number[];
   menagerieSave: any[];
+  oreMuncherSave: {
+    progress: any[];
+    levels: any[];
+  };
+  resourceFundTotals: (number[])[];
+  dailyGiftTotals: (number[])[];
   menagerieNightmarinerLevels: number;
   gemShopPurchases: number[];
   bribes: {
@@ -200,14 +208,14 @@ export interface Account {
   };
   looty: {
     slabItems: {
-        name: string;
+        name?: string;
         rawName: string;
         itemRawName: string;
         obtained: boolean;
         greenStacked: boolean;
         greenstackable: boolean;
+        unobtainable: boolean;
         unrealisticGreenstack?: boolean;
-        unobtainable?: boolean;
         onRotation?: boolean;
       }[];
     lootyRaw: string[];
@@ -354,6 +362,7 @@ export interface Account {
         crittersQuantity: number;
         trapType: number;
         trapExp: number;
+        rareChance: number;
         timeLeft: number;
         trapData: {
           trapTime: number;
@@ -1649,6 +1658,15 @@ export interface Account {
           dropChance: string;
           floorChance: number;
         }[])[];
+    hatsFound: number;
+    hatsTotal: number;
+    hats: {
+        rawName: string;
+        name: string;
+        description: string;
+        found: boolean;
+        floors: string[];
+      }[];
     doorsCurrentHp: (number | string)[];
     doorMaxHps: number[];
     beanstalkData: number[];
@@ -1701,6 +1719,8 @@ export interface Account {
     pristineCharmChance: number;
     detection: {
       ninjas: {
+          jadeCoins: number;
+          jadeCoinsBreakdown: Record<string, any>;
           playerIndex: number;
           name: string;
           floor: number;
@@ -1789,6 +1809,11 @@ export interface Account {
         index: number;
         isAvailableThisWeek: boolean;
         displayText: string;
+        purchase: {
+          crops: number;
+          levels: number;
+          breakdown: Record<string, any>;
+        };
       }[];
     totalExoticLevels: number;
     cropsFound: number;
@@ -2207,6 +2232,7 @@ export interface Account {
         hours: number;
         timeForNextFight: number;
         rewardMulti: number;
+        maxLinearMulti: number;
         afkPercent: {
           value: number;
           multi: number;
@@ -2270,6 +2296,7 @@ export interface Account {
       };
       justice: {
         rewardMulti: number;
+        maxLinearMulti: number;
         hours: number;
         hoursRewards: string[];
         hoursBreakpoints: Record<string, any>[];
@@ -2327,6 +2354,7 @@ export interface Account {
       };
       wisdom: {
         rewardMulti: number;
+        maxLinearMulti: number;
         hours: number;
         hoursRewards: string[];
         hoursBreakpoints: Record<string, any>[];
@@ -2612,6 +2640,7 @@ export interface Account {
   };
   shrines: {
       mapId: number;
+      placed: boolean;
       shrineLevel: number;
       name: string;
       rawName: string;
@@ -2666,6 +2695,60 @@ export interface Account {
         tree: Record<string, any>[];
       };
     };
+  };
+  oreMunchers: {
+    munchers: {
+        index: number;
+        name: string;
+        mapIndex: number;
+        mapName: string;
+        rank: number;
+        exp: number;
+        expRequired: number;
+        hoursToRank: number;
+        costReduction: number;
+        upgrades: Record<string, any>[];
+      }[];
+    expPerHour: number;
+    expPerHourBreakdown: {
+      statName: string;
+      totalValue: string;
+      tree: {
+          name: string;
+          combine: string;
+          children: Record<string, any>[];
+        }[];
+    };
+    costReductionPerRank: number;
+  };
+  resourceFund: {
+    tabs: {
+        name: string;
+        index: number;
+        locked: boolean;
+        bought: number;
+        upgrades: Record<string, any>[];
+        totals: Record<string, any>[];
+      }[];
+  };
+  dailyGifts: {
+    unlocked: boolean;
+    streak: number;
+    weekStart: number;
+    claimed: boolean[];
+    unopened: number;
+    daysToDoubleGift: number;
+    codes: {
+        code: string;
+        index: number;
+        gifts: number;
+        redeemed: boolean;
+      }[];
+    sets: {
+        rewards: Record<string, any>[];
+        plushies: Record<string, any>[];
+        bonuses: Record<string, any>[];
+      }[];
   };
   equinox: {
     currentCharge: number;
@@ -3078,10 +3161,10 @@ export interface Account {
         bonus: number;
         cost: number;
         costToMax: number;
-        glorification: {
+        glorification: null | {
           outpostsLeft: number;
           averageCost: number;
-        } | null;
+        };
         maxed: boolean;
       }[];
     orblets: number;
@@ -3624,6 +3707,11 @@ export interface Account {
         acquired: boolean;
         saveSprinklerChance?: number;
         maxNuggetValue?: number;
+        maxNuggetValueBreakdown?: {
+          statName: string;
+          totalValue: string;
+          tree: Record<string, any>[];
+        };
         acornShop?: Record<string, any>[];
       }[];
     lastShovelClicked: number;
@@ -3674,6 +3762,8 @@ export interface Account {
     poingHighscore: number;
     poingMulti: number;
     totalPlantsPicked: number;
+    logGameBestRound: number;
+    logGameMulti: number;
     selectedSlots: number;
     ratKingCrownsClaimed: number;
     ratKing: {
@@ -3683,6 +3773,12 @@ export interface Account {
       ratCurrencyGain: number;
       ratCrownOdds: number;
       ratCrownOneIn: number;
+      ratCrownOneInBreakdown: {
+        statName: string;
+        totalValue: string;
+        tree: Record<string, any>[];
+        combine: string;
+      };
       shopUpgrades: {
           name: string;
           level: number;
@@ -3726,6 +3822,46 @@ export interface Account {
     rareTreasureChance: number;
     trades: any[];
     timeToFullChests: number;
+    optimizer: {
+      minimumTravelTime: number;
+      extraDrops: number;
+      rareTreasureChance: number;
+      arrowhead: number;
+      captainExpMulti: number;
+      costReduction: number;
+      lootPile: number[];
+      boats: {
+          index: number;
+          captain: number;
+          island: number;
+          cloud: boolean;
+          lootLevel: number;
+          speedLevel: number;
+          progress: number;
+          lootBase: number;
+          speedBase: number;
+          artifactAdditive: number;
+          artifactProduct: number;
+        }[];
+      captains: {
+          index: number;
+          name: string;
+          level: number;
+          exp: number;
+          bonuses: Record<string, any>;
+          perLevel: Record<string, any>;
+        }[];
+      islands: {
+          index: number;
+          name: string;
+          distance: number;
+          expPerTrip: number;
+          found: boolean;
+          cloudProgress: null;
+          unlockReq: number;
+          artifactThresholds: any[] | number[];
+        }[];
+    };
     captains: {
         captainIndex: string;
         captainType: number;
@@ -3749,6 +3885,8 @@ export interface Account {
         artifactChance: {
           rawValue: number;
           breakdown: Record<string, any>;
+          additiveNoCaptain: number;
+          product: number;
         };
         captainIndex: number;
         captainMappedIndex: string;
@@ -4059,6 +4197,29 @@ export interface Account {
           icon: null;
         }[];
     }>;
+  celestialSkulls: {
+    unlocked: boolean;
+    claimed: number;
+    total: number;
+    target: {
+      rawName: string;
+      name: string;
+    };
+    crystalSkullRarity: number;
+    tasks: {
+        id: string;
+        done: boolean;
+        value?: number;
+        goal?: number;
+      }[];
+    ready: boolean;
+    maxOverkillTiers: number;
+    bonuses: {
+        id: string;
+        startsAt: number;
+        value: number;
+      }[];
+  };
   topKilledMonsters: {
       enemy: string;
       kills: number;
@@ -4137,6 +4298,18 @@ export interface Account {
         time: number;
       }[];
     baseFactor: number;
+    bookLvRange: {
+      minBookLv: number;
+      maxBookLv: number;
+      breakdowns: {
+          statName: string;
+          totalValue: number;
+          tree: Record<string, any>[];
+          combine: string;
+          round: string;
+          label: string;
+        }[];
+    };
   };
   construction: {
     totalBuildRate: number;
@@ -4153,6 +4326,12 @@ export interface Account {
           originalIndex: number;
         };
         flagSpeedBoost: number;
+        boostPercent: {
+          build: number;
+          flaggy: number;
+          playerExp: number;
+        };
+        expMulti: number;
         affectedBy: number[];
         affects: any[] | number[];
         flagSpeed: number;
@@ -4183,6 +4362,11 @@ export interface Account {
     playersBuildRate: number;
     extraBuildSpeedMulti: number;
     extraConExpMulti: number;
+    smallCogTotals: {
+      flaggy: number;
+      build: number;
+      exp: number;
+    };
     menagerieConExpBonus: number;
     leftColumn: {
         currentAmount: number;
@@ -4384,6 +4568,7 @@ export interface Account {
         x3: number;
         x6: number;
         cost: number;
+        respecCost: number;
         level: number;
         nextLvReq?: number;
         unlocked: boolean;
@@ -4436,6 +4621,11 @@ export interface Account {
     fishCaught: number;
     unspentResetPoints: number;
     nextResetPoints: number;
+    respec: {
+      cheaper: number;
+      other: number;
+      discount: number;
+    };
   };
   voteBallot: {
     bonuses: {
@@ -4825,7 +5015,26 @@ export interface Account {
     clamHp: number;
     mobs: number;
     pearlValue: number;
+    pearlValueBreakdown: {
+      statName: string;
+      totalValue: number;
+      tree: {
+          name: string;
+          value: number;
+          unit: string;
+        }[];
+    };
     blackPearlValue: number;
+    blackPearlValueBreakdown: {
+      statName: string;
+      totalValue: number;
+      tree: {
+          name: string;
+          value: number;
+          unit: string;
+        }[];
+      combine: string;
+    };
     upgrades: {
         name: string;
         description: string;
@@ -4942,6 +5151,10 @@ export interface Account {
         nextMaxLevel: number;
         nextBonusGain: number;
         flag: boolean;
+        costBase: number;
+        multiplier: number;
+        eventDiscount: number;
+        companion57: number;
       }[];
     glimboTotalTrades: number;
   };
@@ -4967,6 +5180,8 @@ export interface Account {
         claimable: boolean;
         amount: number;
       };
+      gemsClaimedShopDay: number;
+      gemsMultiplier: number;
       petCrystals: number;
       offers: any[];
       plusOffers: any[];
@@ -5400,6 +5615,7 @@ export interface Account {
         prestige: number;
         realLV: number;
         cost: number;
+        emulsifiedCost: null;
         bonus: number;
         unlocked: boolean;
       }[];
@@ -5480,6 +5696,46 @@ export interface Account {
         amount?: number;
         nextBonus?: string;
       }[];
+    run: {
+      happiness: {
+        unlocked: boolean;
+        upgradeName: string;
+        multi: number;
+        rank: number;
+        mood: string;
+      };
+      dice: {
+        unlocked: boolean;
+        upgradeName: string;
+        multi: number;
+        maxSides: number;
+        rolls: number[];
+      };
+      smokedMeat: {
+        unlocked: boolean;
+        upgradeName: string;
+        multi: number;
+        meats: number[];
+      };
+      coins: {
+        unlocked: boolean;
+        upgradeName: string;
+        multi: number;
+        coins: Record<string, any>[];
+      };
+      charisma: {
+        unlocked: boolean;
+        upgradeName: string;
+        maxLevel: number;
+        attributes: Record<string, any>[];
+      };
+      gifts: {
+        unlocked: boolean;
+        upgradeName: string;
+        slots: number;
+        selected: Record<string, any>[];
+      };
+    };
     smokerUnlocked: boolean;
     smokerSeconds: number;
   };
@@ -6357,7 +6613,20 @@ export interface Character {
       '12'?: number;
       '13'?: number;
     }>;
-  nonConsumeChance: number;
+  nonConsumeChance: {
+    value: number;
+    breakdown: {
+      statName: string;
+      totalValue: string;
+      tree: {
+          name: string;
+          combine: string;
+          children: Record<string, any>[];
+          unit?: string;
+        }[];
+      combine: string;
+    };
+  };
   kills: number[];
   nextPortal: {
     goal: number;
@@ -6466,6 +6735,8 @@ export interface Character {
         presetIndex: number;
       }[];
     bonus: number;
+    anyPresetTalentIndexes: number[];
+    anyPresetBonus: number;
   };
   talentsLoadout: {
       talentId: number;

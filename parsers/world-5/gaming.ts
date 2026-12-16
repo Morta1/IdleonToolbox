@@ -1,3 +1,4 @@
+import { getOreMuncherMulti } from '@parsers/world-1/oreMunchers';
 import { gamingImports, gamingPalette, gamingUpgrades, randomList2, research as researchData, superbitsUpgrades } from '@website-data';
 import { cleanUnderscore, formatNum, gameFill, notateNumber, number2letter, tryToParse } from '@utility/helpers';
 import { formatGame } from '@utility/gameNotation';
@@ -223,7 +224,7 @@ export const getTotalPaletteLevels = (palette: any) => palette?.reduce((sum: num
 export const countOwnedLogBooks = (logBook: any) => logBook?.reduce((sum: number, { unlocked }: any) => sum + (unlocked ? 1 : 0), 0);
 
 export const getBitsMulti = (account: any, characters: any) => {
-  // 'SproutValueNonPlantMulti' == e
+  // game: "SproutValueNonPlantMulti"
   const gummyOrbArtifactBonus = isArtifactAcquired(account?.sailing?.artifacts, 'Gummy_Orb')?.bonus ?? 0;
   const weatherbookArtifactBonus = isArtifactAcquired(account?.sailing?.artifacts, 'Weatherbook')?.bonus ?? 0;
   const accountOptionToggle = account?.accountOptions?.[411] ?? 0;
@@ -285,7 +286,8 @@ export const getBitsMulti = (account: any, characters: any) => {
     * (1 + meritocracyBonus / 100)
     * (1 + stickerBonus / 100)
     * (1 + vaultBonus / 100)
-    * (1 + getSushiBonus(account, 29) / 100);
+    * (1 + getSushiBonus(account, 29) / 100)
+    * getOreMuncherMulti(account, 0, 4);
 
   const breakdown = createBreakdown('Bit multi', notateNumber(value), [
     multiplier('Bit Toggle', 1 + 99 * accountOptionToggle),
@@ -321,7 +323,8 @@ export const getBitsMulti = (account: any, characters: any) => {
     multiplier('Meritocracy', 1 + meritocracyBonus / 100),
     multiplier('Sticker', 1 + stickerBonus / 100),
     multiplier('Vault Upgrade', 1 + vaultBonus / 100),
-    multiplier('Sushi Station', 1 + getSushiBonus(account, 29) / 100)
+    multiplier('Sushi Station', 1 + getSushiBonus(account, 29) / 100),
+    multiplier('Ore muncher', getOreMuncherMulti(account, 0, 4))
   ]);
 
 

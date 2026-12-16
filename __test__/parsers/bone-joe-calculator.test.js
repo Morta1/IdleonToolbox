@@ -180,10 +180,10 @@ describe('bone joe calculator', () => {
 
   it('adds Mega Crit once crit chance runs past 100%', () => {
     const playerInfo = { minDamage: 100, maxDamage: 200, critChance: 200, critDamage: 3 };
-    // Always crits and always mega crits: 3x swaps for 3 + 3.76.
-    expect(getEffectiveDamage(playerInfo, megaCritChar(88))).toBeCloseTo(150 * 6.76, 6);
+    // Always crits and always mega crits: 3x swaps for 3 + 3.76, capped at the 6x a mega crit can hit.
+    expect(getEffectiveDamage(playerInfo, megaCritChar(88))).toBeCloseTo(150 * 6, 6);
     // Half the surplus means half the swings upgrade.
-    expect(getEffectiveDamage({ ...playerInfo, critChance: 150 }, megaCritChar(88))).toBeCloseTo(150 * (3 + 3.76 / 2), 6);
+    expect(getEffectiveDamage({ ...playerInfo, critChance: 150 }, megaCritChar(88))).toBeCloseTo(150 * 4.5, 6);
     // The curve opens at 2x and only climbs, so the game's floor never actually bites.
     expect(getEffectiveDamage(playerInfo, megaCritChar(1))).toBeCloseTo(150 * 5.02, 6);
   });

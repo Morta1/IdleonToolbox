@@ -1,0 +1,2494 @@
+[
+  {
+    "bonuses": [
+      "+{_Base_Mining_Efficiency",
+      "+{%_Mining_Efficiency",
+      "+}x_Mining_Efficiency",
+      "+{_Carry_Capacity_for_Ores",
+      "+{%_Forge_Speed",
+      "+{_Forge_Capacity",
+      "+{%_Mining_EXP_Gain",
+      "+{%_Mining_AFK_Gains_Rate"
+    ],
+    "upgrades": [
+      {
+        "name": "Starting_Copper_Investment",
+        "rawName": "Copper",
+        "cost": 10,
+        "kind": 0,
+        "bonus": 10
+      },
+      {
+        "name": "Small_Stash_of_Copper",
+        "rawName": "Copper",
+        "cost": 100,
+        "kind": 0,
+        "bonus": 15
+      },
+      {
+        "name": "Two_Fiddy_Copper",
+        "rawName": "Copper",
+        "cost": 250,
+        "kind": 0,
+        "bonus": 20
+      },
+      {
+        "name": "Starting_Iron_Investment",
+        "rawName": "Iron",
+        "cost": 10,
+        "kind": 1,
+        "bonus": 10
+      },
+      {
+        "name": "Grand_Copper_Deposit",
+        "rawName": "Copper",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 25
+      },
+      {
+        "name": "Small_Stash_of_Iron",
+        "rawName": "Iron",
+        "cost": 100,
+        "kind": 0,
+        "bonus": 50
+      },
+      {
+        "name": "Starting_Gold_Investment",
+        "rawName": "Gold",
+        "cost": 10,
+        "kind": 1,
+        "bonus": 15
+      },
+      {
+        "name": "Equitable_Copper_Stake",
+        "rawName": "Copper",
+        "cost": 5000,
+        "kind": 0,
+        "bonus": 60
+      },
+      {
+        "name": "Two_Fiddy_Iron",
+        "rawName": "Iron",
+        "cost": 250,
+        "kind": 2,
+        "bonus": 5
+      },
+      {
+        "name": "Big_Copper_Business",
+        "rawName": "Copper",
+        "cost": 20000,
+        "kind": 0,
+        "bonus": 75
+      },
+      {
+        "name": "Small_Stash_of_Gold",
+        "rawName": "Gold",
+        "cost": 100,
+        "kind": 0,
+        "bonus": 100
+      },
+      {
+        "name": "Grand_Iron_Deposit",
+        "rawName": "Iron",
+        "cost": 1000,
+        "kind": 6,
+        "bonus": 10
+      },
+      {
+        "name": "Starting_Plat_Investment",
+        "rawName": "Plat",
+        "cost": 10,
+        "kind": 0,
+        "bonus": 125
+      },
+      {
+        "name": "Two_Fiddy_Gold",
+        "rawName": "Gold",
+        "cost": 250,
+        "kind": 1,
+        "bonus": 25
+      },
+      {
+        "name": "True_Copper_Capitalism",
+        "rawName": "Copper",
+        "cost": 100000,
+        "kind": 3,
+        "bonus": 20
+      },
+      {
+        "name": "Equitable_Iron_Stake",
+        "rawName": "Iron",
+        "cost": 5000,
+        "kind": 1,
+        "bonus": 35
+      },
+      {
+        "name": "Mega_Copper_Magnate",
+        "rawName": "Copper",
+        "cost": 1000000,
+        "kind": 0,
+        "bonus": 150
+      },
+      {
+        "name": "Big_Iron_Business",
+        "rawName": "Iron",
+        "cost": 20000,
+        "kind": 1,
+        "bonus": 40
+      },
+      {
+        "name": "Ultimate_Copper_Empire",
+        "rawName": "Copper",
+        "cost": 25000000,
+        "kind": 3,
+        "bonus": 40
+      },
+      {
+        "name": "Grand_Gold_Deposit",
+        "rawName": "Gold",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 250
+      },
+      {
+        "name": "Small_Stash_of_Plat",
+        "rawName": "Plat",
+        "cost": 100,
+        "kind": 6,
+        "bonus": 20
+      },
+      {
+        "name": "Equitable_Gold_Stake",
+        "rawName": "Gold",
+        "cost": 5000,
+        "kind": 1,
+        "bonus": 50
+      },
+      {
+        "name": "True_Iron_Capitalism",
+        "rawName": "Iron",
+        "cost": 100000,
+        "kind": 0,
+        "bonus": 520
+      },
+      {
+        "name": "Two_Fiddy_Plat",
+        "rawName": "Plat",
+        "cost": 250,
+        "kind": 4,
+        "bonus": 30
+      },
+      {
+        "name": "Mega_Iron_Magnate",
+        "rawName": "Iron",
+        "cost": 1000000,
+        "kind": 0,
+        "bonus": 700
+      },
+      {
+        "name": "Starting_Dementia_Investment",
+        "rawName": "Dementia",
+        "cost": 10,
+        "kind": 1,
+        "bonus": 55
+      },
+      {
+        "name": "Ultimate_Iron_Empire",
+        "rawName": "Iron",
+        "cost": 25000000,
+        "kind": 0,
+        "bonus": 920
+      },
+      {
+        "name": "Big_Gold_Business",
+        "rawName": "Gold",
+        "cost": 20000,
+        "kind": 2,
+        "bonus": 15
+      },
+      {
+        "name": "Grand_Plat_Deposit",
+        "rawName": "Plat",
+        "cost": 1000,
+        "kind": 6,
+        "bonus": 30
+      },
+      {
+        "name": "Unstoppable_Copper_Billionaire",
+        "rawName": "Copper",
+        "cost": 1000000000,
+        "kind": 0,
+        "bonus": 380
+      },
+      {
+        "name": "True_Gold_Capitalism",
+        "rawName": "Gold",
+        "cost": 100000,
+        "kind": 5,
+        "bonus": 30
+      },
+      {
+        "name": "Small_Stash_of_Dementia",
+        "rawName": "Dementia",
+        "cost": 100,
+        "kind": 0,
+        "bonus": 1200
+      },
+      {
+        "name": "Equitable_Plat_Stake",
+        "rawName": "Plat",
+        "cost": 5000,
+        "kind": 6,
+        "bonus": 40
+      },
+      {
+        "name": "Two_Fiddy_Dementia",
+        "rawName": "Dementia",
+        "cost": 250,
+        "kind": 1,
+        "bonus": 60
+      },
+      {
+        "name": "Big_Plat_Business",
+        "rawName": "Plat",
+        "cost": 20000,
+        "kind": 3,
+        "bonus": 50
+      },
+      {
+        "name": "Mega_Gold_Magnate",
+        "rawName": "Gold",
+        "cost": 1000000,
+        "kind": 6,
+        "bonus": 55
+      },
+      {
+        "name": "Starting_Void_Investment",
+        "rawName": "Void",
+        "cost": 10,
+        "kind": 7,
+        "bonus": 2
+      },
+      {
+        "name": "Unstoppable_Iron_Billionaire",
+        "rawName": "Iron",
+        "cost": 1000000000,
+        "kind": 0,
+        "bonus": 1600
+      },
+      {
+        "name": "Ultimate_Gold_Empire",
+        "rawName": "Gold",
+        "cost": 25000000,
+        "kind": 2,
+        "bonus": 20
+      },
+      {
+        "name": "True_Plat_Capitalism",
+        "rawName": "Plat",
+        "cost": 100000,
+        "kind": 0,
+        "bonus": 2000
+      },
+      {
+        "name": "Grand_Dementia_Deposit",
+        "rawName": "Dementia",
+        "cost": 1000,
+        "kind": 4,
+        "bonus": 35
+      },
+      {
+        "name": "Equitable_Dementia_Stake",
+        "rawName": "Dementia",
+        "cost": 5000,
+        "kind": 3,
+        "bonus": 70
+      },
+      {
+        "name": "Mega_Plat_Magnate",
+        "rawName": "Plat",
+        "cost": 1000000,
+        "kind": 1,
+        "bonus": 70
+      },
+      {
+        "name": "Small_Stash_of_Void",
+        "rawName": "Void",
+        "cost": 100,
+        "kind": 0,
+        "bonus": 3300
+      },
+      {
+        "name": "Starting_Lustre_Investment",
+        "rawName": "Lustre",
+        "cost": 10,
+        "kind": 1,
+        "bonus": 75
+      },
+      {
+        "name": "Two_Fiddy_Void",
+        "rawName": "Void",
+        "cost": 250,
+        "kind": 0,
+        "bonus": 4200
+      },
+      {
+        "name": "Big_Dementia_Business",
+        "rawName": "Dementia",
+        "cost": 20000,
+        "kind": 1,
+        "bonus": 85
+      },
+      {
+        "name": "Unstoppable_Gold_Billionaire",
+        "rawName": "Gold",
+        "cost": 1000000000,
+        "kind": 0,
+        "bonus": 2600
+      },
+      {
+        "name": "Small_Stash_of_Lustre",
+        "rawName": "Lustre",
+        "cost": 100,
+        "kind": 5,
+        "bonus": 70
+      },
+      {
+        "name": "Ultimate_Plat_Empire",
+        "rawName": "Plat",
+        "cost": 25000000,
+        "kind": 0,
+        "bonus": 5300
+      },
+      {
+        "name": "Grand_Void_Deposit",
+        "rawName": "Void",
+        "cost": 1000,
+        "kind": 6,
+        "bonus": 70
+      },
+      {
+        "name": "True_Dementia_Capitalism",
+        "rawName": "Dementia",
+        "cost": 100000,
+        "kind": 1,
+        "bonus": 95
+      },
+      {
+        "name": "Starting_Starfire_Investment",
+        "rawName": "Starfire",
+        "cost": 10,
+        "kind": 2,
+        "bonus": 25
+      },
+      {
+        "name": "Two_Fiddy_Lustre",
+        "rawName": "Lustre",
+        "cost": 250,
+        "kind": 3,
+        "bonus": 90
+      },
+      {
+        "name": "Equitable_Void_Stake",
+        "rawName": "Void",
+        "cost": 5000,
+        "kind": 0,
+        "bonus": 8400
+      },
+      {
+        "name": "Mega_Dementia_Magnate",
+        "rawName": "Dementia",
+        "cost": 1000000,
+        "kind": 1,
+        "bonus": 105
+      },
+      {
+        "name": "Unstoppable_Plat_Billionaire",
+        "rawName": "Plat",
+        "cost": 1000000000,
+        "kind": 0,
+        "bonus": 6700
+      },
+      {
+        "name": "Big_Void_Business",
+        "rawName": "Void",
+        "cost": 20000,
+        "kind": 7,
+        "bonus": 3
+      },
+      {
+        "name": "Ultimate_Dementia_Empire",
+        "rawName": "Dementia",
+        "cost": 25000000,
+        "kind": 0,
+        "bonus": 11000
+      },
+      {
+        "name": "Grand_Lustre_Deposit",
+        "rawName": "Lustre",
+        "cost": 1000,
+        "kind": 6,
+        "bonus": 90
+      },
+      {
+        "name": "True_Void_Capitalism",
+        "rawName": "Void",
+        "cost": 100000,
+        "kind": 0,
+        "bonus": 13000
+      },
+      {
+        "name": "Small_Stash_of_Starfire",
+        "rawName": "Starfire",
+        "cost": 100,
+        "kind": 4,
+        "bonus": 35
+      },
+      {
+        "name": "Mega_Void_Magnate",
+        "rawName": "Void",
+        "cost": 1000000,
+        "kind": 0,
+        "bonus": 16000
+      },
+      {
+        "name": "Equitable_Lustre_Stake",
+        "rawName": "Lustre",
+        "cost": 5000,
+        "kind": 3,
+        "bonus": 120
+      },
+      {
+        "name": "Starting_Dreadlo_Investment",
+        "rawName": "Dreadlo",
+        "cost": 10,
+        "kind": 1,
+        "bonus": 125
+      },
+      {
+        "name": "Two_Fiddy_Starfire",
+        "rawName": "Starfire",
+        "cost": 250,
+        "kind": 3,
+        "bonus": 140
+      },
+      {
+        "name": "Unstoppable_Dementia_Billionaire",
+        "rawName": "Dementia",
+        "cost": 1000000000,
+        "kind": 1,
+        "bonus": 115
+      },
+      {
+        "name": "Big_Lustre_Business",
+        "rawName": "Lustre",
+        "cost": 20000,
+        "kind": 6,
+        "bonus": 110
+      },
+      {
+        "name": "Grand_Starfire_Deposit",
+        "rawName": "Starfire",
+        "cost": 1000,
+        "kind": 1,
+        "bonus": 135
+      },
+      {
+        "name": "Small_Stash_of_Dreadlo",
+        "rawName": "Dreadlo",
+        "cost": 100,
+        "kind": 0,
+        "bonus": 20000
+      },
+      {
+        "name": "True_Lustre_Capitalism",
+        "rawName": "Lustre",
+        "cost": 100000,
+        "kind": 4,
+        "bonus": 40
+      },
+      {
+        "name": "Ultimate_Void_Empire",
+        "rawName": "Void",
+        "cost": 25000000,
+        "kind": 0,
+        "bonus": 25000
+      },
+      {
+        "name": "Equitable_Starfire_Stake",
+        "rawName": "Starfire",
+        "cost": 5000,
+        "kind": 6,
+        "bonus": 130
+      },
+      {
+        "name": "Two_Fiddy_Dreadlo",
+        "rawName": "Dreadlo",
+        "cost": 250,
+        "kind": 4,
+        "bonus": 45
+      },
+      {
+        "name": "Big_Starfire_Business",
+        "rawName": "Starfire",
+        "cost": 20000,
+        "kind": 6,
+        "bonus": 155
+      },
+      {
+        "name": "Mega_Lustre_Magnate",
+        "rawName": "Lustre",
+        "cost": 1000000,
+        "kind": 1,
+        "bonus": 160
+      },
+      {
+        "name": "True_Starfire_Capitalism",
+        "rawName": "Starfire",
+        "cost": 100000,
+        "kind": 6,
+        "bonus": 180
+      },
+      {
+        "name": "Unstoppable_Void_Billionaire",
+        "rawName": "Void",
+        "cost": 1000000000,
+        "kind": 1,
+        "bonus": 150
+      },
+      {
+        "name": "Starting_Godshard_Investment",
+        "rawName": "Godshard",
+        "cost": 10,
+        "kind": 0,
+        "bonus": 32000
+      },
+      {
+        "name": "Ultimate_Lustre_Empire",
+        "rawName": "Lustre",
+        "cost": 25000000,
+        "kind": 3,
+        "bonus": 170
+      },
+      {
+        "name": "Starting_Sparkie_Investment",
+        "rawName": "Ore1",
+        "cost": 10,
+        "kind": 0,
+        "bonus": 39000
+      },
+      {
+        "name": "Grand_Dreadlo_Deposit",
+        "rawName": "Dreadlo",
+        "cost": 1000,
+        "kind": 1,
+        "bonus": 175
+      },
+      {
+        "name": "Small_Stash_of_Godshard",
+        "rawName": "Godshard",
+        "cost": 100,
+        "kind": 0,
+        "bonus": 48000
+      },
+      {
+        "name": "Two_Fiddy_Godshard",
+        "rawName": "Godshard",
+        "cost": 250,
+        "kind": 4,
+        "bonus": 50
+      },
+      {
+        "name": "Equitable_Dreadlo_Stake",
+        "rawName": "Dreadlo",
+        "cost": 5000,
+        "kind": 0,
+        "bonus": 60000
+      },
+      {
+        "name": "Unstoppable_Lustre_Billionaire",
+        "rawName": "Lustre",
+        "cost": 1000000000,
+        "kind": 3,
+        "bonus": 210
+      },
+      {
+        "name": "Mega_Starfire_Magnate",
+        "rawName": "Starfire",
+        "cost": 1000000,
+        "kind": 5,
+        "bonus": 140
+      },
+      {
+        "name": "Grand_Godshard_Deposit",
+        "rawName": "Godshard",
+        "cost": 1000,
+        "kind": 1,
+        "bonus": 190
+      },
+      {
+        "name": "Big_Dreadlo_Business",
+        "rawName": "Dreadlo",
+        "cost": 20000,
+        "kind": 0,
+        "bonus": 73000
+      },
+      {
+        "name": "Small_Stash_of_Sparkie",
+        "rawName": "Ore1",
+        "cost": 100,
+        "kind": 7,
+        "bonus": 4
+      },
+      {
+        "name": "True_Dreadlo_Capitalism",
+        "rawName": "Dreadlo",
+        "cost": 100000,
+        "kind": 0,
+        "bonus": 90000
+      },
+      {
+        "name": "Ultimate_Starfire_Empire",
+        "rawName": "Starfire",
+        "cost": 25000000,
+        "kind": 2,
+        "bonus": 30
+      },
+      {
+        "name": "Two_Fiddy_Sparkie",
+        "rawName": "Ore1",
+        "cost": 250,
+        "kind": 1,
+        "bonus": 205
+      },
+      {
+        "name": "Equitable_Godshard_Stake",
+        "rawName": "Godshard",
+        "cost": 5000,
+        "kind": 0,
+        "bonus": 110000
+      },
+      {
+        "name": "Unstoppable_Starfire_Billionaire",
+        "rawName": "Starfire",
+        "cost": 1000000000,
+        "kind": 2,
+        "bonus": 40
+      },
+      {
+        "name": "Big_Godshard_Business",
+        "rawName": "Godshard",
+        "cost": 20000,
+        "kind": 0,
+        "bonus": 140000
+      },
+      {
+        "name": "Mega_Dreadlo_Magnate",
+        "rawName": "Dreadlo",
+        "cost": 1000000,
+        "kind": 6,
+        "bonus": 210
+      },
+      {
+        "name": "Grand_Sparkie_Deposit",
+        "rawName": "Ore1",
+        "cost": 1000,
+        "kind": 5,
+        "bonus": 230
+      },
+      {
+        "name": "Starting_Flintil_Investment",
+        "rawName": "Ore2",
+        "cost": 10,
+        "kind": 0,
+        "bonus": 170000
+      },
+      {
+        "name": "True_Godshard_Capitalism",
+        "rawName": "Godshard",
+        "cost": 100000,
+        "kind": 3,
+        "bonus": 240
+      },
+      {
+        "name": "Ultimate_Dreadlo_Empire",
+        "rawName": "Dreadlo",
+        "cost": 25000000,
+        "kind": 0,
+        "bonus": 200000
+      },
+      {
+        "name": "Mega_Godshard_Magnate",
+        "rawName": "Godshard",
+        "cost": 1000000,
+        "kind": 6,
+        "bonus": 240
+      },
+      {
+        "name": "Small_Stash_of_Flintil",
+        "rawName": "Ore2",
+        "cost": 100,
+        "kind": 0,
+        "bonus": 250000
+      },
+      {
+        "name": "Equitable_Sparkie_Stake",
+        "rawName": "Ore1",
+        "cost": 5000,
+        "kind": 1,
+        "bonus": 220
+      },
+      {
+        "name": "Unstoppable_Dreadlo_Billionaire",
+        "rawName": "Dreadlo",
+        "cost": 1000000000,
+        "kind": 0,
+        "bonus": 310000
+      },
+      {
+        "name": "Two_Fiddy_Flintil",
+        "rawName": "Ore2",
+        "cost": 250,
+        "kind": 1,
+        "bonus": 240
+      },
+      {
+        "name": "Starting_Lunarite_Investment",
+        "rawName": "Ore3",
+        "cost": 10,
+        "kind": 7,
+        "bonus": 5
+      },
+      {
+        "name": "Big_Sparkie_Business",
+        "rawName": "Ore1",
+        "cost": 20000,
+        "kind": 3,
+        "bonus": 280
+      },
+      {
+        "name": "Grand_Flintil_Deposit",
+        "rawName": "Ore2",
+        "cost": 1000,
+        "kind": 4,
+        "bonus": 55
+      },
+      {
+        "name": "Ultimate_Godshard_Empire",
+        "rawName": "Godshard",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 255
+      },
+      {
+        "name": "Small_Stash_of_Lunarite",
+        "rawName": "Ore3",
+        "cost": 100,
+        "kind": 6,
+        "bonus": 275
+      },
+      {
+        "name": "True_Sparkie_Capitalism",
+        "rawName": "Ore1",
+        "cost": 100000,
+        "kind": 0,
+        "bonus": 370000
+      },
+      {
+        "name": "Equitable_Flintil_Stake",
+        "rawName": "Ore2",
+        "cost": 5000,
+        "kind": 3,
+        "bonus": 320
+      },
+      {
+        "name": "Unstoppable_Godshard_Billionaire",
+        "rawName": "Godshard",
+        "cost": 1000000000,
+        "kind": 1,
+        "bonus": 275
+      },
+      {
+        "name": "Starting_Celestium_Investment",
+        "rawName": "Ore4",
+        "cost": 10,
+        "kind": 0,
+        "bonus": 450000
+      },
+      {
+        "name": "Mega_Sparkie_Magnate",
+        "rawName": "Ore1",
+        "cost": 1000000,
+        "kind": 4,
+        "bonus": 60
+      },
+      {
+        "name": "Two_Fiddy_Lunarite",
+        "rawName": "Ore3",
+        "cost": 250,
+        "kind": 0,
+        "bonus": 550000
+      },
+      {
+        "name": "Small_Stash_of_Celestium",
+        "rawName": "Ore4",
+        "cost": 100,
+        "kind": 2,
+        "bonus": 45
+      },
+      {
+        "name": "Big_Flintil_Business",
+        "rawName": "Ore2",
+        "cost": 20000,
+        "kind": 0,
+        "bonus": 670000
+      },
+      {
+        "name": "Grand_Lunarite_Deposit",
+        "rawName": "Ore3",
+        "cost": 1000,
+        "kind": 1,
+        "bonus": 295
+      },
+      {
+        "name": "Ultimate_Sparkie_Empire",
+        "rawName": "Ore1",
+        "cost": 25000000,
+        "kind": 4,
+        "bonus": 60
+      },
+      {
+        "name": "Equitable_Lunarite_Stake",
+        "rawName": "Ore3",
+        "cost": 5000,
+        "kind": 1,
+        "bonus": 315
+      },
+      {
+        "name": "Unstoppable_Sparkie_Billionaire",
+        "rawName": "Ore1",
+        "cost": 1000000000,
+        "kind": 4,
+        "bonus": 65
+      },
+      {
+        "name": "True_Flintil_Capitalism",
+        "rawName": "Ore2",
+        "cost": 100000,
+        "kind": 0,
+        "bonus": 820000
+      },
+      {
+        "name": "Two_Fiddy_Celestium",
+        "rawName": "Ore4",
+        "cost": 250,
+        "kind": 1,
+        "bonus": 335
+      },
+      {
+        "name": "Mega_Flintil_Magnate",
+        "rawName": "Ore2",
+        "cost": 1000000,
+        "kind": 2,
+        "bonus": 50
+      },
+      {
+        "name": "Grand_Celestium_Deposit",
+        "rawName": "Ore4",
+        "cost": 1000,
+        "kind": 7,
+        "bonus": 6
+      },
+      {
+        "name": "Big_Lunarite_Business",
+        "rawName": "Ore3",
+        "cost": 20000,
+        "kind": 1,
+        "bonus": 355
+      },
+      {
+        "name": "Ultimate_Flintil_Empire",
+        "rawName": "Ore2",
+        "cost": 25000000,
+        "kind": 0,
+        "bonus": 990000
+      },
+      {
+        "name": "Starting_Faberge_Investment",
+        "rawName": "Ore5",
+        "cost": 10,
+        "kind": 3,
+        "bonus": 360
+      },
+      {
+        "name": "Unstoppable_Flintil_Billionaire",
+        "rawName": "Ore2",
+        "cost": 1000000000,
+        "kind": 1,
+        "bonus": 375
+      },
+      {
+        "name": "True_Lunarite_Capitalism",
+        "rawName": "Ore3",
+        "cost": 100000,
+        "kind": 2,
+        "bonus": 55
+      },
+      {
+        "name": "Small_Stash_of_Faberge",
+        "rawName": "Ore5",
+        "cost": 100,
+        "kind": 6,
+        "bonus": 305
+      },
+      {
+        "name": "Starting_Vampirium_Investment",
+        "rawName": "Ore6",
+        "cost": 10,
+        "kind": 0,
+        "bonus": 1200000
+      },
+      {
+        "name": "Equitable_Celestium_Stake",
+        "rawName": "Ore4",
+        "cost": 5000,
+        "kind": 1,
+        "bonus": 400
+      },
+      {
+        "name": "Two_Fiddy_Faberge",
+        "rawName": "Ore5",
+        "cost": 250,
+        "kind": 0,
+        "bonus": 1500000
+      },
+      {
+        "name": "Mega_Lunarite_Magnate",
+        "rawName": "Ore3",
+        "cost": 1000000,
+        "kind": 3,
+        "bonus": 410
+      },
+      {
+        "name": "Grand_Faberge_Deposit",
+        "rawName": "Ore5",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 1800000
+      },
+      {
+        "name": "Big_Celestium_Business",
+        "rawName": "Ore4",
+        "cost": 20000,
+        "kind": 6,
+        "bonus": 345
+      },
+      {
+        "name": "Ultimate_Lunarite_Empire",
+        "rawName": "Ore3",
+        "cost": 25000000,
+        "kind": 0,
+        "bonus": 2100000
+      },
+      {
+        "name": "Small_Stash_of_Vampirium",
+        "rawName": "Ore6",
+        "cost": 100,
+        "kind": 6,
+        "bonus": 380
+      },
+      {
+        "name": "Equitable_Faberge_Stake",
+        "rawName": "Ore5",
+        "cost": 5000,
+        "kind": 0,
+        "bonus": 2600000
+      },
+      {
+        "name": "True_Celestium_Capitalism",
+        "rawName": "Ore4",
+        "cost": 100000,
+        "kind": 5,
+        "bonus": 340
+      },
+      {
+        "name": "Two_Fiddy_Vampirium",
+        "rawName": "Ore6",
+        "cost": 250,
+        "kind": 0,
+        "bonus": 3100000
+      },
+      {
+        "name": "Unstoppable_Lunarite_Billionaire",
+        "rawName": "Ore3",
+        "cost": 1000000000,
+        "kind": 1,
+        "bonus": 420
+      },
+      {
+        "name": "Big_Faberge_Business",
+        "rawName": "Ore5",
+        "cost": 20000,
+        "kind": 3,
+        "bonus": 450
+      },
+      {
+        "name": "Mega_Celestium_Magnate",
+        "rawName": "Ore4",
+        "cost": 1000000,
+        "kind": 4,
+        "bonus": 70
+      },
+      {
+        "name": "Grand_Vampirium_Deposit",
+        "rawName": "Ore6",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 3800000
+      },
+      {
+        "name": "Ultimate_Celestium_Empire",
+        "rawName": "Ore4",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 445
+      },
+      {
+        "name": "Starting_Glausse_Investment",
+        "rawName": "Ore7",
+        "cost": 10,
+        "kind": 0,
+        "bonus": 4600000
+      },
+      {
+        "name": "True_Faberge_Capitalism",
+        "rawName": "Ore5",
+        "cost": 100000,
+        "kind": 1,
+        "bonus": 470
+      },
+      {
+        "name": "Equitable_Vampirium_Stake",
+        "rawName": "Ore6",
+        "cost": 5000,
+        "kind": 0,
+        "bonus": 5500000
+      },
+      {
+        "name": "Mega_Faberge_Magnate",
+        "rawName": "Ore5",
+        "cost": 1000000,
+        "kind": 5,
+        "bonus": 470
+      },
+      {
+        "name": "Big_Vampirium_Business",
+        "rawName": "Ore6",
+        "cost": 20000,
+        "kind": 1,
+        "bonus": 495
+      },
+      {
+        "name": "Small_Stash_of_Glausse",
+        "rawName": "Ore7",
+        "cost": 100,
+        "kind": 7,
+        "bonus": 7
+      },
+      {
+        "name": "Unstoppable_Celestium_Billionaire",
+        "rawName": "Ore4",
+        "cost": 1000000000,
+        "kind": 0,
+        "bonus": 6600000
+      },
+      {
+        "name": "Two_Fiddy_Glausse",
+        "rawName": "Ore7",
+        "cost": 250,
+        "kind": 4,
+        "bonus": 75
+      },
+      {
+        "name": "Starting_Evermere_Investment",
+        "rawName": "Ore8",
+        "cost": 10,
+        "kind": 1,
+        "bonus": 520
+      },
+      {
+        "name": "Grand_Glausse_Deposit",
+        "rawName": "Ore7",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 8000000
+      },
+      {
+        "name": "Small_Stash_of_Evermere",
+        "rawName": "Ore8",
+        "cost": 100,
+        "kind": 6,
+        "bonus": 420
+      },
+      {
+        "name": "Ultimate_Faberge_Empire",
+        "rawName": "Ore5",
+        "cost": 25000000,
+        "kind": 2,
+        "bonus": 65
+      },
+      {
+        "name": "True_Vampirium_Capitalism",
+        "rawName": "Ore6",
+        "cost": 100000,
+        "kind": 6,
+        "bonus": 465
+      },
+      {
+        "name": "Unstoppable_Faberge_Billionaire",
+        "rawName": "Ore5",
+        "cost": 1000000000,
+        "kind": 3,
+        "bonus": 500
+      },
+      {
+        "name": "Equitable_Glausse_Stake",
+        "rawName": "Ore7",
+        "cost": 5000,
+        "kind": 0,
+        "bonus": 9600000
+      },
+      {
+        "name": "Mega_Vampirium_Magnate",
+        "rawName": "Ore6",
+        "cost": 1000000,
+        "kind": 3,
+        "bonus": 560
+      },
+      {
+        "name": "Big_Glausse_Business",
+        "rawName": "Ore7",
+        "cost": 20000,
+        "kind": 0,
+        "bonus": 12000000
+      },
+      {
+        "name": "Starting_Molt_Investment",
+        "rawName": "Ore9",
+        "cost": 10,
+        "kind": 6,
+        "bonus": 510
+      },
+      {
+        "name": "Two_Fiddy_Evermere",
+        "rawName": "Ore8",
+        "cost": 250,
+        "kind": 0,
+        "bonus": 14000000
+      },
+      {
+        "name": "Ultimate_Vampirium_Empire",
+        "rawName": "Ore6",
+        "cost": 25000000,
+        "kind": 3,
+        "bonus": 610
+      },
+      {
+        "name": "Grand_Evermere_Deposit",
+        "rawName": "Ore8",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 17000000
+      },
+      {
+        "name": "Small_Stash_of_Molt",
+        "rawName": "Ore9",
+        "cost": 100,
+        "kind": 1,
+        "bonus": 550
+      },
+      {
+        "name": "Equitable_Evermere_Stake",
+        "rawName": "Ore8",
+        "cost": 5000,
+        "kind": 6,
+        "bonus": 555
+      },
+      {
+        "name": "True_Glausse_Capitalism",
+        "rawName": "Ore7",
+        "cost": 100000,
+        "kind": 0,
+        "bonus": 20000000
+      },
+      {
+        "name": "Unstoppable_Vampirium_Billionaire",
+        "rawName": "Ore6",
+        "cost": 1000000000,
+        "kind": 2,
+        "bonus": 70
+      },
+      {
+        "name": "Big_Evermere_Business",
+        "rawName": "Ore8",
+        "cost": 20000,
+        "kind": 5,
+        "bonus": 620
+      },
+      {
+        "name": "Mega_Glausse_Magnate",
+        "rawName": "Ore7",
+        "cost": 1000000,
+        "kind": 0,
+        "bonus": 24000000
+      },
+      {
+        "name": "Two_Fiddy_Molt",
+        "rawName": "Ore9",
+        "cost": 250,
+        "kind": 1,
+        "bonus": 575
+      },
+      {
+        "name": "Ultimate_Glausse_Empire",
+        "rawName": "Ore7",
+        "cost": 25000000,
+        "kind": 6,
+        "bonus": 605
+      },
+      {
+        "name": "Starting_Bauble_Investment",
+        "rawName": "Ore10",
+        "cost": 10,
+        "kind": 0,
+        "bonus": 29000000
+      },
+      {
+        "name": "True_Evermere_Capitalism",
+        "rawName": "Ore8",
+        "cost": 100000,
+        "kind": 1,
+        "bonus": 605
+      },
+      {
+        "name": "Grand_Molt_Deposit",
+        "rawName": "Ore9",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 35000000
+      },
+      {
+        "name": "Small_Stash_of_Bauble",
+        "rawName": "Ore10",
+        "cost": 100,
+        "kind": 1,
+        "bonus": 635
+      },
+      {
+        "name": "Equitable_Molt_Stake",
+        "rawName": "Ore9",
+        "cost": 5000,
+        "kind": 4,
+        "bonus": 80
+      },
+      {
+        "name": "Unstoppable_Glausse_Billionaire",
+        "rawName": "Ore7",
+        "cost": 1000000000,
+        "kind": 6,
+        "bonus": 655
+      },
+      {
+        "name": "Mega_Evermere_Magnate",
+        "rawName": "Ore8",
+        "cost": 1000000,
+        "kind": 0,
+        "bonus": 42000000
+      },
+      {
+        "name": "Two_Fiddy_Bauble",
+        "rawName": "Ore10",
+        "cost": 250,
+        "kind": 4,
+        "bonus": 85
+      },
+      {
+        "name": "Big_Molt_Business",
+        "rawName": "Ore9",
+        "cost": 20000,
+        "kind": 7,
+        "bonus": 8
+      },
+      {
+        "name": "Ultimate_Evermere_Empire",
+        "rawName": "Ore8",
+        "cost": 25000000,
+        "kind": 3,
+        "bonus": 670
+      },
+      {
+        "name": "Starting_Gemerald_Investment",
+        "rawName": "Ore11",
+        "cost": 10,
+        "kind": 0,
+        "bonus": 50000000
+      },
+      {
+        "name": "Unstoppable_Evermere_Billionaire",
+        "rawName": "Ore8",
+        "cost": 1000000000,
+        "kind": 2,
+        "bonus": 75
+      },
+      {
+        "name": "Small_Stash_of_Gemerald",
+        "rawName": "Ore11",
+        "cost": 100,
+        "kind": 1,
+        "bonus": 665
+      },
+      {
+        "name": "Grand_Bauble_Deposit",
+        "rawName": "Ore10",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 60000000
+      },
+      {
+        "name": "True_Molt_Capitalism",
+        "rawName": "Ore9",
+        "cost": 100000,
+        "kind": 4,
+        "bonus": 85
+      },
+      {
+        "name": "Starting_Topazium_Investment",
+        "rawName": "Ore12",
+        "cost": 10,
+        "kind": 0,
+        "bonus": 71000000
+      },
+      {
+        "name": "Two_Fiddy_Gemerald",
+        "rawName": "Ore11",
+        "cost": 250,
+        "kind": 1,
+        "bonus": 695
+      },
+      {
+        "name": "Small_Stash_of_Topazium",
+        "rawName": "Ore12",
+        "cost": 100,
+        "kind": 3,
+        "bonus": 730
+      },
+      {
+        "name": "Equitable_Bauble_Stake",
+        "rawName": "Ore10",
+        "cost": 5000,
+        "kind": 0,
+        "bonus": 85000000
+      },
+      {
+        "name": "Starting_Quartz_Investment",
+        "rawName": "Ore13",
+        "cost": 10,
+        "kind": 6,
+        "bonus": 705
+      },
+      {
+        "name": "Mega_Molt_Magnate",
+        "rawName": "Ore9",
+        "cost": 1000000,
+        "kind": 0,
+        "bonus": 100000000
+      },
+      {
+        "name": "Starting_Behemoure_Investment",
+        "rawName": "Ore14",
+        "cost": 10,
+        "kind": 1,
+        "bonus": 725
+      },
+      {
+        "name": "Big_Bauble_Business",
+        "rawName": "Ore10",
+        "cost": 20000,
+        "kind": 2,
+        "bonus": 85
+      },
+      {
+        "name": "Small_Stash_of_Behemoure",
+        "rawName": "Ore14",
+        "cost": 100,
+        "kind": 1,
+        "bonus": 755
+      },
+      {
+        "name": "Small_Stash_of_Quartz",
+        "rawName": "Ore13",
+        "cost": 100,
+        "kind": 0,
+        "bonus": 120000000
+      },
+      {
+        "name": "Two_Fiddy_Topazium",
+        "rawName": "Ore12",
+        "cost": 250,
+        "kind": 1,
+        "bonus": 790
+      },
+      {
+        "name": "Grand_Gemerald_Deposit",
+        "rawName": "Ore11",
+        "cost": 1000,
+        "kind": 7,
+        "bonus": 9
+      },
+      {
+        "name": "True_Bauble_Capitalism",
+        "rawName": "Ore10",
+        "cost": 100000,
+        "kind": 0,
+        "bonus": 150000000
+      },
+      {
+        "name": "Two_Fiddy_Quartz",
+        "rawName": "Ore13",
+        "cost": 250,
+        "kind": 5,
+        "bonus": 800
+      },
+      {
+        "name": "Ultimate_Molt_Empire",
+        "rawName": "Ore9",
+        "cost": 25000000,
+        "kind": 4,
+        "bonus": 90
+      },
+      {
+        "name": "Equitable_Gemerald_Stake",
+        "rawName": "Ore11",
+        "cost": 5000,
+        "kind": 3,
+        "bonus": 790
+      },
+      {
+        "name": "Mega_Bauble_Magnate",
+        "rawName": "Ore10",
+        "cost": 1000000,
+        "kind": 0,
+        "bonus": 170000000
+      },
+      {
+        "name": "Big_Gemerald_Business",
+        "rawName": "Ore11",
+        "cost": 20000,
+        "kind": 3,
+        "bonus": 860
+      },
+      {
+        "name": "Grand_Topazium_Deposit",
+        "rawName": "Ore12",
+        "cost": 1000,
+        "kind": 6,
+        "bonus": 760
+      },
+      {
+        "name": "Grand_Quartz_Deposit",
+        "rawName": "Ore13",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 210000000
+      },
+      {
+        "name": "Two_Fiddy_Behemoure",
+        "rawName": "Ore14",
+        "cost": 250,
+        "kind": 1,
+        "bonus": 825
+      },
+      {
+        "name": "Equitable_Topazium_Stake",
+        "rawName": "Ore12",
+        "cost": 5000,
+        "kind": 0,
+        "bonus": 250000000
+      },
+      {
+        "name": "Unstoppable_Molt_Billionaire",
+        "rawName": "Ore9",
+        "cost": 1000000000,
+        "kind": 6,
+        "bonus": 820
+      },
+      {
+        "name": "Grand_Behemoure_Deposit",
+        "rawName": "Ore14",
+        "cost": 1000,
+        "kind": 5,
+        "bonus": 1000
+      },
+      {
+        "name": "True_Gemerald_Capitalism",
+        "rawName": "Ore11",
+        "cost": 100000,
+        "kind": 0,
+        "bonus": 300000000
+      },
+      {
+        "name": "Ultimate_Bauble_Empire",
+        "rawName": "Ore10",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 855
+      },
+      {
+        "name": "Equitable_Quartz_Stake",
+        "rawName": "Ore13",
+        "cost": 5000,
+        "kind": 2,
+        "bonus": 90
+      },
+      {
+        "name": "Unstoppable_Bauble_Billionaire",
+        "rawName": "Ore10",
+        "cost": 1000000000,
+        "kind": 0,
+        "bonus": 350000000
+      },
+      {
+        "name": "Big_Quartz_Business",
+        "rawName": "Ore13",
+        "cost": 20000,
+        "kind": 4,
+        "bonus": 95
+      },
+      {
+        "name": "Big_Topazium_Business",
+        "rawName": "Ore12",
+        "cost": 20000,
+        "kind": 6,
+        "bonus": 875
+      },
+      {
+        "name": "Equitable_Behemoure_Stake",
+        "rawName": "Ore14",
+        "cost": 5000,
+        "kind": 0,
+        "bonus": 420000000
+      },
+      {
+        "name": "Mega_Gemerald_Magnate",
+        "rawName": "Ore11",
+        "cost": 1000000,
+        "kind": 2,
+        "bonus": 100
+      },
+      {
+        "name": "Big_Behemoure_Business",
+        "rawName": "Ore14",
+        "cost": 20000,
+        "kind": 0,
+        "bonus": 500000000
+      },
+      {
+        "name": "True_Topazium_Capitalism",
+        "rawName": "Ore12",
+        "cost": 100000,
+        "kind": 6,
+        "bonus": 935
+      },
+      {
+        "name": "True_Quartz_Capitalism",
+        "rawName": "Ore13",
+        "cost": 100000,
+        "kind": 1,
+        "bonus": 890
+      },
+      {
+        "name": "True_Behemoure_Capitalism",
+        "rawName": "Ore14",
+        "cost": 100000,
+        "kind": 0,
+        "bonus": 590000000
+      },
+      {
+        "name": "Mega_Topazium_Magnate",
+        "rawName": "Ore12",
+        "cost": 1000000,
+        "kind": 3,
+        "bonus": 930
+      },
+      {
+        "name": "Ultimate_Gemerald_Empire",
+        "rawName": "Ore11",
+        "cost": 25000000,
+        "kind": 0,
+        "bonus": 710000000
+      },
+      {
+        "name": "Mega_Quartz_Magnate",
+        "rawName": "Ore13",
+        "cost": 1000000,
+        "kind": 4,
+        "bonus": 100
+      },
+      {
+        "name": "Unstoppable_Gemerald_Billionaire",
+        "rawName": "Ore11",
+        "cost": 1000000000,
+        "kind": 1,
+        "bonus": 925
+      },
+      {
+        "name": "Mega_Behemoure_Magnate",
+        "rawName": "Ore14",
+        "cost": 1000000,
+        "kind": 0,
+        "bonus": 840000000
+      },
+      {
+        "name": "Ultimate_Topazium_Empire",
+        "rawName": "Ore12",
+        "cost": 25000000,
+        "kind": 6,
+        "bonus": 1000
+      },
+      {
+        "name": "Ultimate_Quartz_Empire",
+        "rawName": "Ore13",
+        "cost": 25000000,
+        "kind": 3,
+        "bonus": 1000
+      },
+      {
+        "name": "Ultimate_Behemoure_Empire",
+        "rawName": "Ore14",
+        "cost": 25000000,
+        "kind": 0,
+        "bonus": 1000000000
+      },
+      {
+        "name": "Unstoppable_Topazium_Billionaire",
+        "rawName": "Ore12",
+        "cost": 1000000000,
+        "kind": 1,
+        "bonus": 965
+      },
+      {
+        "name": "Unstoppable_Quartz_Billionaire",
+        "rawName": "Ore13",
+        "cost": 1000000000,
+        "kind": 7,
+        "bonus": 10
+      },
+      {
+        "name": "Unstoppable_Behemoure_Billionaire",
+        "rawName": "Ore14",
+        "cost": 1000000000,
+        "kind": 1,
+        "bonus": 1000
+      }
+    ]
+  },
+  {
+    "bonuses": [
+      "+{_Base_Choppin_Efficiency",
+      "+{%_Choppin_Efficiency",
+      "+}x_Choppin_Efficiency",
+      "+{_Carry_Capacity_for_Logs",
+      "+{%_Filler",
+      "+{_Filler",
+      "+{%_Choppin_EXP_Gain",
+      "+{%_Choppin_AFK_Gains_Rate"
+    ],
+    "upgrades": [
+      {
+        "name": "First_Tree",
+        "rawName": "OakTree",
+        "cost": 20000,
+        "kind": 2,
+        "bonus": 30
+      },
+      {
+        "name": "More_Tree",
+        "rawName": "Tree8",
+        "cost": 20000,
+        "kind": 0,
+        "bonus": 10
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "Tree9",
+        "cost": 20000,
+        "kind": 3,
+        "bonus": 45
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "OakTree",
+        "cost": 20000,
+        "kind": 1,
+        "bonus": 25
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "OakTree",
+        "cost": 20000,
+        "kind": 1,
+        "bonus": 50
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "OakTree",
+        "cost": 20000,
+        "kind": 2,
+        "bonus": 15
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "OakTree",
+        "cost": 20000,
+        "kind": 0,
+        "bonus": 15
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "OakTree",
+        "cost": 20000,
+        "kind": 3,
+        "bonus": 40
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "OakTree",
+        "cost": 20000,
+        "kind": 2,
+        "bonus": 5
+      }
+    ]
+  },
+  {
+    "bonuses": [
+      "+{_Base_Fishing_Efficiency",
+      "+{%_Fishing_Efficiency",
+      "}x_Fishing_Efficiency",
+      "+{_Carry_Capacity_for_Fish",
+      "+{%_Filler",
+      "+{_Filler",
+      "+{%_Fishing_EXP_Gain",
+      "+{%_Fishing_AFK_Gains_Rate"
+    ],
+    "upgrades": [
+      {
+        "name": "First_Fish",
+        "rawName": "Fish1",
+        "cost": 20000,
+        "kind": 1,
+        "bonus": 20
+      },
+      {
+        "name": "More_Fish",
+        "rawName": "Fish2",
+        "cost": 20000,
+        "kind": 3,
+        "bonus": 45
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "Fish3",
+        "cost": 20000,
+        "kind": 0,
+        "bonus": 35
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "Fish4",
+        "cost": 20000,
+        "kind": 0,
+        "bonus": 10
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "Fish1",
+        "cost": 20000,
+        "kind": 2,
+        "bonus": 50
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "Fish1",
+        "cost": 20000,
+        "kind": 3,
+        "bonus": 25
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "Fish1",
+        "cost": 20000,
+        "kind": 1,
+        "bonus": 5
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "Fish1",
+        "cost": 20000,
+        "kind": 2,
+        "bonus": 30
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "Fish1",
+        "cost": 20000,
+        "kind": 3,
+        "bonus": 30
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "Fish1",
+        "cost": 20000,
+        "kind": 3,
+        "bonus": 15
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "Fish1",
+        "cost": 20000,
+        "kind": 0,
+        "bonus": 40
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "Fish1",
+        "cost": 20000,
+        "kind": 1,
+        "bonus": 20
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "Fish1",
+        "cost": 20000,
+        "kind": 2,
+        "bonus": 50
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "Fish1",
+        "cost": 20000,
+        "kind": 0,
+        "bonus": 5
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "Fish1",
+        "cost": 20000,
+        "kind": 2,
+        "bonus": 35
+      }
+    ]
+  },
+  {
+    "bonuses": [
+      "+{_Base_Catching_Efficiency",
+      "+{%_Catching_Efficiency",
+      "}x_Catching_Efficiency",
+      "+{_Carry_Capacity_for_Bugs",
+      "+{%_Filler",
+      "+{_Filler",
+      "+{%_Catching_EXP_Gain",
+      "+{%_Catching_AFK_Gains_Rate"
+    ],
+    "upgrades": [
+      {
+        "name": "First_Bug",
+        "rawName": "Bug1",
+        "cost": 20000,
+        "kind": 3,
+        "bonus": 50
+      },
+      {
+        "name": "More_Bug",
+        "rawName": "Bug2",
+        "cost": 20000,
+        "kind": 2,
+        "bonus": 15
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "Bug3",
+        "cost": 20000,
+        "kind": 1,
+        "bonus": 25
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "Bug1",
+        "cost": 20000,
+        "kind": 0,
+        "bonus": 40
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "Bug1",
+        "cost": 20000,
+        "kind": 2,
+        "bonus": 10
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "Bug1",
+        "cost": 20000,
+        "kind": 2,
+        "bonus": 35
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "Bug1",
+        "cost": 20000,
+        "kind": 3,
+        "bonus": 35
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "Bug1",
+        "cost": 20000,
+        "kind": 0,
+        "bonus": 5
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "Bug1",
+        "cost": 20000,
+        "kind": 1,
+        "bonus": 45
+      },
+      {
+        "name": "More_Ore",
+        "rawName": "Bug1",
+        "cost": 20000,
+        "kind": 3,
+        "bonus": 20
+      }
+    ]
+  },
+  {
+    "bonuses": [
+      "+{_Base_Damage",
+      "+{%_Total_Damage",
+      "+{%_Coins_from_Mobs",
+      "+{%_Class_EXP_Gain",
+      "+{%_Drop_Rate",
+      "+{_Carry_Cap_for_Mats",
+      "+{%_Filler",
+      "+{%_Filler"
+    ],
+    "upgrades": [
+      {
+        "name": "Small_Copper_Class_Grant",
+        "rawName": "Copper",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 10
+      },
+      {
+        "name": "Medium_Copper_Class_Trust",
+        "rawName": "Copper",
+        "cost": 100000,
+        "kind": 0,
+        "bonus": 25
+      },
+      {
+        "name": "Large_Copper_Class_Endowment",
+        "rawName": "Copper",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 25
+      },
+      {
+        "name": "Small_Iron_Class_Grant",
+        "rawName": "Iron",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 50
+      },
+      {
+        "name": "Medium_Iron_Class_Trust",
+        "rawName": "Iron",
+        "cost": 100000,
+        "kind": 0,
+        "bonus": 100
+      },
+      {
+        "name": "Large_Iron_Class_Endowment",
+        "rawName": "Iron",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 30
+      },
+      {
+        "name": "Small_Gold_Class_Grant",
+        "rawName": "Gold",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 200
+      },
+      {
+        "name": "Medium_Gold_Class_Trust",
+        "rawName": "Gold",
+        "cost": 100000,
+        "kind": 0,
+        "bonus": 350
+      },
+      {
+        "name": "Large_Gold_Class_Endowment",
+        "rawName": "Gold",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 40
+      },
+      {
+        "name": "Small_Platinum_Class_Grant",
+        "rawName": "Plat",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 600
+      },
+      {
+        "name": "Medium_Platinum_Class_Trust",
+        "rawName": "Plat",
+        "cost": 100000,
+        "kind": 0,
+        "bonus": 1000
+      },
+      {
+        "name": "Large_Platinum_Class_Endowment",
+        "rawName": "Plat",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 50
+      },
+      {
+        "name": "Small_Dementia_Class_Grant",
+        "rawName": "Dementia",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 1500
+      },
+      {
+        "name": "Medium_Dementia_Class_Trust",
+        "rawName": "Dementia",
+        "cost": 100000,
+        "kind": 0,
+        "bonus": 2000
+      },
+      {
+        "name": "Large_Dementia_Class_Endowment",
+        "rawName": "Dementia",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 75
+      },
+      {
+        "name": "Small_Void_Class_Grant",
+        "rawName": "Void",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 3000
+      },
+      {
+        "name": "Medium_Void_Class_Trust",
+        "rawName": "Void",
+        "cost": 100000,
+        "kind": 0,
+        "bonus": 4000
+      },
+      {
+        "name": "Large_Void_Class_Endowment",
+        "rawName": "Void",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 100
+      },
+      {
+        "name": "Small_Lustre_Class_Grant",
+        "rawName": "Lustre",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 5000
+      },
+      {
+        "name": "Medium_Lustre_Class_Trust",
+        "rawName": "Lustre",
+        "cost": 100000,
+        "kind": 0,
+        "bonus": 7500
+      },
+      {
+        "name": "Large_Lustre_Class_Endowment",
+        "rawName": "Lustre",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 150
+      },
+      {
+        "name": "Small_Starfire_Class_Grant",
+        "rawName": "Starfire",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 10000
+      },
+      {
+        "name": "Medium_Starfire_Class_Trust",
+        "rawName": "Starfire",
+        "cost": 100000,
+        "kind": 0,
+        "bonus": 15000
+      },
+      {
+        "name": "Large_Starfire_Class_Endowment",
+        "rawName": "Starfire",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 200
+      },
+      {
+        "name": "Small_Dreadlo_Class_Grant",
+        "rawName": "Dreadlo",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 20000
+      },
+      {
+        "name": "Medium_Dreadlo_Class_Trust",
+        "rawName": "Dreadlo",
+        "cost": 100000,
+        "kind": 1,
+        "bonus": 300
+      },
+      {
+        "name": "Large_Dreadlo_Class_Endowment",
+        "rawName": "Dreadlo",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 400
+      },
+      {
+        "name": "Small_Godshard_Class_Grant",
+        "rawName": "Godshard",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 25000
+      },
+      {
+        "name": "Medium_Godshard_Class_Trust",
+        "rawName": "Godshard",
+        "cost": 100000,
+        "kind": 1,
+        "bonus": 500
+      },
+      {
+        "name": "Large_Godshard_Class_Endowment",
+        "rawName": "Godshard",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 600
+      },
+      {
+        "name": "Small_Sparkie_Class_Grant",
+        "rawName": "Ore1",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 32500
+      },
+      {
+        "name": "Medium_Sparkie_Class_Trust",
+        "rawName": "Ore1",
+        "cost": 100000,
+        "kind": 1,
+        "bonus": 730
+      },
+      {
+        "name": "Large_Sparkie_Class_Endowment",
+        "rawName": "Ore1",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 900
+      },
+      {
+        "name": "Small_Flintil_Class_Grant",
+        "rawName": "Ore2",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 42500
+      },
+      {
+        "name": "Medium_Flintil_Class_Trust",
+        "rawName": "Ore2",
+        "cost": 100000,
+        "kind": 1,
+        "bonus": 1100
+      },
+      {
+        "name": "Large_Flintil_Class_Endowment",
+        "rawName": "Ore2",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 1300
+      },
+      {
+        "name": "Small_Lunarite_Class_Grant",
+        "rawName": "Ore3",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 55000
+      },
+      {
+        "name": "Medium_Lunarite_Class_Trust",
+        "rawName": "Ore3",
+        "cost": 100000,
+        "kind": 1,
+        "bonus": 1500
+      },
+      {
+        "name": "Large_Lunarite_Class_Endowment",
+        "rawName": "Ore3",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 1750
+      },
+      {
+        "name": "Small_Celestium_Class_Grant",
+        "rawName": "Ore4",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 70000
+      },
+      {
+        "name": "Medium_Celestium_Class_Trust",
+        "rawName": "Ore4",
+        "cost": 100000,
+        "kind": 1,
+        "bonus": 2000
+      },
+      {
+        "name": "Large_Celestium_Class_Endowment",
+        "rawName": "Ore4",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 2500
+      },
+      {
+        "name": "Small_Faberge_Class_Grant",
+        "rawName": "Ore5",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 87500
+      },
+      {
+        "name": "Medium_Faberge_Class_Trust",
+        "rawName": "Ore5",
+        "cost": 100000,
+        "kind": 1,
+        "bonus": 3000
+      },
+      {
+        "name": "Large_Faberge_Class_Endowment",
+        "rawName": "Ore5",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 3500
+      },
+      {
+        "name": "Small_Vampirium_Class_Grant",
+        "rawName": "Ore6",
+        "cost": 1000,
+        "kind": 0,
+        "bonus": 115000
+      },
+      {
+        "name": "Medium_Vampirium_Class_Trust",
+        "rawName": "Ore6",
+        "cost": 100000,
+        "kind": 1,
+        "bonus": 4250
+      },
+      {
+        "name": "Large_Vampirium_Class_Endowment",
+        "rawName": "Ore6",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 5000
+      },
+      {
+        "name": "Small_Glausse_Class_Grant",
+        "rawName": "Ore7",
+        "cost": 1000,
+        "kind": 1,
+        "bonus": 6000
+      },
+      {
+        "name": "Medium_Glausse_Class_Trust",
+        "rawName": "Ore7",
+        "cost": 100000,
+        "kind": 1,
+        "bonus": 7500
+      },
+      {
+        "name": "Large_Glausse_Class_Endowment",
+        "rawName": "Ore7",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 9000
+      },
+      {
+        "name": "Small_Evermere_Class_Grant",
+        "rawName": "Ore8",
+        "cost": 1000,
+        "kind": 1,
+        "bonus": 11000
+      },
+      {
+        "name": "Medium_Evermere_Class_Trust",
+        "rawName": "Ore8",
+        "cost": 100000,
+        "kind": 1,
+        "bonus": 13000
+      },
+      {
+        "name": "Large_Evermere_Class_Endowment",
+        "rawName": "Ore8",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 16000
+      },
+      {
+        "name": "Small_Molt_Class_Grant",
+        "rawName": "Ore9",
+        "cost": 1000,
+        "kind": 1,
+        "bonus": 20000
+      },
+      {
+        "name": "Medium_Molt_Class_Trust",
+        "rawName": "Ore9",
+        "cost": 100000,
+        "kind": 1,
+        "bonus": 25000
+      },
+      {
+        "name": "Large_Molt_Class_Endowment",
+        "rawName": "Ore9",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 30000
+      },
+      {
+        "name": "Small_Bauble_Class_Grant",
+        "rawName": "Ore10",
+        "cost": 1000,
+        "kind": 1,
+        "bonus": 37500
+      },
+      {
+        "name": "Medium_Bauble_Class_Trust",
+        "rawName": "Ore10",
+        "cost": 100000,
+        "kind": 1,
+        "bonus": 45000
+      },
+      {
+        "name": "Large_Bauble_Class_Endowment",
+        "rawName": "Ore10",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 55000
+      },
+      {
+        "name": "Small_Gemerald_Class_Grant",
+        "rawName": "Ore11",
+        "cost": 1000,
+        "kind": 1,
+        "bonus": 67500
+      },
+      {
+        "name": "Medium_Gemerald_Class_Trust",
+        "rawName": "Ore11",
+        "cost": 100000,
+        "kind": 1,
+        "bonus": 82500
+      },
+      {
+        "name": "Large_Gemerald_Class_Endowment",
+        "rawName": "Ore11",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 100000
+      },
+      {
+        "name": "Small_Topazium_Class_Grant",
+        "rawName": "Ore12",
+        "cost": 1000,
+        "kind": 1,
+        "bonus": 125000
+      },
+      {
+        "name": "Medium_Topazium_Class_Trust",
+        "rawName": "Ore12",
+        "cost": 100000,
+        "kind": 1,
+        "bonus": 150000
+      },
+      {
+        "name": "Large_Topazium_Class_Endowment",
+        "rawName": "Ore12",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 180000
+      },
+      {
+        "name": "Small_Quartz_Class_Grant",
+        "rawName": "Ore13",
+        "cost": 1000,
+        "kind": 1,
+        "bonus": 210000
+      },
+      {
+        "name": "Medium_Quartz_Class_Trust",
+        "rawName": "Ore13",
+        "cost": 100000,
+        "kind": 1,
+        "bonus": 250000
+      },
+      {
+        "name": "Large_Quartz_Class_Endowment",
+        "rawName": "Ore13",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 300000
+      },
+      {
+        "name": "Small_Behemoure_Class_Grant",
+        "rawName": "Ore14",
+        "cost": 1000,
+        "kind": 1,
+        "bonus": 350000
+      },
+      {
+        "name": "Medium_Behemoure_Class_Trust",
+        "rawName": "Ore14",
+        "cost": 100000,
+        "kind": 1,
+        "bonus": 405000
+      },
+      {
+        "name": "Large_Behemoure_Class_Endowment",
+        "rawName": "Ore14",
+        "cost": 25000000,
+        "kind": 1,
+        "bonus": 475000
+      }
+    ]
+  }
+]

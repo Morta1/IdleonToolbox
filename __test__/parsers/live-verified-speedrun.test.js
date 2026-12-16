@@ -2,7 +2,7 @@ import '../../polyfills';
 import { describe, expect, it } from 'vitest';
 import latest from '../fixtures/latest.json';
 import { parseFixture } from '../helpers/parsed-fixtures';
-import { asMortasNinth, within } from '../helpers/live-verified';
+import { asMortasNinth, within, withCelestialSkulls } from '../helpers/live-verified';
 import { mapMulticharReq } from '@website-data';
 import {
   getPortalProgressBreakdown,
@@ -107,7 +107,8 @@ describe('speedrun verified against the live game', () => {
 
   it('credits each kill to the portal the way the on-kill handler does', () => {
     within(getMultiKillPerTier(onMap51, characters, account), GAME.multiKillPerTier);
-    const killPerKill = getMaxDamage(onMap51, characters, account).killPerkill.value;
+    // Read when the overkill ladder stopped at 51 tiers, which is 2 skulls since 2.3.562
+    const killPerKill = getMaxDamage(onMap51, characters, withCelestialSkulls(account, 2)).killPerkill.value;
     within(killPerKill, GAME.killPerKill);
 
     const progress = getPortalProgressBreakdown(account, killPerKill);

@@ -62,16 +62,16 @@ const GAME = {
     79, 90, 91, 93, 99, 102, 103, 110, 87, 85, 31, 88, 24, 116, 34, 33, 115, 46, 107, 95, 97, 96, 120, 92, 104, 139,
     140, 37
   ].map((id) => `EquipmentHats${id}`),
-  // Read 2026-11-03 on 2.3.561, logged in as MortasNinth (hat rack totals as above). Spelunk[54], the capes on the
+  // Read 2026-12-16 on 2.3.562. Spelunk[54], the capes on the
   // vine; Gallery("CapevineBonusMulti", slot) for the golden slot 0 and a normal one; Stuff2("GoldCapeVinesOwned");
-  // DNSM.CapeVineBonTOT after InitializeCapeBonuses -1. Its base stats are the hat rack's plus the last cape's only.
-  capesOnVine: [0, 2, 4, 5, 7, 8, 9, 10, 15, 17].map((id) => `EquipmentCape${id}`),
-  capeMulti: { golden: 1.1, normal: 0.275 },
+  // DNSM.CapeVineBonTOT.
+  capesOnVine: [0, 2, 4, 5, 7, 8, 9, 10, 15, 17, 24].map((id) => `EquipmentCape${id}`),
+  capeMulti: { golden: 1.11, normal: 0.2775 },
   goldenVines: 1,
   capes: {
-    '%_ALL_AFK_GAIN': 17.6, Weapon_Power: 52.60000000000001, STR: 101.56500000000013, AGI: 115.00500000000017,
-    WIS: 101.56500000000013, LUK: 56.205, Defence: 273.84000000000003, '%_TOTAL_DAMAGE': 4.95, '%_SKILL_EFFICIENCY': 2.75,
-    '%_DROP_RATE': 11, '%_ALL_STATS': 2.75, '%_XP_FROM_MONSTERS': 4.125, '%_CLASS_EXP_MULTI': 6.875000000000001
+    '%_ALL_AFK_GAIN': 17.76, Weapon_Power: 17.76, STR: 10.2675, AGI: 10.2675, WIS: 10.2675, LUK: 9.7125,
+    Defence: 23.5875, '%_TOTAL_DAMAGE': 4.995, '%_SKILL_EFFICIENCY': 2.775, '%_DROP_RATE': 11.1, '%_ALL_STATS': 2.775,
+    '%_XP_FROM_MONSTERS': 4.1625, '%_CLASS_EXP_MULTI': 6.9375, '%_MINING_XP_MULTI': 83.25
   }
 };
 
@@ -131,7 +131,7 @@ describe('cape vine verified against the live game', () => {
     expect(capeVine.goldenVines).toBe(GAME.goldenVines);
   });
 
-  it('bonuses, the base stats read off the hat rack', () => {
+  it('bonuses', () => {
     const actual = nonZero(capeVine.capeBonuses);
     expect(Object.keys(actual).sort()).toEqual(Object.keys(GAME.capes).sort());
     Object.entries(GAME.capes).forEach(([name, value]) => within(actual[name], value));
@@ -143,7 +143,7 @@ describe('cape vine verified against the live game', () => {
       .newBreakdown.sources.map(({ name, value }) => [name, value]));
     const [before, after] = [sources(account.capeVine), sources(capeVine)];
     expect(before.Equipment - after.Equipment).toBe(Number(items.EquipmentCape23.UQ1val));
-    expect([before['Cape Vine'], after['Cape Vine']]).toEqual([0, GAME.capes['%_DROP_RATE']]);
+    expect([before['Cape Vine'], after['Cape Vine']]).toEqual([0, expect.closeTo(GAME.capes['%_DROP_RATE'], 9)]);
   });
 });
 

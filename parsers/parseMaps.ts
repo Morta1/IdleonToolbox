@@ -285,33 +285,13 @@ export const filteredLootyItems = ([
   'StampC13',
   'TalentPoint5',
   // Dungeon unobtainable
-  'DungWeaponSwordE5',
-  'DungWeaponBowE5',
-  'DungWeaponWandE5',
-  'DungWeaponPunchE5',
-  'DungWeaponPunchF1',
-  'DungWeaponPunchF2',
-  'DungWeaponPunchF3',
-  'DungWeaponPunchF4',
-  'DungWeaponPunchF5',
-  'DungWeaponWandF1',
-  'DungWeaponWandF2',
-  'DungWeaponWandF3',
-  'DungWeaponWandF4',
-  'DungWeaponWandF5',
-  'DungWeaponBowF1',
-  'DungWeaponBowF2',
-  'DungWeaponBowF3',
-  'DungWeaponBowF4',
-  'DungWeaponBowF5',
-  'DungWeaponSwordF1',
-  'DungWeaponSwordF2',
-  'DungWeaponSwordF3',
-  'DungWeaponSwordF4',
-  'DungWeaponSwordF5',
 ] as any).toSimpleObject();
 
+// The mining maps the ore munchers live on, in the order the game numbers them. Their ore has its own efficiency,
+// multi ore and AFK rules (parsers/efficiency.ts, getAfkGain)
+export const ORE_MUNCHER_MAPS = [3, 25, 33, 34, 35, 44, 45];
+
 export const skillsMaps = {
-  mining: ([6, 7, 9, 10, 11] as any).toSimpleObject(),
+  mining: ([6, 7, 9, 10, 11, ...ORE_MUNCHER_MAPS] as any).toSimpleObject(),
   fishing: ([54, 55, 61] as any).toSimpleObject()
 }

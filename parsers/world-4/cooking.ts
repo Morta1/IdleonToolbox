@@ -1,3 +1,4 @@
+import { getOreMuncherMulti } from '@parsers/world-1/oreMunchers';
 import { atomsInfo, cookingMenu, monsters, randomList, randomList2, bonuses, spiceNames, gameTables } from '@website-data';
 import { liveEntries } from '@parsers/catalog';
 import { getStampNode, getStampsBonusByEffect, getStampsBonusByStat } from '@parsers/world-1/stamps';
@@ -455,6 +456,7 @@ export const getCookingMastery = (cookMasterRaw: any, mealsRaw: any, account: an
     * (1 + 2 * companion87)
     * (1 + greenWaterCookMastery / 100)
     * (1 + menagerieBoost / 100)
+    * getOreMuncherMulti(account, 2, 3)
     * (1 + (vialBonus + arcadeBonus + saltLickBonus) / 100);
 
   const categorySpent = (cookMaster?.[2] ?? []).reduce((sum: number, v: any) => sum + (Number(v) || 0), 0);
@@ -478,6 +480,7 @@ export const getCookingMastery = (cookMasterRaw: any, mealsRaw: any, account: an
       multiplier('Rift Spooker (Companion)', 1 + 2 * companion87),
       multiplier('Green Water (Fountain)', 1 + greenWaterCookMastery / 100),
       multiplier('Menagerie Boost', 1 + menagerieBoost / 100),
+      multiplier('Ore muncher', getOreMuncherMulti(account, 2, 3)),
       additiveGroup(NUMBERED_GROUP, [
         percent('Vial', vialBonus),
         percent('Arcade', arcadeBonus),

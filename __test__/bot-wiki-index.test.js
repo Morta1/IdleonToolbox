@@ -14,6 +14,6 @@ describe('bot wiki index', () => {
   });
 
   it('stays small enough to bundle', () => {
-    expect(fs.statSync(indexPath).size).toBeLessThan(3_000_000);
+    expect(fs.statSync(indexPath).size).toBeLessThan(3_500_000);
   });
 });

@@ -66,8 +66,8 @@ describe('Void Radius multikill', () => {
 describe('getMultiKillTiers', () => {
   it('steps overkill tiers by the exponent it is given', () => {
     const hp = 100;
-    expect(getMultiKillTiers(5 * hp * 5, hp, 5)).toBe(2);
-    expect(getMultiKillTiers(5 * hp * 5 - 1, hp, 5)).toBe(1);
-    expect(getMultiKillTiers(2 * hp * 2, hp, 2)).toBe(2);
+    expect(getMultiKillTiers(5 * hp * 5, hp, 5, 49)).toBe(2);
+    expect(getMultiKillTiers(5 * hp * 5 - 1, hp, 5, 49)).toBe(1);
+    expect(getMultiKillTiers(2 * hp * 2, hp, 2, 49)).toBe(2);
   });
 });

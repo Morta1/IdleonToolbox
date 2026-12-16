@@ -71,6 +71,9 @@ const BUNDLES = {
   ban_n: { name: 'Halloween Pack', price: 24.99, gems: 5700, bonusGems: 2700 },
   // 2.3.561 (Cape Vine), read off ban_o.png.
   ban_o: { name: "Cathie's Big Day Pack", price: 24.99, gems: 5600, bonusGems: 3000 },
+  // 2.3.562 (Mining Expansion), read off ban_p/q.png.
+  ban_p: { name: 'Dig Dug Pack', price: 19.99, gems: 4600, bonusGems: 2600 },
+  ban_q: { name: 'Ore Muncher Pack', price: 34.99, gems: 8100, bonusGems: 4200 },
   // The pet packs. Every one of these grants a companion and nothing else, so none of them appears
   // in the item extraction at all and none had a page here until pets got one. Read off the same
   // banners as the rest.
