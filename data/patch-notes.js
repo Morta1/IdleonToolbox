@@ -11,6 +11,7 @@ export const patchNotes = [
     'features': [
       'Mining Expansion: new Ore Munchers, Resource Fund and Daily Gifts pages, and Celestial Skulls on the Death Note page',
       'Dashboard: alerts for unclaimed and unopened daily gifts, affordable muncher and fund upgrades, and a Celestial Skull ready to claim',
+      'Characters: crit damage stops at 5x and the rest goes into damage, as in the game since this update',
       'Wiki: muncher upgrades, fund upgrades and plushies'
     ],
     'fixes': [
