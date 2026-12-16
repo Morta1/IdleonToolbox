@@ -30,6 +30,7 @@ const SOURCES = {
   guild: page(`${MISC}/guild`, 'Bonuses'),
   'Guild bonus': page(`${MISC}/guild`, 'Bonuses'),
   dungeon: page(`${MISC}/dungeons`),
+  'daily gift': page(`${MISC}/daily-gifts`),
   'Friend bonus': page(`${MISC}/friends-stats`),
   companion: page(`${MISC}/tournament`, 'Companions'),
   achievement: page('/account/task-board/achievements'),
@@ -58,6 +59,8 @@ const SOURCES = {
   // World 1
   stamp: page('/account/world-1/stamps'),
   bribe: page('/account/world-1/bribes'),
+  'ore muncher': page('/account/world-1/ore-munchers'),
+  'resource fund': page('/account/world-1/resource-fund'),
 
   // World 2
   bubble: page(`${W2}/bubbles`),
@@ -82,6 +85,7 @@ const SOURCES = {
   equinox: page(`${W3}/equinox`, 'Upgrades'),
   'equinox multi': page(`${W3}/equinox`, 'Upgrades'),
   'death note': page(`${W3}/death-note`),
+  'celestial skull': page(`${W3}/death-note`),
   worship: page(`${W3}/worship`),
   totem: page(`${W3}/worship`, 'Totems'),
   prayer: page(`${W3}/prayers`),

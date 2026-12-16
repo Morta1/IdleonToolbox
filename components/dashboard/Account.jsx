@@ -158,6 +158,11 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
                     : ''}`} iconPath={'etc/CharFam0'}/> : null}
               {alerts?.General?.etc?.randomEvents ?
                 <Alert target={'General.etc.randomEvents'} title={'You haven\'t done a random event today'} iconPath={'etc/Mega_Grumblo'}/> : null}
+              {alerts?.General?.etc?.dailyGift ?
+                <Alert target={'General.etc.dailyGift'} title={'You haven\'t claimed today\'s gift'} iconPath={'data/DG_Gift0'}/> : null}
+              {alerts?.General?.etc?.unopenedGifts ?
+                <Alert target={'General.etc.unopenedGifts'} title={`You have ${counted(alerts?.General?.etc?.unopenedGifts, 'unopened gift')}`}
+                       iconPath={'data/DG_GiftSmall0'}/> : null}
               {alerts?.General?.etc?.bossRespawns?.map((boss) => <Alert target={'General.etc.bossRespawns'} key={boss}
                 items={[{ key: boss, label: BOSS_RESPAWN_ALERTS[boss].name }]}
                 title={`${BOSS_RESPAWN_ALERTS[boss].name} is up`}
@@ -239,6 +244,17 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
               {alerts?.['World 1']?.forge?.emptySlots ?
                 <Alert target={'World 1.forge.emptySlots'} title={`You have empty forge slots`}
                        iconPath={'data/ForgeA'}/> : null}
+              {alerts?.['World 1']?.oreMunchers?.affordableUpgrades?.length > 0 ?
+                <Alert target={'World 1.oreMunchers.affordableUpgrades'}
+                       ariaLabel={`You can afford ${counted(alerts?.['World 1']?.oreMunchers?.affordableUpgrades?.length, 'Ore Muncher upgrade')}`}
+                       title={<AlertList
+                         headline={`You can afford ${counted(alerts?.['World 1']?.oreMunchers?.affordableUpgrades?.length, 'Ore Muncher upgrade')}`}
+                         entries={alerts?.['World 1']?.oreMunchers?.affordableUpgrades?.map(({ name }) => ({ key: name, text: cleanUnderscore(name) }))}/>}
+                       iconPath={'afk_targets/Ore_Muncher'}/> : null}
+              {alerts?.['World 1']?.resourceFund?.affordableUpgrades?.length > 0 ?
+                <Alert target={'World 1.resourceFund.affordableUpgrades'}
+                       title={`You can afford ${counted(alerts?.['World 1']?.resourceFund?.affordableUpgrades?.length, 'Resource Fund upgrade')}`}
+                       iconPath={'data/Pigbank'}/> : null}
     </>,
     'World 2': <>
               {alerts?.['World 2']?.kangaroo?.shinyThreshold ?
@@ -362,6 +378,10 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
 
     </>,
     'World 3': <>
+              {alerts?.['World 3']?.deathNote?.celestialSkull ?
+                <Alert target={'World 3.deathNote.celestialSkull'}
+                  title={`The ${cleanUnderscore(alerts?.['World 3']?.deathNote?.celestialSkull?.name)} Celestial Skull is ready to claim`}
+                  iconPath={'etc/CelestialSkull'}/> : null}
               {alerts?.['World 3']?.library?.books && !anyFailed ?
                 <Alert target={'World 3.library.books'}
                   title={`Library has ${counted(account?.libraryTimes?.bookCount, 'book')} ready`}

@@ -37,6 +37,7 @@ export const PAGES = {
         { label: 'upgradeVault', icon: 'data/VaultBut' },
         { label: 'randomEvents', icon: 'etc/Mega_Grumblo' },
         { label: 'eventShop', icon: 'etc/Event_Currency' },
+        { label: 'dailyGifts', icon: 'data/DG_Gift0' },
         // "Guilds" on the bar is another page. The name the nav draws: the URL and a stored pin go by label.
         { label: 'guild', display: 'My guild', icon: 'etc/Guild', tabs: ['Members', 'Bonuses'] },
         { label: 'tournament', icon: 'data/TournyRank2', tabs: ['Companions', 'Matches', 'Leaderboard'] }
@@ -107,7 +108,9 @@ export const PAGES = {
         { label: 'anvil', icon: 'data/ClassIcons43' },
         { label: 'forge', icon: 'data/ForgeD', tabs: ['Slots', 'Upgrades'] },
         { label: 'bribes', icon: 'data/BribeW' },
-        { label: 'stamps', icon: 'data/StampA34' }
+        { label: 'stamps', icon: 'data/StampA34' },
+        { label: 'oreMunchers', icon: 'afk_targets/Ore_Muncher' },
+        { label: 'resourceFund', icon: 'data/Pigbank', tabs: ['Mining', 'Class'] }
       ]
     },
     'world 2': {

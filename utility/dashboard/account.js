@@ -12,6 +12,7 @@ import {
 } from '@parsers/world-4/cooking';
 import { cleanUnderscore, getNextCompanionClaim, hoursUntilDailyReset, notateNumber, notateProgress, totalHoursBetweenDates } from '../helpers';
 import { isRiftBonusUnlocked } from '@parsers/world-4/rift';
+import { isGiftUnclaimed } from '@parsers/dailyGifts';
 import { LAYER_BREAKS_PER_DAY } from '@parsers/world-5/caverns/motherlode';
 import { getChestsFromSailingTime, getUnspentSailingSeconds } from '@parsers/world-5/sailing';
 import { FAMILIAR_EXP_MIN_CLAIM_SECONDS, getFamiliarLevelGains, getPendingFamiliarExp } from '@parsers/world-6/summoning';
@@ -223,6 +224,12 @@ export const getGeneralAlerts = (account, fields, options, characters, lastUpdat
       if (remainingEvents) {
         etc.randomEvents = remainingEvents;
       }
+    }
+    if (options?.etc?.dailyGift?.checked && isGiftUnclaimed(account?.dailyGifts, Date.now())) {
+      etc.dailyGift = true;
+    }
+    if (options?.etc?.unopenedGifts?.checked && account?.dailyGifts?.unopened > 0) {
+      etc.unopenedGifts = account.dailyGifts.unopened;
     }
     if (options?.etc?.keys?.checked) {
       const overdue = areKeysOverdue(account);
@@ -446,6 +453,17 @@ export const getWorld1Alerts = (account, fields, options, characters) => {
     if (Object.keys(forge).length > 0) {
       alerts.forge = forge;
     }
+  }
+  if (fields?.oreMunchers?.checked && options?.oreMunchers?.affordableUpgrades?.checked) {
+    const affordableUpgrades = (account?.oreMunchers?.munchers ?? []).flatMap(({ name: muncher, upgrades }) => upgrades
+      .filter(({ affordable, hasBonus }) => affordable && hasBonus)
+      .map(({ name, ore, level }) => ({ muncher, name, ore, level })));
+    if (affordableUpgrades.length > 0) alerts.oreMunchers = { affordableUpgrades };
+  }
+  if (fields?.resourceFund?.checked && options?.resourceFund?.affordableUpgrades?.checked) {
+    const affordableUpgrades = (account?.resourceFund?.tabs ?? []).flatMap(({ name: tab, upgrades }) => upgrades
+      .filter(({ affordable }) => affordable).map(({ name, rawName }) => ({ tab, name, rawName })));
+    if (affordableUpgrades.length > 0) alerts.resourceFund = { affordableUpgrades };
   }
   return alerts;
 };
@@ -721,6 +739,9 @@ export const getWorld2Alerts = (account, fields, options, characters) => {
 export const getWorld3Alerts = (account, fields, options, characters) => {
   const alerts = {};
   if (!account?.finishedWorlds?.World2) return alerts;
+  if (fields?.deathNote?.checked && options?.deathNote?.celestialSkull?.checked && account?.celestialSkulls?.ready) {
+    alerts.deathNote = { celestialSkull: account.celestialSkulls.target };
+  }
   if (fields?.printer?.checked) {
     const printer = {};
     const {

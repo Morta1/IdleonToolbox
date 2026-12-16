@@ -19,7 +19,7 @@ import { getCardSets } from '@parsers/cards';
 import { getLegendTalentBonus } from '@parsers/world-7/legendTalents';
 
 const categoriesOrder = ['Card Sets', 'Blunder_Hills', 'Yum_Yum_Desert', 'Easy_Resources',
-  'Medium_Resources', 'Frostbite_Tundra', 'Hard_Resources', 'Hyperion_Nebula', 'Smolderin\'_Plateau',
+  'Medium_Resources', 'Frostbite_Tundra', 'Hard_Resources', 'Extreme_Resources', 'Hyperion_Nebula', 'Smolderin\'_Plateau',
   'Spirited_Valley', 'Shimmerfin_Deep', 'Dungeons',
   'Bosses', 'Events'];
 

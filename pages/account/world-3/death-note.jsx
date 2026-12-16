@@ -22,6 +22,10 @@ import GameIcon from '@components/common/GameIcon';
 import Toolbar from '@components/common/Toolbar';
 import { isRiftBonusUnlocked } from '@parsers/world-4/rift';
 import { monsterSprite } from '@utility/spriteImages';
+import { deathNote as deathNoteMobs } from '@website-data';
+import { getHighestDropRate } from '@parsers/character';
+import Panel from '@components/common/cards/Panel';
+import StatusText from '@components/common/StatusText';
 
 import useToolbarState from '@hooks/useToolbarState';
 
@@ -43,7 +47,9 @@ const worldHeadSx = (worldIndex) => ({
 });
 
 // A rank's skull: StatusSkull0 to 6 by the formula below, the eclipse skull past rank 10, none before the first.
-const skullOf = (rank) => {
+// A monster whose Celestial Skull is claimed shows that one instead.
+const skullOf = (rank, celestial) => {
+  if (celestial) return 'etc/CelestialSkull.png';
   const iconNumber = rank - 1 - Math.floor(rank / 7) - 2 * Math.floor(rank / 10);
   if (iconNumber === -1) return null;
   return rank > 10 ? 'etc/EclipseSkull.png' : `data/StatusSkull${iconNumber}.png`;
@@ -81,11 +87,48 @@ const columnsOf = (world) => [
     // On the phone row too, beside the kills: the name and two short cells fit 336 px
     key: 'rank', label: 'Rank', numeric: true, sortable: true, phone: true, info: RANK_LEGEND, value: (mob) => mob.noteRank,
     render: (mob) => {
-      const skull = skullOf(mob.noteRank);
-      return skull ? <GameIcon src={skull} alt={`Rank ${mob.noteRank}`} size={24}/> : null;
+      const skull = skullOf(mob.noteRank, mob.celestial);
+      return skull ? <GameIcon src={skull} alt={mob.celestial ? 'Celestial Skull' : `Rank ${mob.noteRank}`} size={24}/> : null;
     }
   }
 ];
+
+const CELESTIAL_BONUS_LABELS = { classExp: 'Class EXP', dropRate: 'Drop rate', researchExp: 'Research EXP' };
+
+// The five things the next monster's Celestial Skull needs, in the game's order
+const celestialTask = ({ id, goal, value }, name, odds) => ({
+  kills: `Get ${notateNumber(goal, 'Big')} ${name} kills in the Death Note (${notateNumber(value, 'Big')} so far)`,
+  knockout: `Get a ${name} knockout on your Deathbringer`,
+  medallion: `Get the ${name} medallion on your Wind Walker`,
+  cultistMap: `Clear the ${name} map on your Arcane Cultist`,
+  crystalSkulls: `Find ${formatNum(goal)} Crystal Skulls (${formatNum(value)} found, 1 in ${formatNum(odds, 'whole')} chance per kill)`
+})[id];
+
+const CelestialSkulls = ({ celestial, dropRate }) => {
+  const { claimed, total, target, tasks, bonuses, crystalSkullRarity, maxOverkillTiers, ready } = celestial;
+  const name = cleanUnderscore(target?.name ?? '');
+  return <Panel title={'Celestial Skulls'} sx={{ mb: 3 }}>
+    <Box sx={{ p: 2 }}>
+      <Stack direction={'row'} gap={1} flexWrap={'wrap'} sx={{ mb: 2 }}>
+        <StatTile label={'Claimed'} icon={'etc/CelestialSkull.png'} value={`${formatNum(claimed)} / ${formatNum(total)}`}/>
+        {bonuses.map(({ id, value, startsAt }) => <StatTile key={id} label={CELESTIAL_BONUS_LABELS[id]} value={formatNum(value, 'mult')}
+                                                            sub={value > 1 ? undefined : `From skull ${startsAt}`}/>)}
+        <StatTile label={'Max overkill tiers'} value={formatNum(maxOverkillTiers)}/>
+      </Stack>
+      {target ? <Stack gap={1}>
+        <Stack direction={'row'} gap={1} alignItems={'center'}>
+          <GameIcon src={monsterSprite(target.rawName)} size={32} alt={''}/>
+          <Typography variant={'cardTitle'} component={'h3'}>{`Next: ${name}`}</Typography>
+          {ready ? <StatusText status={'ready'}>Ready to claim</StatusText> : null}
+        </Stack>
+        {tasks.map((task) => <Stack key={task.id} direction={'row'} gap={1.5} alignItems={'baseline'}>
+          <Typography variant={'body2'} color={'text.secondary'}>{celestialTask(task, name, Math.max(1, crystalSkullRarity / dropRate))}</Typography>
+          {task.done ? <StatusText status={'done'}>Done</StatusText> : null}
+        </Stack>)}
+      </Stack> : null}
+    </Box>
+  </Panel>;
+};
 
 // What to farm next: the mob nearest its next skull across every world, by the share of the way there (a mob's kill
 // speed differs, so the raw kills left would pick a slow one)
@@ -101,6 +144,9 @@ const DeathNote = () => {
   // A failed section has no Toolbar, so nothing narrows its catalog
   const query = sectionFailed ? '' : searchText.trim().toLowerCase();
   const world = sectionFailed ? 'all' : toolbar?.world ?? 'all';
+  const celestial = state?.account?.celestialSkulls;
+  // The skulls are claimed in the Death Note's own order
+  const celestialMobs = new Set(deathNoteMobs.slice(0, celestial?.claimed ?? 0).map(({ rawName }) => rawName));
   // A table per world, each sorting on its own
   const worldBands = Object.entries(deathNote).map(([worldIndex, { mobs, rank }]) => ({
     key: worldIndex,
@@ -109,6 +155,7 @@ const DeathNote = () => {
     rows: (mobs ?? []).map((mob) => ({
       ...mob,
       kills: parseInt(mob.kills),
+      celestial: celestialMobs.has(mob.rawName),
       noteRank: getDeathNoteRank(state?.account, mob.kills, worldIndex === 'miniBosses')
     }))
   }));
@@ -146,6 +193,8 @@ const DeathNote = () => {
                                value={formatNum(eclipseBonus / 5)} sub={`+${formatNum(eclipseBonus)}% damage`}/> : null}
       </PageSummary> : null}
 
+      {!sectionFailed && celestial?.unlocked
+        ? <CelestialSkulls celestial={celestial} dropRate={getHighestDropRate(state?.account, state?.characters)}/> : null}
       <Box>
         {!sectionFailed && worldBands.length ? <Toolbar state={toolbar} defaults={DEATH_NOTE_TOOLBAR} onChange={setToolbar}
                                                         onReset={resetToolbar} total={countOf(worldBands)} shown={countOf(bands)}

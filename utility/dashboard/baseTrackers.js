@@ -34,6 +34,8 @@ export const baseTrackers = {
         options: [
           { name: 'dungeonTraits', checked: true },
           { name: 'randomEvents', checked: true },
+          { name: 'dailyGift', checked: true },
+          { name: 'unopenedGifts', checked: true },
           { name: 'keys', checked: true },
           {
             name: 'miniBosses',
@@ -127,6 +129,14 @@ export const baseTrackers = {
       forge: {
         checked: true,
         options: [{ name: 'emptySlots', checked: true }]
+      },
+      oreMunchers: {
+        checked: true,
+        options: [{ name: 'affordableUpgrades', checked: true }]
+      },
+      resourceFund: {
+        checked: true,
+        options: [{ name: 'affordableUpgrades', checked: true }]
       }
     },
     'World 2': {
@@ -265,6 +275,10 @@ export const baseTrackers = {
             helperText: 'Exclude'
           },
           { name: 'showAlertWhenFull', checked: false }]
+      },
+      deathNote: {
+        checked: true,
+        options: [{ name: 'celestialSkull', checked: true }]
       },
       library: {
         checked: true,

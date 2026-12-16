@@ -76,6 +76,8 @@ export const alertMeta = {
     options: {
       dungeonTraits: { label: 'Dungeon trait not selected', group: 'Account', page: { pathname: '/account/misc/dungeons', query: { t: 'Traits' }, label: 'Dungeons' } },
       randomEvents: { label: 'No random event done today', group: 'Daily', page: { pathname: '/account/misc/random-events', label: 'Random events' } },
+      dailyGift: { label: 'Daily gift not claimed', group: 'Daily', page: { pathname: '/account/misc/daily-gifts', label: 'Daily Gifts' } },
+      unopenedGifts: { label: 'Gifts not opened', group: 'Daily', page: { pathname: '/account/misc/daily-gifts', label: 'Daily Gifts' } },
       keys: {
         label: 'Keys and tickets ready',
         help: 'Alerts when keys or colosseum tickets have not been picked up for 3 days or more.',
@@ -192,6 +194,22 @@ export const alertMeta = {
     page: { pathname: '/account/world-1/forge' },
     options: {
       emptySlots: { label: 'Empty forge slots' }
+    }
+  },
+  'account.World 1.oreMunchers': {
+    label: 'Ore munchers',
+    icon: 'afk_targets/Ore_Muncher',
+    page: { pathname: '/account/world-1/ore-munchers', label: 'Ore Munchers' },
+    options: {
+      affordableUpgrades: { label: 'Muncher upgrades affordable', help: 'Alerts when your storage has the ore for an unlocked upgrade.' }
+    }
+  },
+  'account.World 1.resourceFund': {
+    label: 'Resource fund',
+    icon: 'data/Pigbank',
+    page: { pathname: '/account/world-1/resource-fund', label: 'Resource Fund' },
+    options: {
+      affordableUpgrades: { label: 'Fund upgrades affordable', help: 'Alerts when your storage has the items for an upgrade you have not bought.' }
     }
   },
 
@@ -355,6 +373,14 @@ export const alertMeta = {
         label: 'Only once storage is at the cap',
         help: 'Waits until storage already holds the atom conversion amount, instead of alerting as soon as printing would push it past.'
       }
+    }
+  },
+  'account.World 3.deathNote': {
+    label: 'Death Note',
+    icon: 'etc/CelestialSkull',
+    page: { pathname: '/account/world-3/death-note', label: 'Death Note' },
+    options: {
+      celestialSkull: { label: 'Celestial Skull ready', help: 'Alerts when all five tasks of your next Celestial Skull are done.' }
     }
   },
   'account.World 3.library': {
