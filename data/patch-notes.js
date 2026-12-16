@@ -5,6 +5,20 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.30',
+    'gameVer': '2.3.562',
+    'date': '16/12/2026',
+    'features': [
+      'Mining Expansion: new Ore Munchers, Resource Fund and Daily Gifts pages, and Celestial Skulls on the Death Note page',
+      'Dashboard: alerts for unclaimed and unopened daily gifts, affordable muncher and fund upgrades, and a Celestial Skull ready to claim',
+      'Wiki: muncher upgrades, fund upgrades and plushies'
+    ],
+    'fixes': [
+      'Mining EXP uses the Mining vote bonus instead of the Cooking one',
+      'Arcade Shop, golden food and construction EXP match what the game really gives for an upgraded Spirit Reindeer, two golden foods with the same bonus, and Sawsaw Salala on logged-out characters'
+    ]
+  },
+  {
     'ver': '4.0.29',
     'gameVer': '2.3.561',
     'date': '11/12/2026',
