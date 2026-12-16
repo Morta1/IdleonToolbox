@@ -1,7 +1,7 @@
 import type { IdleonData, Account, ServerVars } from '../types';
 import { gameFill, growth, notateNumber, tryToParse } from '@utility/helpers';
 import { arcadeShop } from '@website-data';
-import { isCompanionBonusActive } from '@parsers/misc';
+import { getCompanionBonus, isCompanionBonusActive } from '@parsers/misc';
 import { getPaletteBonus } from '@parsers/world-5/gaming';
 import { getTesseractBonus } from '@parsers/class-specific/tesseract';
 import { getExoticMarketBonus } from '@parsers/world-6/farming';
@@ -88,7 +88,8 @@ const parseArcade = (arcadeRaw: any, account: Account, serverVars: ServerVars, c
     const bonus = growth(func, level, x1, x2, false);
     // game: "ArcadeBonus" (Lv 101 Super doubles the bonus, Lv 102 Omega multiplies it by 6)
     const superBonus = level === ARCADE_OMEGA_LEVEL ? 6 : level === ARCADE_SUPER_LEVEL ? 2 : 1;
-    const companionBonus = isCompanionBonusActive(account, 27) ? 2 : 1;
+    // Game bug: the check is Companions(27) == 1, so the upgraded Reindeer (1.5) doubles nothing
+    const companionBonus = getCompanionBonus(account, 27) === 1 ? 2 : 1;
     return {
       ...upgrade,
       level,

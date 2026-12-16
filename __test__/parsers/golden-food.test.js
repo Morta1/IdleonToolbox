@@ -55,13 +55,13 @@ const rankedAt = (index, rank) => {
 };
 
 describe('getGoldenFoodBonus - Effect matching', () => {
-  it('counts every equipped golden food sharing the requested food Effect', () => {
+  // Game bug: each matching slot replaces the one before it
+  it('counts only the last equipped golden food sharing the requested food Effect', () => {
     const account = withAccount({ beanstalkUnlocked: false });
     const character = withFood([slot(CAKE, 10000), slot(COOKIE, 10000)]);
     const multi = multiOf(character, account);
 
-    const expected = expectedTerm(CAKE, 10000, multi) + expectedTerm(COOKIE, 10000, multi);
-    expect(bonusOf('Golden_Cake', character, account)).toBeCloseTo(expected, 6);
+    expect(bonusOf('Golden_Cake', character, account)).toBeCloseTo(expectedTerm(COOKIE, 10000, multi), 6);
   });
 
   it('counts an equipped Golden Sugar Cookie even when no Golden Cake is equipped', () => {

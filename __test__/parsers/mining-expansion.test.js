@@ -1,10 +1,16 @@
 import '../../polyfills';
 import { describe, expect, it } from 'vitest';
 import { deathNote } from '@website-data';
+import { evaluateBreakdown } from '@parsers/breakdown';
+import { getClassExpMulti, getDropRate, getSkillExpMulti } from '@parsers/character';
+import { getMaxDamage } from '@parsers/damage';
+import { getSkillEfficiency } from '@parsers/efficiency';
 import { getDailyGiftTotals, getNextGiftTime, isGiftUnclaimed } from '@parsers/dailyGifts';
 import { getResourceFund, getResourceFundTotals } from '@parsers/world-1/resourceFund';
 import { getOreMunchers, getOreMuncherSave } from '@parsers/world-1/oreMunchers';
 import { getCelestialSkulls } from '@parsers/world-3/celestialSkulls';
+import latest from '../fixtures/latest.json';
+import { parseFixture } from '../helpers/parsed-fixtures';
 
 describe('ore munchers', () => {
   const research = Array.from({ length: 21 }, () => []);
@@ -75,4 +81,39 @@ describe('celestial skulls', () => {
     expect(done(result)).toEqual(['medallion', 'crystalSkulls']);
     expect(done(skulls({ kills: 2e12, knockouts: 200 }))).toEqual(['kills', 'knockout', 'medallion', 'crystalSkulls']);
   });
+});
+
+// The fixtures predate the patch, so no sweep over them sees these bonuses
+it('keeps every breakdown equal to its value once the patch\'s bonuses are owned', () => {
+  const raw = latest.data ?? latest;
+  const parse = (value) => (typeof value === 'string' ? JSON.parse(value) : structuredClone(value));
+  const research = parse(raw.Research);
+  while (research.length < 21) research.push([]);
+  research[19] = Array(14).fill(30);
+  research[20] = Array(35).fill(10);
+  const optionsKey = raw.OptLacc ? 'OptLacc' : 'OptionsListAccount';
+  const options = parse(raw[optionsKey]);
+  options[670] = 50;
+  const { account, characters } = parseFixture({
+    ...latest,
+    data: {
+      ...raw,
+      Research: JSON.stringify(research),
+      [optionsKey]: JSON.stringify(options),
+      ResFund: JSON.stringify([Array(240).fill(1), [], [], [], Array(72).fill(1)]),
+      DailyGift: JSON.stringify([[300, 50, 10, 5]]),
+      DailyGiftPlush: JSON.stringify([[0, 2, 0, 1, 2, 0, 2, 2, 0, 3, 2, 0, 4, 2, 0]])
+    }
+  });
+  const [character] = characters;
+  const { dropRate, breakdown } = getDropRate(character, account, characters);
+  const stats = {
+    miningExp: getSkillExpMulti('mining', character, characters, account),
+    miningEfficiency: getSkillEfficiency('mining', character, characters, account, getMaxDamage(character, characters, account)),
+    classExp: getClassExpMulti(character, account, characters),
+    dropRate: { value: dropRate, breakdown }
+  };
+  for (const [name, stat] of Object.entries(stats)) {
+    expect(evaluateBreakdown(stat.breakdown) / stat.value, name).toBeCloseTo(1, 6);
+  }
 });

@@ -1135,11 +1135,11 @@ export const getGoldenFoodBonus = (foodName: any, character: any, account: any, 
   const goldenFoodMulti = getGoldenFoodMulti(character, account, characters);
   const foodBonus = (amount: any, quantity: any) => goldenFoodValue(amount, quantity, goldenFoodMulti?.value);
 
-  // Equipped slots: the game walks every food slot and adds each GOLDEN_FOOD whose Effect matches.
-  const baseBonus = (character?.food ?? []).reduce((sum: number, food: any) => food?.Type === 'GOLDEN_FOOD'
+  // Game bug: each equipped golden food with the same Effect replaces the one before it, so only the last slot counts.
+  const baseBonus = (character?.food ?? []).reduce((bonus: number, food: any) => food?.Type === 'GOLDEN_FOOD'
   && food?.Effect === effect
-    ? sum + foodBonus(food?.Amount, food?.amount)
-    : sum, 0);
+    ? foodBonus(food?.Amount, food?.amount)
+    : bonus, 0);
   if (!isJadeBonusUnlocked(account, 'Gold_Food_Beanstalk')) return baseBonus;
 
   // Beanstalk: the game stops at the FIRST food with a matching Effect and only counts it when it's

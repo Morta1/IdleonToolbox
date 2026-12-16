@@ -712,7 +712,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
     const arcadeBonus = getArcadeBonus(account?.arcade?.shop, 'Mining_EXP_gain')?.bonus;
     const achievementBonus = getAchievementStatus(account?.achievements, 27);
     const { value: equipBonus, newBreakdown: equipBonusBreakdown } = getStatsFromGear(character, 55, account);
-    const voteBonus = getVoteBonus(account, 13);
+    const voteBonus = getVoteBonus(account, 7);
     const leftHandTalentBonus = getMaestroHand(character, 'mining', characters, account, 'LEFT_HAND_OF_LEARNING');
     // game: SkillStats("AllSkillxpMULTI") * (...)
     const allSkillExpMulti = getAllSkillExpMultiplier(account, character);
@@ -744,7 +744,8 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
       value: value,
       tree: [
         productGroup(NUMBERED_GROUP, [
-          getAllSkillExpMultiplierBreakdown(account, character)
+          getAllSkillExpMultiplierBreakdown(account, character),
+          miningExpansion
         ]),
         additiveGroup(NUMBERED_GROUP, [
           allSkillExp?.breakdown,
@@ -3966,15 +3967,12 @@ const FIRST_ARCHER_CLASS_INDEX = 18;
 const CONSTRUCTION_STATUE_INDEX = 18;
 // Call Me Bob shares the Bubble line with the vial: both come from Companions(4) or the equipped bubble
 const CALL_ME_BOB_COMPANION_INDEX = 4;
-// Sawsaw Salala (+25% Construct EXP): the logged-out branch adds its 25 to the finished multiplier
-const SAWSAW_SALALA_STAR_SIGN_INDEX = 45;
-const SAWSAW_SALALA_FLAT_MULTI = 25;
 // game: WorkbenchStuff("PlayerConExp") without its per-hour base - the construction EXP multiplier.
 // The small cog EXP total comes from the board, so the first serialize pass reads 1 for it.
 // For a character other than the logged-in one the game takes a separate branch: Call Me Bob (scaled
 // by Warriors Rule below the archers) and the vial only with the bubble equipped or Companions(4),
-// Sharper Saws at its raw level, no Tempestuous Emotions, the bare statue level x bonus, no star sign
-// total, and Sawsaw Salala's 25 added to the multiplier after the small cogs.
+// Sharper Saws at its raw level, no Tempestuous Emotions, the bare statue level x bonus, and no star sign
+// total. Game bug: its Sawsaw Salala check never matches, so that sign gives a logged-out character nothing.
 export const getConstructionExpMulti = (character: any, account: any, isLoggedIn = true) => {
   const callMeBob = getActiveBubbleBonus(character?.equippedBubbles, 'CALL_ME_BOB', account);
   const hasCallMeBob = isCompanionBonusActive(account, CALL_ME_BOB_COMPANION_INDEX)
@@ -3994,17 +3992,13 @@ export const getConstructionExpMulti = (character: any, account: any, isLoggedIn
   const stampBonus = getStampsBonusByEffect(account, '+{%_Construction_Exp_Gain', character);
   const voteBonus = getVoteBonus(account, 18);
   const starSignBonus = isLoggedIn ? getStarSignBonus(character, account, 'Construct_Exp') : 0;
-  const sawsawSalala = starSignByIndexMap?.[SAWSAW_SALALA_STAR_SIGN_INDEX]?.starName;
-  const starSignFlatMulti = !isLoggedIn && character?.starSigns?.some(({ starName }: any) => starName === sawsawSalala)
-    ? SAWSAW_SALALA_FLAT_MULTI
-    : 0;
   const postOfficeBonus = Math.max(0, 0.5 * (getPostOfficeBoxLevel(character?.postOffice, 'Construction_Container') - 100));
   // game: "WorkbenchStuff:ExtraConEXPmulti" (2.3.540) = small cogs x (1 + MenagerieStuff("ConstBuildBONUSES", 1) / 100)
   const smallCogMulti = account?.construction?.boardMultipliers?.exp ?? 1;
   const menagerieConExpBonus = account?.construction?.menagerieConExpBonus ?? 0;
   const extraConExpMulti = account?.construction?.extraConExpMulti ?? smallCogMulti * (1 + menagerieConExpBonus / 100);
   const value = (1 + (activeBubbleBonus + (talentBonus + secondTalentBonus + (vialBonus + (statueBonus
-    + (stampBonus + voteBonus + (starSignBonus + postOfficeBonus)))))) / 100) * extraConExpMulti + starSignFlatMulti;
+    + (stampBonus + voteBonus + (starSignBonus + postOfficeBonus)))))) / 100) * extraConExpMulti;
   const tree = [
     productGroup(NUMBERED_GROUP, [
       multiplier('Small cogs', smallCogMulti),
@@ -4021,14 +4015,7 @@ export const getConstructionExpMulti = (character: any, account: any, isLoggedIn
       percent('Post office', postOfficeBonus)
     ])
   ];
-  if (!starSignFlatMulti) {
-    return { value, tree };
-  }
-  return {
-    value,
-    tree: [productGroup(NUMBERED_GROUP, tree), flat('Star sign', starSignFlatMulti)],
-    options: { combine: 'sum' as const }
-  };
+  return { value, tree };
 }
 
 export const getPlayerConstructionExpPerHour = (character: any, account: any, characters: any) => {

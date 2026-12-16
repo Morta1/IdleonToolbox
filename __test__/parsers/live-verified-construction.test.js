@@ -58,10 +58,9 @@ const GAME = {
     Morojoze: 6008933106390419
   }
 };
-// Sawsaw Salala: the logged-out branch adds a flat 25 to the finished multiplier. The logged-in one reads the
-// star sign total, which Infinite Stars already fills with it on this account
+// Sawsaw Salala: the logged-out branch's check for it never matches. The logged-in one reads the star sign total,
+// which Infinite Stars already fills with it on this account
 const SAWSAW_SALALA = starSignByIndexMap[45];
-const SAWSAW_SALALA_FLAT_MULTI = 25;
 
 const { account, characters } = parseFixture(latest);
 const byName = (name) => characters.find((character) => character.name === name);
@@ -103,15 +102,15 @@ describe('construction verified against the live game', () => {
   });
 
   it.each([
-    ['logged out', 'MortaWiz', SAWSAW_SALALA_FLAT_MULTI],
-    ['logged in', 'IAmTheHunterrr', 0]
-  ])('Sawsaw Salala equipped while %s', (_, name, flatMulti) => {
+    ['logged out', 'MortaWiz'],
+    ['logged in', 'IAmTheHunterrr']
+  ])('Sawsaw Salala equipped while %s adds nothing', (_, name) => {
     const character = liveByName(name);
     const withSign = { ...character, starSigns: [...character.starSigns.filter((sign) => sign !== SAWSAW_SALALA), SAWSAW_SALALA] };
     const signCharacters = liveCharacters.map((other) => other === character ? withSign : other);
     const without = getSkillExpMulti('construction', character, liveCharacters, liveAccount).value;
     const { value, breakdown } = getSkillExpMulti('construction', withSign, signCharacters, liveAccount);
-    within(value, without + flatMulti);
+    within(value, without);
     within(evaluateBreakdown(breakdown), value);
   });
 });

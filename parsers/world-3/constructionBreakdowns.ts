@@ -106,13 +106,12 @@ export const getConstructionBreakdowns = (board: any[], account: any, characters
     if (!character) return flat(slot.cog.name.slice(7), statOf(slot, 'b'));
     const level = character?.skillsInfo?.construction?.level ?? 0;
     const multi = getConstructionExpMulti(character, account, isActiveCharacter(character, characters));
-    const multiNode = multi.options?.combine === 'sum' ? sumGroup('Construction EXP multi', multi.tree) : productGroup('Construction EXP multi', multi.tree);
     return amountGroup(character.name, [
       sumGroup('Base EXP', [
         flat('From build speed', Math.pow(character.constructionSpeed ?? 0, 0.7) / 2),
         flat('Construction level', 2 + 6 * level)
       ]),
-      multiNode,
+      productGroup('Construction EXP multi', multi.tree),
       boostLine(slot.boostPercent?.playerExp ?? 0),
       multiplier('Player XP bonus', slot.expMulti ?? 1),
       ...roundedDown(statOf(slot, 'b'), (character.constructionExpPerHour ?? 0) * (1 + (slot.boostPercent?.playerExp ?? 0) / 100) * (slot.expMulti ?? 1))
