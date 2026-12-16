@@ -1,17 +1,16 @@
-// The names the game gives a map slot it never built. 165 of 327 slots carry one, and not one of
+// The names the game gives a map slot it never built. 162 of 327 slots carry one, and not one of
 // them has an enemy, an NPC or a portal, so they reach the UI as unreachable dead ends. The same
 // class of placeholder as the Error monsters, and dropped for the same reason.
 const PLACEHOLDER_NAMES = new Set(['z', 'unused', 'playerselect']);
 
 // The game keeps a map's internal name and the name it shows a player in two lists, and a map it
-// never finished carries the internal one in both: MapName 3 and MapDispName 3 are each "JungleZ".
+// never finished carries the internal one in both: MapName 23 and MapDispName 23 are each "TutorialD".
 // That is the game's own answer to which areas are real, and it is stricter than reading the name:
 // TutorialA looks harmless and is a dead end.
 //
-// Of the nine it flags, four keep their pages because something reaches them: the Secretkeeper
-// stands in TutorialA, two rooms are entered from it, and Echoing Egress connects to Miningg2. They
-// only leave the atlas. The other five (JungleZ, TutorialD, JungleX, Miningg1, Filler) no portal
-// and no NPC leads to, so they go, along with the portals out of them.
+// Of the five it flags, three keep their pages because something reaches them: the Secretkeeper
+// stands in TutorialA, and two rooms are entered from it. They only leave the atlas. The other two
+// (TutorialD, Filler) no portal and no NPC leads to, so they go, along with the portals out of them.
 const isUnnamed = (name, rawName) => Boolean(rawName) && rawName === name;
 
 const holds = (list, index) => (list || []).some((entry) => String(entry) === String(index));

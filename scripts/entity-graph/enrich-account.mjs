@@ -66,7 +66,7 @@ const mapPortalFields = (nodes, { mapPortals, mapPortalDestinations, mapEnemiesA
       if (destination < 0 || String(destination) === String(mapIndex) || isHiddenExit(atlas, mapIndex, destination)) return [];
       const target = nodes[`map:${destination}`];
       const requirement = mapPortals?.[mapIndex]?.[portal];
-      // UPKEEP: Z is the padding marker; only Echoing Egress portal 0 leads to one, map 35, a scene name the game never gives a display name.
+      // UPKEEP: Z is the padding marker; no portal leads to one since 2.3.562 built the last such map.
       if (!target || requirement === undefined || mapEnemiesArray?.[destination] === 'Z') return [];
       const label = portalLabel(Number(requirement), portal, mapIndex, afkType, mapMulticharReq);
       return label ? [`To ${spaced(target.name)}: ${label}`] : [];
