@@ -56,7 +56,7 @@ const DailyGifts = () => {
   const thisWeek = today === null ? null : getGiftWeekStart(today);
   const todayIndex = today === null ? -1 : today - thisWeek;
   const dayStatus = (day) => {
-    if (failed || !unlocked || todayIndex < 0) return null;
+    if (todayIndex < 0) return null;
     if (weekStart === thisWeek && claimed[day]) return <StatusText status={'done'}>Claimed</StatusText>;
     if (day === todayIndex) return <StatusText status={'ready'}>Ready to claim</StatusText>;
     return <Typography variant={'body2'} color={'text.secondary'}>{day < todayIndex ? 'Not claimed' : 'Coming up'}</Typography>;
@@ -77,14 +77,15 @@ const DailyGifts = () => {
       <StatTile label={'Next gift'} value={nextGift}/>
     </PageSummary>
     <Stack gap={3}>
-      <Panel title={'This week'}>
-        <Box sx={{ p: 2, display: 'grid', gap: 2, gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))' }}>
+      {/* A save from before Daily Gifts has no week to show */}
+      {failed || !unlocked ? null : <Panel title={'This week'} sx={{ width: { xs: '100%', lg: 'fit-content' } }}>
+        <Box sx={{ p: 2, display: 'grid', columnGap: 3, rowGap: 2, gridTemplateColumns: { xs: 'repeat(auto-fill, minmax(130px, 1fr))', lg: 'repeat(7, auto)' } }}>
           {WEEK_DAYS.map((day, index) => <Stack key={day} gap={0.5}>
             <Typography variant={'body2'} sx={{ fontWeight: index === todayIndex ? 600 : 400 }}>{day}</Typography>
             {dayStatus(index)}
           </Stack>)}
         </Box>
-      </Panel>
+      </Panel>}
       {sets.map(({ plushies, bonuses, rewards }, setIndex) => <Stack key={setIndex} gap={3}>
         <Box component={'section'}>
           <Typography variant={'sectionTitle'} component={'h2'} sx={{ mb: 1.5 }}>Bonuses</Typography>
