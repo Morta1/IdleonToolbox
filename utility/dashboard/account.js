@@ -1595,8 +1595,10 @@ export const getWorld6Alerts = (account, fields, options, characters, lastUpdate
     if (doublers?.checked && doublersOwned - appointed > 0) {
       summoning.doublers = Math.round(doublersOwned - appointed);
     }
-    const { level, maxLvl } = account?.summoning?.upgrades?.[0]?.[2] || {};
-    if (familiar?.checked && level < maxLvl && level < familiar?.props?.value) {
+    // Each Familiar level costs 10x the last in white essence, so the alert waits until the next one can be bought
+    const { level, maxLvl, totalCost } = account?.summoning?.upgrades?.[0]?.[2] || {};
+    const whiteEssence = Number(account?.summoning?.essences?.[0]) || 0;
+    if (familiar?.checked && level < maxLvl && level < familiar?.props?.value && whiteEssence >= totalCost) {
       summoning.familiar = { level, maxLvl };
     }
     const { summoningStuff } = account?.summoning;

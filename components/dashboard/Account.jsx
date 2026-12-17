@@ -705,7 +705,7 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
                 : null}
               {alerts?.['World 6']?.summoning?.familiar ?
                 <Alert target={'World 6.summoning.familiar'}
-                  title={`Summoning familiar bonus isn't maxed (${formatNum(alerts?.['World 6']?.summoning?.familiar.level)}/${formatNum(alerts?.['World 6']?.summoning?.familiar.maxLvl)})`}
+                  title={`You can afford the next Familiar level (${formatNum(alerts?.['World 6']?.summoning?.familiar.level)}/${formatNum(alerts?.['World 6']?.summoning?.familiar.maxLvl)})`}
                   iconPath={'data/SumUpgIc2'}/> : null}
               {alerts?.['World 6']?.summoning?.battleAttempts ?
                 <Alert target={'World 6.summoning.battleAttempts'}

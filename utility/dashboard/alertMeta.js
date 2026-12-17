@@ -762,8 +762,8 @@ export const alertMeta = {
     page: { pathname: '/account/world-6/summoning' },
     options: {
       familiar: {
-        label: 'Familiar upgrade below level',
-        help: 'Alerts while the familiar upgrade is below this level and not maxed.'
+        label: 'Familiar upgrade affordable',
+        help: 'Alerts when you have the white essence for the next Familiar level, up to this level.'
       },
       battleAttempts: { label: 'Battle attempts left', page: { query: { t: 'Battles' }, label: 'Battles' } },
       doublers: { label: 'Upgrade doublers left to place', page: { query: { t: 'Upgrades' }, label: 'Upgrades' } },
