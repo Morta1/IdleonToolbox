@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import latest from '../fixtures/latest.json';
 import { parseEmpty, parseFixture } from '../helpers/parsed-fixtures';
 import { evaluateBreakdown, evaluateBreakdownNode, isBreakdownGroup } from '@parsers/breakdown';
-import { getCropEvolution } from '@parsers/world-6/farming';
+import { getCropEvolution, getNextCropEvolution } from '@parsers/world-6/farming';
+import { seedInfo } from '@website-data';
 import { calcTotals, getAnvilTotalsBreakdowns } from '@parsers/world-1/anvil';
 import { getBraveryEnemyHp } from '@parsers/world-5/caverns/bravery';
 
@@ -19,6 +20,15 @@ describe('tooltip breakdowns (empty)', () => {
       expect(evaluateBreakdown(breakdown)).toBe(value);
     });
   });
+});
+
+// latest has every crop of the first six seeds and 58 of the 100 Medal ones
+it('next crop evo starts at a seed\'s newest crop, on the best land rank plot, and skips finished seeds', () => {
+  const { account, characters } = parseFixture(latest);
+  const next = seedInfo.map((seed) => getNextCropEvolution(account, characters[0], seed, false, characters));
+  expect(next.slice(0, 6)).toEqual(Array(6).fill(null));
+  expect(next[6].breakdown.tree[0].note).toBe('Crop 58 to 59, on plot 7 (your highest land rank)');
+  expect(evaluateBreakdown(next[6].breakdown)).toBe(next[6].value);
 });
 
 describe.each([['latest', () => parseFixture(latest)], ['empty', parseEmpty]])('tooltip breakdowns (%s)', (name, parse) => {

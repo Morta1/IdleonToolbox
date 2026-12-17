@@ -1,4 +1,4 @@
-import { lavaLog, lavaLog2, notateNumber, tryToParse } from '@utility/helpers';
+import { lavaLog, lavaLog2, notateNumber, titleCaseName, tryToParse } from '@utility/helpers';
 import { exoticMarketInfo, gameTables, mapPortals, marketInfo, ninjaExtraInfo, research as researchData, researchGridSquares, seedInfo } from '@website-data';
 import { getCharmBonus, isJadeBonusUnlocked } from '@parsers/world-6/sneaking';
 import { getStarSignBonus } from '@parsers/starSigns';
@@ -1270,7 +1270,9 @@ export const getClearedWorld6Maps = (characters: any[] = []) => characters.reduc
 
 // characters: getbonus2(1, 205, -1) and the World 6 map count read every character; without them the
 // viewed character's own Mass Irrigation is used and Cropius Mapper counts nothing
-export const getCropEvolution = (account: any, character: any, crop: any, forceStarSign: any, characters?: any[]) => {
+// exact: keeps every digit instead of the plot's one decimal, for a chance far below 0.1%
+export const getCropEvolution = (account: any, character: any, crop: any, forceStarSign: any, characters?: any[],
+                                 { exact = false, statName = 'Crop evolution chance' }: { exact?: boolean, statName?: string } = {}) => {
   const marketBonus1 = getMarketBonus(account?.farming?.market, 'BIOLOGY_BOOST');
   const winBonus = getWinnerBonus(account, '<x Crop EVO');
   const lampBonus = getLampBonus({ holesObject: account?.hole?.holesObject, t: 2, i: 0, account });
@@ -1364,7 +1366,8 @@ export const getCropEvolution = (account: any, character: any, crop: any, forceS
   ]);
 
   const uncappedChance = evaluateBreakdownNode(baseChance) * evaluateBreakdownNode(multipliers);
-  const chance = Math.round(10 * Math.min(CROP_EVO_MAX_CHANCE, uncappedChance)) / 10;
+  const cappedChance = Math.min(CROP_EVO_MAX_CHANCE, uncappedChance);
+  const chance = exact ? cappedChance : Math.round(10 * cappedChance) / 10;
   // A plot's lock is exactly this roll's off switch - the game skips the crop type increment
   // while it's set, and shows "NO" in place of the percentage. The breakdown keeps the chance the
   // plot gets once unlocked, so only the value is zeroed.
@@ -1374,7 +1377,27 @@ export const getCropEvolution = (account: any, character: any, crop: any, forceS
   return {
     value: isLocked ? 0 : chance,
     isLocked,
-    breakdown: createBreakdown('Crop evolution chance', isLocked ? `Locked (${chance}%)` : `${chance}%`, [baseChance, multipliers],
-      { max: CROP_EVO_MAX_CHANCE, round: 'round', step: CROP_EVO_CHANCE_STEP })
+    breakdown: createBreakdown(statName, isLocked ? `Locked (${chance}%)` : `${chance}%`, [baseChance, multipliers],
+      exact ? { max: CROP_EVO_MAX_CHANCE } : { max: CROP_EVO_MAX_CHANCE, round: 'round', step: CROP_EVO_CHANCE_STEP })
   }
+}
+
+// The chance from a seed's newest crop found to the next one, on the plot with the highest land rank. Null with no crop
+// of the seed found, or none left to find.
+export const getNextCropEvolution = (account: any, character: any, seed: any, forceStarSign: any, characters?: any[]) => {
+  const { crop, plot } = account?.farming ?? {};
+  let newest = seed?.cropIdMax;
+  while (newest >= seed?.cropIdMin && !(crop?.[newest] >= 0)) newest--;
+  if (!(newest >= seed?.cropIdMin) || newest === seed?.cropIdMax || !plot?.length) return null;
+  const bestPlot = plot.reduce((best: any, current: any) => ((current?.rank ?? 0) > (best?.rank ?? 0) ? current : best));
+  const position = newest - seed.cropIdMin;
+  const result = getCropEvolution(account, character, {
+    index: bestPlot?.index,
+    seed,
+    baseCropType: position
+  }, forceStarSign, characters, { exact: true, statName: `${titleCaseName(seed?.name)} next crop evo` });
+  const [baseChance] = result.breakdown.tree;
+  const plotNote = bestPlot?.rank > 0 ? `, on plot ${bestPlot.index + 1} (your highest land rank)` : '';
+  baseChance.note = `Crop ${position + 1} to ${position + 2}${plotNote}`;
+  return result;
 }

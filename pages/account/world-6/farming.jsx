@@ -139,7 +139,8 @@ const Farming = () => {
       <ExoticMarketRotation/>
       <RankDatabase ranks={ranks} hasLandRank={hasLandRank} totalPoints={totalPoints}/>
       {sectionFailed ? null : <LandRankOptimizer/>}
-      <Crop crop={crop} maxTimes={maxTimes} cropDepot={cropDepot}/>
+      <Crop crop={crop} maxTimes={maxTimes} cropDepot={cropDepot} account={account} characters={characters}
+            selectedCharacter={selectedCharacter} enableNano={enableNano}/>
       <Stickers/>
     </Tabber>
   </SummaryFailed>

@@ -8,6 +8,7 @@ import StatTile from '@components/common/cards/StatTile';
 import CardGrid from '@components/common/cards/CardGrid';
 import IconTile from '@components/common/cards/IconTile';
 import GameIcon from '@components/common/GameIcon';
+import { getNextCropEvolution } from '@parsers/world-6/farming';
 
 // The Crop Scientist's lines as the game prints them: the percent lines in Big (FarmingStuffs.CropSCbonus), critters
 // as a flat +, the two multipliers in their own switch (FarmingStuffs.CropSCbonus_Multi). A line not earned yet is 0x.
@@ -32,7 +33,11 @@ const maxTimeText = (seconds) => {
   return ms >= 1 ? `${Math.round(ms)}ms` : `${ms.toPrecision(2)}ms`;
 };
 
-const Crop = ({ crop, maxTimes, cropDepot }) => {
+// Late seeds can sit far below the two decimals a percent prints: never a flat 0% for a chance that is there
+const MIN_SHOWN_CHANCE = 1e-6;
+const chanceText = (chance) => (chance > 0 && chance < MIN_SHOWN_CHANCE ? '<0.000001%' : formatNum(chance, 'pct'));
+
+const Crop = ({ crop, maxTimes, cropDepot, account, characters, selectedCharacter, enableNano }) => {
   return <>
     <Stack direction={'row'} gap={1} flexWrap={'wrap'} mb={3}>
       {Object.entries(cropDepot ?? {}).map(([stat, line], index) => <StatTile key={stat} label={line?.name}
@@ -44,10 +49,13 @@ const Crop = ({ crop, maxTimes, cropDepot }) => {
                                                                         : perCropText(stat, line)}/>)}
     </Stack>
     <Stack gap={3}>
-      {seedInfo.map(({ name, seedId, cropIdMin, cropIdMax }, index) => {
+      {seedInfo.map((seed, index) => {
+        const { name, seedId, cropIdMin, cropIdMax } = seed;
         const array = createRange(cropIdMin, cropIdMax);
         const img = name === 'MEDAL' ? `data/FarmCrop230.png` : `etc/Seed_${seedId}.png`;
         const label = titleCaseName(name);
+        const nextEvo = getNextCropEvolution(account, selectedCharacter, seed, enableNano, characters);
+        const nextEvoText = chanceText(nextEvo?.value);
         return <Stack key={name} gap={1}>
           <Stack direction={'row'} gap={1} alignItems={'center'} flexWrap={'wrap'}>
             <GameIcon src={img} size={24} alt={''}/>
@@ -55,6 +63,9 @@ const Crop = ({ crop, maxTimes, cropDepot }) => {
             <Typography variant={'body2'} color={'text.secondary'} component={'span'}>
               Max time <Breakdown asValue data={maxTimes?.[index]?.breakdown}>{maxTimeText(maxTimes?.[index]?.value)}</Breakdown>
             </Typography>
+            {nextEvo ? <Typography variant={'body2'} color={'text.secondary'} component={'span'}>
+              Next crop evo <Breakdown asValue data={{ ...nextEvo.breakdown, totalValue: nextEvoText }}>{nextEvoText}</Breakdown>
+            </Typography> : null}
           </Stack>
           <CardGrid size={'icon'}>
             {array.map((cropId, position) => {
