@@ -11,7 +11,8 @@ export const patchNotes = [
     'features': [
       'Goals: Statue flair goals now show how many of each marble you own and need to reach the target level',
       'Dashboard: the Ore Munchers alert lets you pick upgrades to skip, and each line names its muncher',
-      'Ore Munchers: locked upgrades show the AFK time until they unlock'
+      'Ore Munchers: locked upgrades show the AFK time until they unlock',
+      'Dashboard: alerts for when the Hoops and Darts minigames are ready to play'
     ],
     'fixes': [
       'Farming: a plot growing the last crop of its seed shows 0% crop evo, it used to show 100%'

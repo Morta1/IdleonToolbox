@@ -163,6 +163,10 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
               {alerts?.General?.etc?.unopenedGifts ?
                 <Alert target={'General.etc.unopenedGifts'} title={`You have ${counted(alerts?.General?.etc?.unopenedGifts, 'unopened gift')}`}
                        iconPath={'data/DG_GiftSmall0'}/> : null}
+              {alerts?.General?.etc?.hoops ?
+                <Alert target={'General.etc.hoops'} title={'The Hoops minigame is ready to play'} iconPath={'data/HoopB'}/> : null}
+              {alerts?.General?.etc?.darts ?
+                <Alert target={'General.etc.darts'} title={'The Darts minigame is ready to play'} iconPath={'data/Quest104'}/> : null}
               {alerts?.General?.etc?.bossRespawns?.map((boss) => <Alert target={'General.etc.bossRespawns'} key={boss}
                 items={[{ key: boss, label: BOSS_RESPAWN_ALERTS[boss].name }]}
                 title={`${BOSS_RESPAWN_ALERTS[boss].name} is up`}

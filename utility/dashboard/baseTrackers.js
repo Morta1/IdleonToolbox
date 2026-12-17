@@ -37,6 +37,8 @@ export const baseTrackers = {
           { name: 'randomEvents', checked: true },
           { name: 'dailyGift', checked: true },
           { name: 'unopenedGifts', checked: true },
+          { name: 'hoops', checked: true },
+          { name: 'darts', checked: true },
           { name: 'keys', checked: true },
           {
             name: 'miniBosses',

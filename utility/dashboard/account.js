@@ -234,6 +234,16 @@ export const getGeneralAlerts = (account, fields, options, characters, lastUpdat
     if (options?.etc?.unopenedGifts?.checked && account?.dailyGifts?.unopened > 0) {
       etc.unopenedGifts = account.dailyGifts.unopened;
     }
+    // game: the played flag clears once the cooldown (seconds, counted down offline too) drops below 1
+    const sinceSave = lastUpdated ? Math.max(0, (Date.now() - lastUpdated) / 1000) : 0;
+    const isMinigameReady = (highscore, played, cooldown) => account?.accountOptions?.[highscore] > 0
+      && (account?.accountOptions?.[played] !== 1 || (Number(account?.accountOptions?.[cooldown]) || 0) - sinceSave < 1);
+    if (options?.etc?.hoops?.checked && isMinigameReady(OPT.hoopsHighscore, OPT.hoopsPlayed, OPT.hoopsCooldown)) {
+      etc.hoops = true;
+    }
+    if (options?.etc?.darts?.checked && isMinigameReady(OPT.dartsHighscore, OPT.dartsPlayed, OPT.dartsCooldown)) {
+      etc.darts = true;
+    }
     if (options?.etc?.keys?.checked) {
       const overdue = areKeysOverdue(account);
       if (overdue.length > 0) {

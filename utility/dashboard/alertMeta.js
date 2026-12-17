@@ -80,6 +80,16 @@ export const alertMeta = {
       randomEvents: { label: 'No random event done today', group: 'Daily', page: { pathname: '/account/misc/random-events', label: 'Random events' } },
       dailyGift: { label: 'Daily gift not claimed', group: 'Daily', page: { pathname: '/account/misc/daily-gifts', label: 'Daily Gifts' } },
       unopenedGifts: { label: 'Gifts not opened', group: 'Daily', page: { pathname: '/account/misc/daily-gifts', label: 'Daily Gifts' } },
+      hoops: {
+        label: 'Hoops ready to play',
+        help: 'Alerts when the Hoops minigame can be played again. Shows once you have played it at least once.',
+        group: 'Account'
+      },
+      darts: {
+        label: 'Darts ready to play',
+        help: 'Alerts when the Darts minigame can be played again. Shows once you have played it at least once.',
+        group: 'Account'
+      },
       keys: {
         label: 'Keys and tickets ready',
         help: 'Alerts when keys or colosseum tickets have not been picked up for 3 days or more.',
