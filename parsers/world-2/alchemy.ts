@@ -229,6 +229,18 @@ const getCauldronBrewReq = (level: any) => {
   return Math.floor(1.6 + Math.pow(1.25 * level, 1.8));
 }
 
+// game: the liquid jar's decant button moves one whole unit of liquid at a time into Cap or Rate. How many levels the
+// liquid in the jar pays for, on top of the progress already made.
+export const getDecantLevels = ({ level = 0, progress = 0 }: { level?: number; progress?: number } = {}, liquid = 0) => {
+  let left = progress + Math.floor(liquid);
+  let levels = 0;
+  while (left >= getCauldronBrewReq(level + levels + 1)) {
+    left -= getCauldronBrewReq(level + levels + 1);
+    levels++;
+  }
+  return levels;
+}
+
 // game: CauldronStats("CauldronLvsBrewBonus", cauldron, boost). A brewing cauldron (0-3): Speed +5% brew rate a
 // level, Luck a 1 + 5% a level new bubble multi, Cost a bubble cost cut that decays toward 90%, Extra +2% a level
 // chance for a double level. A liquid's (4-7): Cap (2) +1 capacity a level, Rate (3) +2% regen a level.

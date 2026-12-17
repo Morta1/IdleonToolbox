@@ -153,6 +153,12 @@ export const baseTrackers = {
             props: { label: 'Liquid percent', value: 90, maxValue: 100, minValue: 0 },
             checked: true
           },
+          {
+            name: 'liquidUpgrades',
+            type: 'input',
+            props: { label: 'Levels threshold', value: 5, minValue: 1 },
+            checked: false
+          },
           { name: 'vials', category: 'vials', checked: true },
           { name: 'vialsAttempts', checked: true },
           {

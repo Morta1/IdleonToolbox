@@ -228,6 +228,12 @@ export const alertMeta = {
         unit: '%',
         group: 'Cauldrons'
       },
+      liquidUpgrades: {
+        label: 'Liquid Cap and Rate upgrades',
+        help: 'Alerts when a liquid cauldron holds enough liquid for this many Cap levels or this many Rate levels.',
+        unit: 'levels',
+        group: 'Cauldrons'
+      },
       vials: { label: 'Vials you can level up', group: 'Vials', page: { pathname: '/account/world-2/vials', label: 'Vials' } },
       vialsAttempts: {
         label: 'Vial attempts left',

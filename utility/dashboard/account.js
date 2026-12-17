@@ -2,7 +2,7 @@ import { getArcadeBallsToClaim } from '@parsers/dungeons';
 import { ARCADE_MAX_LEVEL, ARCADE_OMEGA_LEVEL, ARCADE_SUPER_LEVEL, isArcadePlaceholder } from '@parsers/world-2/arcade';
 import { getBuildCost } from '@parsers/world-3/construction';
 import { getIdleShrines } from '@parsers/world-3/shrines';
-import { CAULDRON_INFO, CAULDRONS_MAX_LEVELS, LIQUID_INFO, MAX_VIAL_LEVEL, vialCostsArray } from '@parsers/world-2/alchemy';
+import { CAULDRON_INFO, CAULDRONS_MAX_LEVELS, getDecantLevels, LIQUID_INFO, MAX_VIAL_LEVEL, vialCostsArray } from '@parsers/world-2/alchemy';
 import {
   calcTimeToNextLevel,
   getChipsAndJewels,
@@ -506,6 +506,21 @@ export const getWorld2Alerts = (account, fields, options, characters) => {
       })).filter(({ current, max }) => max && current >= max * percentage - 5);
       if (liquids.length > 0) {
         alchemy.liquids = liquids
+      }
+    }
+    if (options?.alchemy?.liquidUpgrades?.checked) {
+      const threshold = Math.max(1, Number(options?.alchemy?.liquidUpgrades?.props?.value) || 1);
+      const liquidUpgrades = account?.alchemy?.liquidCauldrons?.map(({ decantCap, decantRate }, index) => {
+        const liquid = Number(account?.alchemy?.liquids?.[index]) || 0;
+        return {
+          index,
+          name: LIQUID_INFO[index]?.displayName,
+          cap: getDecantLevels(decantCap, liquid),
+          rate: getDecantLevels(decantRate, liquid)
+        };
+      })?.filter(({ cap, rate }) => Math.max(cap, rate) >= threshold);
+      if (liquidUpgrades?.length > 0) {
+        alchemy.liquidUpgrades = liquidUpgrades;
       }
     }
     if (options?.alchemy?.sigils?.checked) {

@@ -1,6 +1,6 @@
 import '../../polyfills';
 import { describe, expect, it } from 'vitest';
-import { applyNewBubbleChances, getAlchemy, getBaseNewBubbleChance, getExpectedNewBubbles, getMaxCauldron, isNamedVial } from '@parsers/world-2/alchemy';
+import { applyNewBubbleChances, getAlchemy, getBaseNewBubbleChance, getDecantLevels, getExpectedNewBubbles, getMaxCauldron, isNamedVial } from '@parsers/world-2/alchemy';
 import { liveCount } from '@parsers/catalog';
 import { cauldrons, vials } from '@website-data';
 import { createArrayOfArrays } from '@utility/helpers';
@@ -135,5 +135,11 @@ describe('new bubble odds', () => {
     // growth('add', 400, 1, 0.02) = 2004, verified in game
     expect(result.power.newBubble.breakdown.find(({ name }) => name === 'Bubble Breakthrough').value).toBeCloseTo(21.04, 10);
     expect(result.power.newBubble.talentCharacter).toBe('high');
+  });
+
+  it('getDecantLevels spends whole liquid on the rising level costs, after the progress already made', () => {
+    // game: floor(1.6 + (1.25 * level) ^ 1.8) is 3, then 6, for levels 1 and 2
+    expect(getDecantLevels({ level: 0, progress: 0 }, 8.9)).toBe(1);
+    expect(getDecantLevels({ level: 0, progress: 1 }, 8.9)).toBe(2);
   });
 });

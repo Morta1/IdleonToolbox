@@ -346,6 +346,10 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
                                                                                  title={`${getNumberWithOrdinal(index + 1)} liquid is full`}
                                                                                  iconPath={`data/Liquid${index + 1}_x1`}/>)
                 : null}
+              {alerts?.['World 2']?.alchemy?.liquidUpgrades?.map(({ index, name, cap, rate }) => <Alert target={'World 2.alchemy.liquidUpgrades'}
+                key={`liquid-upgrades-${index}`}
+                title={`${name} can pay for ${[cap > 0 && `Cap +${formatNum(cap)}`, rate > 0 && `Rate +${formatNum(rate)}`].filter(Boolean).join(' or ')}`}
+                iconPath={`data/aJarL${index}`}/>)}
               {alerts?.['World 2']?.postOffice?.dailyShipments?.length > 0
                 ? <Alert target={'World 2.postOffice.dailyShipments'}
                   items={alerts?.['World 2']?.postOffice?.dailyShipments?.map(({ index }) => ({ key: index + 1, label: `shipment #${index + 1}` }))}
