@@ -496,7 +496,7 @@ describe('a world whose every outpost slot is claimed has nothing left to clear'
   // Blacklisted (8, 9, 39, 41, 43), the town (0), and the non-AFK screens (36, 40).
   const NOT_SLOTS = [0, 8, 9, 36, 39, 40, 41, 43];
 
-  const parseWithClaimed = (claimed) => {
+  const parseWithClaimed = (claimed, characters = []) => {
     const maps = new Array(400).fill(null).map(() => []);
     claimed.forEach((mapIndex) => {
       maps[mapIndex] = [0, 0, 0, 0, 0, 0, 0, 0, -1, -1, 0, 211111111, 0];
@@ -507,7 +507,7 @@ describe('a world whose every outpost slot is claimed has nothing left to clear'
     return getRoyalGuardian(
       { RoyalG: JSON.stringify(royalG), RoyalMaps: JSON.stringify(maps) },
       account,
-      []
+      characters
     );
   };
 
@@ -526,6 +526,25 @@ describe('a world whose every outpost slot is claimed has nothing left to clear'
   it('still reports a unit while a real slot is unclaimed', () => {
     const parsed = parseWithClaimed(WORLD_1_SLOTS.filter((mapIndex) => mapIndex !== 12));
     expect(parsed.deployments[0].hasClearableMap).toBe(true);
+  });
+
+  it('skips a map no Royal Guardian has the door open to', () => {
+    // The last two mines, behind the 750 and 1000 Mining doors of maps 35 and 44.
+    const claimed = WORLD_1_SLOTS.filter((mapIndex) => mapIndex !== 44 && mapIndex !== 45);
+    const guardian = (doors, className = 'Royal_Guardian') => {
+      const doorsLeft = new Array(400).fill(null).map(() => [0]);
+      Object.entries(doors).forEach(([mapIndex, left]) => {
+        doorsLeft[mapIndex] = [left];
+      });
+      return { class: className, doorsLeft };
+    };
+    const shut = guardian({ 35: 750, 44: 1000, 45: 1500 });
+    const hasClearableMap = (characters) => parseWithClaimed(claimed, characters).deployments[0].hasClearableMap;
+
+    expect(hasClearableMap([shut])).toBe(false);
+    // Another class being able to enter does not let a unit in.
+    expect(hasClearableMap([shut, guardian({}, 'Death_Bringer')])).toBe(false);
+    expect(hasClearableMap([guardian({ 44: 1000, 45: 1500 })])).toBe(true);
   });
 });
 

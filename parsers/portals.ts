@@ -1,4 +1,11 @@
-import { mapEnemiesArray, mapMulticharReq, mapNames, mapPortals, monsters } from '@website-data';
+import {
+  mapEnemiesArray,
+  mapMulticharReq,
+  mapNames,
+  mapPortalDestinations,
+  mapPortals,
+  monsters
+} from '@website-data';
 
 const SKILLING_AFK_TYPES = ['MINING', 'FISHING'];
 
@@ -93,4 +100,36 @@ export const getMultiCharDoorLock = (mapIndex: number | string, characters: any[
   const cleared = (characters ?? [])
     .filter((character) => isClearing(character) || hasClearedMap(character, mapIndex)).length;
   return { required, cleared, open: cleared >= required };
+}
+
+const MAPS_PER_WORLD = 50;
+// Maps the world map screen lists from the start, whatever the doors say.
+const ALWAYS_UNLOCKED_MAPS = [0, 6, 50, 51, 54, 100, 101, 102, 150, 200, 250, 300];
+
+/**
+ * game: the world map screen's _MapsUnlocked, the only maps a character can pick there (Royal Guardian units
+ * included). A map is on it when a door leading to it from the same world is open for this character. A door
+ * the save leaves out counts as open, as the game reads it as 0, and a skilling door only opens once the
+ * character has stood at it with the level.
+ * Null when the character has no door data, so a caller can tell "nothing unlocked" from "unknown".
+ */
+export const getUnlockedMaps = (character: any, characters: any[] = [], account?: any): Set<number> | null => {
+  const doorsLeft = character?.doorsLeft;
+  if (!Array.isArray(doorsLeft) || doorsLeft.length === 0) return null;
+  const unlocked = new Set<number>(ALWAYS_UNLOCKED_MAPS);
+  // Maps no door leads to: Grand Owl Perch, The Oasis and The Rift
+  if (Number(account?.accountOptions?.[265]) === 1) unlocked.add(42);
+  if (Number(account?.accountOptions?.[266]) === 1) unlocked.add(73);
+  if (Number(character?.quests?.Rift_Ripper?.[1]) === 1) unlocked.add(166);
+
+  Object.entries(mapPortalDestinations as Record<string, number[]>).forEach(([key, destinations]) => {
+    const mapIndex = Number(key);
+    destinations.forEach((destination, door) => {
+      if (Math.floor(destination / MAPS_PER_WORLD) !== Math.floor(mapIndex / MAPS_PER_WORLD)) return;
+      if (!((Number(doorsLeft[mapIndex]?.[door]) || 0) < 1)) return;
+      if (door === 0 && getMultiCharDoorLock(mapIndex, characters)?.open === false) return;
+      unlocked.add(destination);
+    });
+  });
+  return unlocked;
 }

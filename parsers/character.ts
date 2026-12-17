@@ -478,6 +478,8 @@ export const initializeCharacter = (char: any, charactersLevels: any, account: a
   // character.constructionSpeed = getPlayerConstructionSpeed(character, account);
   // character.constructionExpPerHour = getPlayerConstructionExpPerHour(character, account);
   const kills = char?.[`KillsLeft2Advance`];
+  // What every door of every map still needs; character.kills only covers the first door
+  character.doorsLeft = kills;
   character.kills = kills?.reduce((res: any, map: any, index: any) => [...res,
   parseFloat(mapPortals?.[index]?.[0]) - parseFloat(map?.[0])], []);
   const isMiningMap = skillsMaps.mining?.[currentMapIndex];

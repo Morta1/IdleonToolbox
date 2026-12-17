@@ -14,6 +14,7 @@ import {
   gameTables
 } from '@website-data';
 import { liveEntries } from '@parsers/catalog';
+import { getUnlockedMaps } from '@parsers/portals';
 import { getAllMasterclassCostRedux, getAdviceFishBonus, isCompanionBonusActive } from '@parsers/misc';
 import { CLASSES, checkCharClass, getBestActiveCharacter, getHighestTalentAcrossCharacters } from '@parsers/talents';
 import { getSpelunkingBonus } from '@parsers/world-7/spelunking';
@@ -1420,7 +1421,15 @@ export const getRoyalGuardian = (idleonData: IdleonData, account: Account, chara
   });
 
   // A unit can only be sent at a map its own world can hold an outpost on, so once every one of
-  // them carries an outpost the unit has nowhere better to stand and is not worth reporting.
+  // them carries an outpost the unit has nowhere better to stand and is not worth reporting. The game
+  // also only drops a unit on a map the Royal Guardian has unlocked, so a map none of them can enter
+  // yet does not count. Without door data every map does.
+  const unlockedMaps = (characters ?? [])
+    .filter((character: any) => checkCharClass(character?.class, CLASSES.Royal_Guardian))
+    .map((character: any) => getUnlockedMaps(character, characters, account))
+    .filter((maps): maps is Set<number> => maps !== null);
+  const isMapUnlocked = (mapIndex: number) => unlockedMaps.length === 0
+    || unlockedMaps.some((maps) => maps.has(mapIndex));
   const clearableMapsByWorld: Record<number, number> = {};
   // Every map that CAN hold an outpost, claimed or not: the denominator a player checks a world
   // against to notice a bonus map (Rats Nest and friends) they never cleared.
@@ -1431,7 +1440,7 @@ export const getRoyalGuardian = (idleonData: IdleonData, account: Account, chara
     if (!isOutpostSlot(mapIndex)) return;
     const mapWorld = 1 + Math.floor(mapIndex / 50);
     slotsByWorld[mapWorld] = (slotsByWorld[mapWorld] ?? 0) + 1;
-    if (claimedMaps.has(mapIndex)) return;
+    if (claimedMaps.has(mapIndex) || !isMapUnlocked(mapIndex)) return;
     clearableMapsByWorld[mapWorld] = (clearableMapsByWorld[mapWorld] ?? 0) + 1;
   });
 
