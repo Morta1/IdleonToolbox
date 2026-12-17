@@ -18,7 +18,8 @@ export const patchNotes = [
       'Dashboard and Refinery: the page no longer freezes when the 3D Printer output is very high',
       'Dashboard: the better tool alert skips tools that cannot be crafted yet, like the Brimstone ones, and says when a recipe or anvil tab is needed first',
       'Dashboard: the idle militia alert no longer counts maps your Royal Guardian has not unlocked yet',
-      'Dashboard: the Food rules alert shows an icon for every food that should not be equipped, not just the first one'
+      'Dashboard: the Food rules alert shows an icon for every food that should not be equipped, not just the first one',
+      'Weekly Bosses: the Battle solver finds 5 skull routes it used to miss'
     ]
   },
   {

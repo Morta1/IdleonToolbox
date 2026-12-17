@@ -27,6 +27,7 @@ const BUFF = 1;
 const MAX_SKULLS = 5;
 // The two outside buffs the fight writes (tea break "c", chilly cheese "g") count up to 150 where the game reads them
 const BUFF_CAP = 150;
+// How many states each of the beam's two rankings keeps
 const BEAM_WIDTH = 2000;
 // Far past any real fight's length: a loop the seen states miss ends here, not in an out-of-memory tab
 const MAX_LEVELS = 1000;
@@ -177,6 +178,30 @@ const SCORES: Record<FightGoal, (state: State, boss: any) => number> = {
   trophies: (s, boss) => s.trophies * 1e4 + progress(s, boss) * 100 + (exp(s) + dmg(s)) / 100
 };
 
+// What the attacks from each turn to the last would deal unboosted, the strongest one picked every turn
+const getAttacksLeft = (week: any, nChars: number, pows: number[]): number[] => {
+  const left = Array(nChars + 1).fill(0);
+  for (let turn = nChars - 1; turn >= 0; turn--) {
+    const attacks = options(week, turn).filter((action) => typeOf(action) === ATTACK)
+      .map((action) => Math.pow(pows[turn] ?? 0, n(actionOf(action)?.x1)) * n(actionOf(action)?.x2));
+    left[turn] = left[turn + 1] + Math.max(0, ...attacks);
+  }
+  return left;
+};
+
+// Roughly where a state ends up: the attacks left at its lasting boosts, and its ring and burn hitting on half the
+// turns left. Only for ranking states against each other.
+const lookAhead = (state: State, boss: any, nChars: number, attacksLeft: number[]): State => {
+  const { w, turn } = state;
+  let { dealt, skull } = state;
+  dealt += attacksLeft[turn] * (1 + n(w.e) / 100) * (1 + n(w.b) / 100) + (n(w.k) + n(w.d)) * (nChars - turn) / 2;
+  while (skull < MAX_SKULLS && dealt >= getFightBossHp(boss, skull)) {
+    dealt -= getFightBossHp(boss, skull);
+    skull += 1;
+  }
+  return { ...state, dealt, skull };
+};
+
 const copy = (state: State): State => ({ ...state, w: { ...state.w } });
 // The fight only ever writes these keys
 const FIGHT_KEYS = 'abcdefghijklmnopq'.split('');
@@ -188,13 +213,15 @@ const stepsOf = (state: State) => {
 };
 
 // The whole fight, each click kept, from a fresh start. A beam: at each click every option of every kept state, the
-// same states merged, the best by the goal's score kept. A state already kept at an earlier click is dropped: the same
-// fight ahead, only more clicks to get there. That is what ends the joke: on the final character it adds the extra
-// turn it spends, so picking it again changes nothing, as often as the game lets you.
+// same states merged, the best by the goal's score kept, both as they stand and as they look to end up: by damage so
+// far alone, a route that sets up its buffs first is cut before they pay off. A state already kept at an earlier click
+// is dropped: the same fight ahead, only more clicks to get there. That is what ends the joke: on the final character
+// it adds the extra turn it spends, so picking it again changes nothing, as often as the game lets you.
 // It yields after each click's level, a few milliseconds of work, so a page can hand the browser back between them.
 function* searchFight(week: any, nChars: number, pows: number[], cloudBonus: number, goal: FightGoal): Generator<void, State[]> {
   const score = SCORES[goal];
   const boss = bossOf(week);
+  const attacksLeft = getAttacksLeft(week, nChars, pows);
   const start: State = { turn: 0, dealt: 0, skull: 0, best: 0, trophies: 0, pickups: 0, w: {}, trail: null };
   let front: State[] = [start];
   const seen = new Set([stateKey(start)]);
@@ -221,12 +248,16 @@ function* searchFight(week: any, nChars: number, pows: number[], cloudBonus: num
       }
     }
     let kept = [...next.entries()];
-    if (kept.length > BEAM_WIDTH) {
+    if (kept.length > BEAM_WIDTH * 2) {
       // Each state scored once, not once per comparison
-      kept = kept.map((entry) => ({ entry, value: score(entry[1], boss) }))
+      const best = (rank: (state: State) => number) => kept.map((entry) => ({ entry, value: rank(entry[1]) }))
         .sort((x, y) => y.value - x.value)
         .slice(0, BEAM_WIDTH)
         .map(({ entry }) => entry);
+      kept = [...new Map([
+        ...best((state) => score(state, boss)),
+        ...best((state) => score(lookAhead(state, boss, nChars, attacksLeft), boss))
+      ])];
     }
     // Only what the beam kept: a state it cut was never played on, so reaching it later is still news
     for (const [key] of kept) seen.add(key);
@@ -275,7 +306,10 @@ export function* searchFightRoutes(week: any, account: Account, characters: any[
   const cloudBonus = getCloudBonus(challenges, 1) + getCloudBonus(challenges, 11);
   const goals = Object.keys(SCORES) as FightGoal[];
   const finished: State[] = [];
-  for (const goal of goals) finished.push(...(yield* searchFight(week, nChars, pows, cloudBonus, goal)));
+  for (const goal of goals) {
+    // One at a time: there can be more of them than a single call takes arguments
+    for (const state of yield* searchFight(week, nChars, pows, cloudBonus, goal)) finished.push(state);
+  }
   if (!finished.length) return null;
   return Object.fromEntries(goals.map((goal) => {
     const best = finished.reduce((top, state) => (SCORES[goal](state, boss) > SCORES[goal](top, boss) ? state : top));
