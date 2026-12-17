@@ -46,6 +46,10 @@ export const getCelestialTarget = (skulls: number): string | undefined => (death
 // The order Deathbringer knocks monsters out in: one counts once the knockouts pass its place in the list
 const KNOCKOUT_ORDER = 104;
 
+// The kills a monster's own skull needs: its place in the Death Note is the number of skulls claimed before it
+const KILLS_BY_MONSTER = new Map((deathNoteMobs as any[]).map(({ rawName }, index) => [rawName, getCelestialKillsRequired(index)]));
+export const getCelestialKillsOf = (rawName: string): number | undefined => KILLS_BY_MONSTER.get(rawName);
+
 export const getCelestialSkulls = (idleonData: IdleonData, account: Account) => {
   const claimed = getCelestialSkullsClaimed(account);
   const rawName = getCelestialTarget(claimed);

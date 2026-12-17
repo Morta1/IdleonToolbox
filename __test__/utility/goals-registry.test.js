@@ -157,10 +157,13 @@ describe('deathNote', () => {
   it('names its rungs as stored goals hold them', () => {
     expect(getDescriptor('deathNote').metrics.rank.tiers).toEqual(['None',
       '25K kills (mini boss 100)', '100K kills (mini boss 250)', '250K kills (mini boss 1K)', '500K kills (mini boss 5K)',
-      '1M kills (mini boss 25K)', '5M kills (mini boss 100K)', '100M kills (mini boss 1M)']);
+      '1M kills (mini boss 25K)', '5M kills (mini boss 100K)', '100M kills (mini boss 1M)',
+      'Celestial Skull kills (mini boss 1M)']);
     // a rung's kills come from the row's own table
     const { need } = getDescriptor('deathNote').metrics.rank.tierAmount;
     expect([need({ world: '0' }, 7), need({ world: 'miniBosses' }, 7)]).toEqual([1e8, 1e6]);
+    // each monster's Celestial Skull has its own kills (Mimic is the 17th); mini bosses have no skull
+    expect([need({ world: '1', rawName: 'mimicA' }, 8), need({ world: 'miniBosses' }, 8)]).toEqual([1e12 * 1.2 ** 16, 1e6]);
   });
 });
 
