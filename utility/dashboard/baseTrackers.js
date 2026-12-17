@@ -336,6 +336,10 @@ export const baseTrackers = {
         checked: true,
         options: [{ name: 'hatsMissing', checked: true }]
       },
+      worship: {
+        checked: true,
+        options: [{ name: 'dailyAllQuick', checked: true }]
+      },
       equinox: {
         checked: true, options: [
           { name: 'bar', checked: true },

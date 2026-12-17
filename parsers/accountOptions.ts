@@ -242,6 +242,7 @@ export const OPT = {
   tournamentRegistrations: 498,
   researchMasterclassCostReduction: 499,
   researchSpelunkingPow: 500,
+  msaAllQuickUsedToday: 501,
   tournamentRegisteredThrough: 511,
   petMartGemsClaimedDay: 516,
   buttonPresses: 594,

@@ -491,6 +491,10 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
                     key={`missing-hat-${rawName}-${index}`}
                     title={`${cleanUnderscore(itemName)} is missing from hat rack (${owner})`}
                     iconPath={`data/${rawName}`}/>) : null}
+              {alerts?.['World 3']?.worship?.dailyAllQuick && !failed('research') ?
+                <Alert target={'World 3.worship.dailyAllQuick'}
+                  title={`You haven't used today's boosted All Quick at the MSA (${formatNum(alerts?.['World 3']?.worship?.dailyAllQuick, 'mult')} Souls and EXP)`}
+                  iconPath={'etc/ResGrid_170'}/> : null}
     </>,
     'World 4': <>
               {alerts?.['World 4']?.cooking?.meals?.length > 0

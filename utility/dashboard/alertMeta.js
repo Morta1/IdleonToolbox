@@ -442,6 +442,17 @@ export const alertMeta = {
       hatsMissing: { label: 'Owned hats missing from the rack' }
     }
   },
+  'account.World 3.worship': {
+    label: 'Worship',
+    icon: 'data/ClassIcons50',
+    page: { pathname: '/account/world-3/worship', label: 'Worship' },
+    options: {
+      dailyAllQuick: {
+        label: 'Daily All Quick bonus not used',
+        help: 'Alerts until your first All Quick of the day at the MSA. Needs the All Quick All Done research square (K4).'
+      }
+    }
+  },
   'account.World 3.equinox': {
     label: 'Equinox',
     icon: 'data/Quest78',

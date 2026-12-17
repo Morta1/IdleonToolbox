@@ -43,6 +43,7 @@ import { getLandRank, getProductDoubler, getRanksTotalBonus } from '@parsers/wor
 import { isPast } from 'date-fns';
 import { getIsland } from '@parsers/world-2/islands';
 import { getLegendTalentBonus } from '@parsers/world-7/legendTalents';
+import { getResearchGridBonus } from '@parsers/world-7/research';
 import { isSuperbitUnlocked } from '@parsers/world-5/gaming';
 import { getPetMartGems, getRegistrationNeeds } from '@parsers/world-7/tournament';
 import { MINE_CURRENCY_UPGRADE_INDICES } from '@parsers/world-7/minehead';
@@ -1033,6 +1034,13 @@ export const getWorld3Alerts = (account, fields, options, characters) => {
     }
     if (Object.keys(hatRack).length > 0) {
       alerts.hatRack = hatRack;
+    }
+  }
+  if (fields?.worship?.checked && options?.worship?.dailyAllQuick?.checked) {
+    // game: "ResearchStuff:MSA_BonusRewards" (research square K4, All Quick All Done)
+    const bonus = getResearchGridBonus(account, 170, 0);
+    if (bonus >= 1 && account?.accountOptions?.[OPT.msaAllQuickUsedToday] !== 1) {
+      alerts.worship = { dailyAllQuick: 1 + bonus / 100 };
     }
   }
   return alerts;
