@@ -11,7 +11,9 @@ export const patchNotes = [
     'features': [
       'Goals: Statue flair goals now show how many of each marble you own and need to reach the target level'
     ],
-    'fixes': []
+    'fixes': [
+      'Farming: a plot growing the last crop of its seed shows 0% crop evo, it used to show 100%'
+    ]
   },
   {
     'ver': '4.0.31',

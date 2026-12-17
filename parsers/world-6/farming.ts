@@ -1372,12 +1372,16 @@ export const getCropEvolution = (account: any, character: any, crop: any, forceS
   // while it's set, and shows "NO" in place of the percentage. The breakdown keeps the chance the
   // plot gets once unlocked, so only the value is zeroed.
   const isLocked = Boolean(crop?.isLocked);
-  if (uncappedChance > CROP_EVO_MAX_CHANCE) multipliers.note = `Capped at ${CROP_EVO_MAX_CHANCE}%`;
+  // game: NextCropChance is 0 once the plot grows its seed's last crop, there is nothing to evolve into
+  const isLastCrop = Boolean(crop?.seed) && baseCropType >= crop.seed.cropIdMax - crop.seed.cropIdMin;
+  if (uncappedChance > CROP_EVO_MAX_CHANCE && !isLastCrop) multipliers.note = `Capped at ${CROP_EVO_MAX_CHANCE}%`;
+  const shownValue = isLastCrop ? '0% (last crop of the seed)' : isLocked ? `Locked (${chance}%)` : `${chance}%`;
 
   return {
-    value: isLocked ? 0 : chance,
+    value: isLocked || isLastCrop ? 0 : chance,
     isLocked,
-    breakdown: createBreakdown(statName, isLocked ? `Locked (${chance}%)` : `${chance}%`, [baseChance, multipliers],
+    isLastCrop,
+    breakdown: createBreakdown(statName, shownValue, [baseChance, multipliers],
       exact ? { max: CROP_EVO_MAX_CHANCE } : { max: CROP_EVO_MAX_CHANCE, round: 'round', step: CROP_EVO_CHANCE_STEP })
   }
 }
