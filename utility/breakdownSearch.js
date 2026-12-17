@@ -168,6 +168,7 @@ const ENTRIES = [
   { statName: 'Extra Tachyon', url: '/account/class-specific/tesseract', scope: 'per character' },
   { statName: 'Extra Bones', url: '/account/class-specific/grimoire', scope: 'per character' },
   { statName: 'Marble chance', url: '/account/class-specific/royal-armory' },
+  { statName: 'Kingdom collection rate', label: 'Outpost collection rate', url: '/account/class-specific/royal-armory' },
   { statName: 'Portal progress per kill', url: '/account/class-specific/speedrun' },
   { statName: 'Vault cost reduction', url: '/account/misc/upgrade-vault' },
   { statName: 'Printer Multiplier', aliases: ['printer multi'], url: '/tools/formulas' },

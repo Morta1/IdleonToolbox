@@ -10,6 +10,7 @@ import CardGrid from '@components/common/cards/CardGrid';
 import ItemCard from '@components/common/cards/ItemCard';
 import IconTile from '@components/common/cards/IconTile';
 import StatTile from '@components/common/cards/StatTile';
+import { Breakdown } from '@components/common/Breakdown/Breakdown';
 import InfoButton, { DottedValue, NoteTrigger } from '@components/common/InfoButton';
 import WithLastWord from '@components/common/WithLastWord';
 import Notice from '@components/common/Notice';
@@ -74,8 +75,11 @@ const unitIcon = (unit) => `etc/RGunit${unit}.png`;
 
 // A short amount with the game's exact one in a note, where the two differ (Meals' exactNote): the dotted underline says so
 const exactOnTap = (short, exact) => (short === exact ? short : <DottedValue note={exact}>{short}</DottedValue>);
-// The game prints a rate's every digit up to a billion ("330,759,269/hr"), which wrapped in a 300 px card's stat box
-const rateValue = (rate) => exactOnTap(`${formatNum(rate ?? 0)}/hr`, `${formatGame(rate ?? 0, 'RoyalG.OutpostResourceRate')}/hr`);
+// The game prints a rate's every digit up to a billion ("330,759,269/hr"), which wrapped in a 300 px card's stat box, so
+// the card keeps it short and its breakdown is headed with the exact one
+const rateText = (rate) => `${formatGame(rate ?? 0, 'RoyalG.OutpostResourceRate')}/hr`;
+const rateValue = ({ name, resourceRate, resourceRateBreakdown }) => <Breakdown asValue title={`${name || 'Outpost'} collection rate`}
+  data={{ ...resourceRateBreakdown, totalValue: rateText(resourceRate) }}>{`${formatNum(resourceRate ?? 0)}/hr`}</Breakdown>;
 
 // A unit slot: a 34 px box round its sprite, dashed when empty. Its name opens in a note on hover, a tap or Enter, as a
 // tile's does: a title alone left a phone no way to read it
@@ -175,7 +179,7 @@ const Outposts = ({ outposts, outpostStats, resources, clearingMaps, activeKillC
     return a.mapIndex - b.mapIndex;
   });
 
-  const totalRate = list.reduce((sum, { resourceRate }) => sum + (resourceRate || 0), 0);
+  const totalRate = rateText(outpostStats?.collectionRate);
   const unspentPts = list.reduce((sum, { ptsLeft }) => sum + Math.max(0, ptsLeft || 0), 0);
   const shown = (value) => (sectionFailed ? '-' : value);
 
@@ -185,7 +189,7 @@ const Outposts = ({ outposts, outpostStats, resources, clearingMaps, activeKillC
 
   const outpostCard = (outpost) => {
     const {
-      mapIndex, name, world, resourceRate, range, ptsLeft, ptsTotal, mode, modeName, purified, boosted, isSupport,
+      mapIndex, name, world, range, ptsLeft, ptsTotal, mode, modeName, purified, boosted, isSupport,
       supportLinks, supports, rankBars, monsterRawName, monsterName
     } = outpost;
     // Naming every linked outpost overflows the meta line, so only a single link is named.
@@ -226,10 +230,10 @@ const Outposts = ({ outposts, outpostStats, resources, clearingMaps, activeKillC
                      more={outpostSections(outpost)}>
       {/* With Details, rate, range and points as one row of three, as the old card had them, not three fact rows */}
       {details ? <ItemCard.Stats cols={[
-        ['Rate', rateValue(resourceRate)],
+        ['Rate', rateValue(outpost)],
         ['Range', `${formatGame(range ?? 0, 'RoyalG.OutpostRange')}px`],
         ['PTS', `${formatNum(ptsLeft ?? 0, 'whole')} / ${formatNum(ptsTotal ?? 0, 'whole')}`]
-      ]}/> : <ItemCard.Facts rows={[['Collection rate', rateValue(resourceRate)]]}/>}
+      ]}/> : <ItemCard.Facts rows={[['Collection rate', rateValue(outpost)]]}/>}
       {details ? bars.map(rankBar) : keyBar ? rankBar(keyBar) : null}
     </ItemCard>;
   };
@@ -308,7 +312,8 @@ const Outposts = ({ outposts, outpostStats, resources, clearingMaps, activeKillC
     <Stack direction="column" gap={3}>
       <Stack direction="row" gap={1} flexWrap="wrap">
         {/* Outposts built is the page Summary's: one tile per number */}
-        <StatTile label={'Collection rate'} value={shown(`${formatGame(totalRate, 'RoyalG.OutpostResourceRate')}/hr`)}/>
+        <StatTile label={'Collection rate'} value={shown(totalRate)}
+                  breakdown={!sectionFailed && list.length ? { ...outpostStats?.collectionRateBreakdown, totalValue: totalRate } : undefined}/>
         <StatTile label={'Unspent PTS'} value={shown(formatNum(unspentPts, 'whole'))}/>
         <StatTile label={'Unit types unlocked'}
                   value={shown(`${formatNum(outpostStats?.unitsUnlocked ?? 0)} / ${formatNum(unitNames.length)}`)}/>

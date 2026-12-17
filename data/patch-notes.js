@@ -14,7 +14,8 @@ export const patchNotes = [
       'Dashboard: the talents below max level alert can wait until a tab has a set number of points to spend',
       'Sushi Station: Bucks per hour now has a breakdown of every bonus behind it',
       'Dashboard: new alert for liquids that can pay for a set number of Cap or Rate levels, off by default in the Alchemy alerts',
-      'The Fountain: Coin Fill shows its fill speed with a breakdown'
+      'The Fountain: Coin Fill shows its fill speed with a breakdown',
+      'Royal Armory: collection rate and marble chance now show the bonuses behind them'
     ],
     'fixes': [
       'Stamps: the list of next max levels no longer overstates coin costs or stops at three',

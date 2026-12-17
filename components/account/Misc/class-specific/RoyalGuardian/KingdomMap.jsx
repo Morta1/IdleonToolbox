@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Box, Divider, Paper, Stack, Typography, useTheme } from '@mui/material';
 import { formatDuration, formatNum, prefix } from '@utility/helpers';
 import { formatGame } from '@utility/gameNotation';
+import { Breakdown } from '@components/common/Breakdown/Breakdown';
 import GameIcon from '@components/common/GameIcon';
 import InfoButton from '@components/common/InfoButton';
 import Notice from '@components/common/Notice';
@@ -268,7 +269,12 @@ const KingdomMap = ({ outposts, resources }) => {
             <Typography variant="cardTitle" component="div">{focused.name}</Typography>
             <Typography variant="caption" color="text.secondary">
               {MODE_LABELS[focused.mode]}
-              {` · ${formatGame(focused.resourceRate ?? 0, 'RoyalG.OutpostResourceRate')}/hr · ${formatGame(focused.range ?? 0, 'RoyalG.OutpostRange')}px range`}
+              {' · '}
+              <Breakdown asValue title={`${focused.name} collection rate`}
+                         data={{ ...focused.resourceRateBreakdown, totalValue: `${formatGame(focused.resourceRate ?? 0, 'RoyalG.OutpostResourceRate')}/hr` }}>
+                {`${formatGame(focused.resourceRate ?? 0, 'RoyalG.OutpostResourceRate')}/hr`}
+              </Breakdown>
+              {` · ${formatGame(focused.range ?? 0, 'RoyalG.OutpostRange')}px range`}
             </Typography>
             <Divider sx={{ my: 1 }}/>
             {/* A support camp spends its two slots on outposts, not nodes, so naming them "connected

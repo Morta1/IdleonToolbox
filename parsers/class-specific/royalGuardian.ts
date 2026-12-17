@@ -1,4 +1,4 @@
-import { commaNotation, gameFill, lavaLog, tryToParse } from '@utility/helpers';
+import { cleanUnderscore, commaNotation, gameFill, lavaLog, tryToParse } from '@utility/helpers';
 import {
   armoryUpgrades as armoryUpgradesCatalog,
   items,
@@ -14,8 +14,10 @@ import {
   gameTables
 } from '@website-data';
 import { liveEntries } from '@parsers/catalog';
+import { additiveGroup, createBreakdown, evaluateBreakdownNode, flat, formatBreakdownValue, listGroup, multiplier, percent, productGroup, sourceName } from '@parsers/breakdown';
+import type { StatBreakdown } from '@parsers/breakdown';
 import { getUnlockedMaps } from '@parsers/portals';
-import { getAllMasterclassCostRedux, getAdviceFishBonus, isCompanionBonusActive } from '@parsers/misc';
+import { companionLineName, getAllMasterclassCostRedux, getAdviceFishBonus, isCompanionBonusActive } from '@parsers/misc';
 import { CLASSES, checkCharClass, getBestActiveCharacter, getHighestTalentAcrossCharacters } from '@parsers/talents';
 import { getSpelunkingBonus } from '@parsers/world-7/spelunking';
 import { getSushiBonus } from '@parsers/world-7/sushiStation';
@@ -64,6 +66,14 @@ export const RESOURCE_PER_HOUR_WINDOW_HOURS = 24;
 // standing in, and MARBLE_LORE_CAVE is the Spelunk[0] cave whose lore ("DoWeHaveLoreN1") pays +50%.
 const MAPS_PER_WORLD = 50;
 const MARBLE_LORE_CAVE = 9;
+// game: "OutpostResourceRate" - what an outpost collects an hour before any bonus.
+const OUTPOST_BASE_RATE = 125;
+const getMarbleBaseChance = (world: number): number => 1 / (1000 + 300 * Math.pow(world, 2));
+
+const ARMORY_URL = '/account/class-specific/royal-armory';
+const OUTPOSTS_LINK = { url: ARMORY_URL, tab: 'Outposts' };
+const LORE_BOSSES_LINK = { url: '/account/world-7/spelunking', tab: 'Lore', nestedTab: 'Bosses' };
+const SUSHI_BONUSES_LINK = { url: '/account/world-7/sushi-station', tab: 'Sushi Bonuses' };
 
 // game: "OutpostPTSleft" - the Jelly Operator bonus that adds PTS to every outpost of a world
 // (index = world, W8 reuses W7's).
@@ -366,6 +376,7 @@ export interface Outpost extends OutpostBase {
   passiveUnits: number[];
   supports: number;
   resourceRate: number;
+  resourceRateBreakdown: StatBreakdown;
   range: number;
   // OutpostRange before its floor and 999 cap, so a range without some of its Guards can be priced.
   rangeUncapped: number;
@@ -634,6 +645,10 @@ export const getRoyalGuardian = (idleonData: IdleonData, account: Account, chara
   const armoryBonus = (index: number): number =>
     toNum(armoryLevels?.[index]) * toNum((armoryUpgradesCatalog as any[])?.[index]?.bonusPerLevel);
 
+  // Not sourceName: its title case would lower the game's own capitals ("Global Decree - RG")
+  const armorySource = (index: number): string =>
+    `Royal Armory (${cleanUnderscore((armoryUpgradesCatalog as any[])?.[index]?.name ?? `${index}`)})`;
+
   // game: "SupportEXP" / "SupportCollection" - one formula, the % a single support camp adds.
   const supportBonus = 200 * (1 + armoryBonus(43) / 100) + getJellyBonus(account, 41);
 
@@ -840,18 +855,24 @@ export const getRoyalGuardian = (idleonData: IdleonData, account: Account, chara
   // is reported instead of guessing which map the player is standing on.
   // The talent is 232 AESTHETIC_POLITICS ("Monsters in outposts drop Marble {x more often"). N.js
   // caught up in 2.3.527, the patch that untangled Warbound Politics from Aesthetic Politics.
-  const marbleDropMulti = Math.max(1, getHighestTalentAcrossCharacters(characters, 'AESTHETIC_POLITICS', activeCharacter))
-    * (1 + (armoryBonus(41)
-      + getSushiBonus(account, 62)
-      + toNum(getArcadeBonus(account?.arcade?.shop, 'Marble_Drop_Rate')?.bonus)
-      + (isCompanionBonusActive(account, 172) ? (account?.companions?.list?.at(172)?.bonus ?? 0) : 0)
+  const marbleBonuses = productGroup('Every world', [
+    multiplier(sourceName('Talent', 'AESTHETIC_POLITICS'),
+      Math.max(1, getHighestTalentAcrossCharacters(characters, 'AESTHETIC_POLITICS', activeCharacter))),
+    additiveGroup('Marble drop rate', [
+      percent(armorySource(41), armoryBonus(41)),
+      percent('Sushi Station', getSushiBonus(account, 62), { link: SUSHI_BONUSES_LINK }),
+      percent('Arcade (Marble Drop Rate)', toNum(getArcadeBonus(account?.arcade?.shop, 'Marble_Drop_Rate')?.bonus)),
+      percent(companionLineName(172), isCompanionBonusActive(account, 172) ? (account?.companions?.list?.at(172)?.bonus ?? 0) : 0),
       // game: EtcBonuses("107"). The Legion Commander Bicorne is the only item carrying
       // "%_MARBLE_DROP", and premium helmets reach the game's total through the hat rack.
-      + getHatRackBonus(account, '%_MARBLE_DROP')) / 100)
-    * (1 + (50 * (toNum(rawSpelunking?.[0]?.[MARBLE_LORE_CAVE]) >= 1 ? 1 : 0)) / 100);
+      percent('Hat Rack', getHatRackBonus(account, '%_MARBLE_DROP'))
+    ]),
+    multiplier('Lore boss', toNum(rawSpelunking?.[0]?.[MARBLE_LORE_CAVE]) >= 1 ? 1.5 : 1, { link: LORE_BOSSES_LINK })
+  ]);
+  const marbleDropMulti = evaluateBreakdownNode(marbleBonuses);
   const marbleWorldCount = Math.floor((((mapDetails as any[])?.length ?? 1) - 1) / MAPS_PER_WORLD) + 1;
   const marbleDropChance = Array.from({ length: marbleWorldCount },
-    (_unused, world) => marbleDropMulti / (1000 + 300 * Math.pow(world, 2)));
+    (_unused, world) => marbleDropMulti * getMarbleBaseChance(world));
   // game: the kill roll is MarbleDrop(world) * max(1, 100 - RoyalG[3][5]). RoyalG[3][5] counts every
   // marble ever dropped and only goes up, so the first marble is 99x likelier and the boost fades to
   // nothing by the 99th. The armory shelf 41 text quotes the unboosted chance, so both are kept.
@@ -1141,23 +1162,30 @@ export const getRoyalGuardian = (idleonData: IdleonData, account: Account, chara
   const industrialPolitics = Math.max(1,
     getHighestTalentAcrossCharacters(characters, 'INDUSTRIAL_POLITICS', activeCharacter));
   // game: "OutpostResourceRate" - the account-wide half, shared by every outpost.
-  const globalResourceRate = 125
-    * (1 + companion141)
-    * (1 + (orbletBonus(1)
-      + getSushiBonus(account, 60)
-      + Math.min(50, getBubbleBonus(account, 'ROYAL_RICHES'))
-      + toNum(getArcadeBonus(account?.arcade?.shop, 'Kingdom_Resources')?.bonus)
+  const accountRateBonuses = [
+    additiveGroup('Resource collection rate', [
+      percent(sourceName('Orblet', orbletUpgrades.find(({ index }) => index === 1)?.name), orbletBonus(1)),
+      percent('Sushi Station', getSushiBonus(account, 60), { link: SUSHI_BONUSES_LINK }),
+      percent(sourceName('Bubble', 'ROYAL_RICHES'), Math.min(50, getBubbleBonus(account, 'ROYAL_RICHES'))),
+      percent('Arcade (Kingdom Resources)', toNum(getArcadeBonus(account?.arcade?.shop, 'Kingdom_Resources')?.bonus)),
       // Resource Replenish also pays +1% collection rate per level - the game only started
       // applying it in 2.3.527, when its display was corrected from +5%/lv to +1%/lv.
-      + armoryBonus(70)) / 100)
-    * (1 + (totalStatz[0] * armoryBonus(18)) / 100)
-    * (1 + (totalStatz[1] * armoryBonus(50)) / 100)
-    * (1 + (totalStatz[2] * armoryBonus(51)) / 100)
-    * (1 + (Math.floor(Math.max(0, rgClassLevel - 1000) / 100) * armoryBonus(52)) / 100)
-    * (1 + (castleConvene + royalArmoryTalent) / 100)
-    * industrialPolitics
-    * (1 + (totalStatz[3] * armoryBonus(53)) / 100)
-    * (1 + getZenithBonus(account, 10) / 100);
+      percent(armorySource(70), armoryBonus(70))
+    ]),
+    multiplier(companionLineName(141), 1 + companion141),
+    multiplier(armorySource(18), 1 + (totalStatz[0] * armoryBonus(18)) / 100),
+    multiplier(armorySource(50), 1 + (totalStatz[1] * armoryBonus(50)) / 100),
+    multiplier(armorySource(51), 1 + (totalStatz[2] * armoryBonus(51)) / 100),
+    multiplier(armorySource(52), 1 + (Math.floor(Math.max(0, rgClassLevel - 1000) / 100) * armoryBonus(52)) / 100),
+    multiplier(armorySource(53), 1 + (totalStatz[3] * armoryBonus(53)) / 100),
+    additiveGroup('Talents', [
+      percent(sourceName('Talent', 'CASTLE_CONVENE'), castleConvene),
+      percent(sourceName('Talent', 'ROYAL_ARMORY'), royalArmoryTalent)
+    ]),
+    multiplier(sourceName('Talent', 'INDUSTRIAL_POLITICS'), industrialPolitics),
+    multiplier('Zenith Market', 1 + getZenithBonus(account, 10) / 100)
+  ];
+  const everyOutpostGroup = productGroup('Every outpost', accountRateBonuses);
 
   // game: "SavageCollection" - what a Savage Stronghold piles into its node instead of banking.
   const savageMulti = 5 * (1 + armoryBonus(69) / 100);
@@ -1228,13 +1256,17 @@ export const getRoyalGuardian = (idleonData: IdleonData, account: Account, chara
 
     // game: "OutpostResourceRate" - the per-outpost half. OutpostLV_Bonuses(1,0) is a flat 5% per
     // Advanced Logistics level; the Expanded Barracks multiplier only starts at level 7, caps at 5x.
-    const resourceRate = globalResourceRate
-      * (1 + ((200 + armoryBonus(1)) * (outpost.purified ? 1 : 0)) / 100)
-      * (1 + (supportBonus * supports) / 100)
-      * (1 + (5 * advancedLogistics) / 100)
-      * (1 + (ranks[2] * armoryBonus(73)) / 100)
-      * (1 + (unitSpecEffect[0] * unitCounts[0]) / 100)
-      * getBarracksResourceMulti(expandedBarracks);
+    const thisOutpostGroup = productGroup('This outpost', [
+      flat('Base rate', OUTPOST_BASE_RATE),
+      multiplier('Purified', 1 + ((200 + armoryBonus(1)) * (outpost.purified ? 1 : 0)) / 100, { link: OUTPOSTS_LINK }),
+      multiplier('Support Camps', 1 + (supportBonus * supports) / 100, { link: OUTPOSTS_LINK }),
+      multiplier(OUTPOST_UPGRADE_NAMES[1], 1 + (5 * advancedLogistics) / 100, { link: OUTPOSTS_LINK }),
+      multiplier('Command rank', 1 + (ranks[2] * armoryBonus(73)) / 100, { link: OUTPOSTS_LINK }),
+      multiplier('Workers', 1 + (unitSpecEffect[0] * unitCounts[0]) / 100, { link: OUTPOSTS_LINK }),
+      multiplier(OUTPOST_UPGRADE_NAMES[0], getBarracksResourceMulti(expandedBarracks), { link: OUTPOSTS_LINK })
+    ], { unit: 'flat' });
+    const resourceRate = evaluateBreakdownNode(thisOutpostGroup) * evaluateBreakdownNode(everyOutpostGroup);
+    const resourceRateBreakdown = createBreakdown('Outpost collection rate', resourceRate, [thisOutpostGroup, everyOutpostGroup]);
 
     // game: "OutpostRange" - OutpostLV_Bonuses(1,1) is 250 against a soft L/(L+100) curve.
     const rangeUncapped = 80
@@ -1398,6 +1430,7 @@ export const getRoyalGuardian = (idleonData: IdleonData, account: Account, chara
       passiveUnits,
       supports,
       resourceRate,
+      resourceRateBreakdown,
       range,
       rangeUncapped,
       rangeWithoutGuards,
@@ -1508,6 +1541,16 @@ export const getRoyalGuardian = (idleonData: IdleonData, account: Account, chara
     };
   });
 
+  const collectionRate = detailedOutposts.reduce((sum, { resourceRate }) => sum + resourceRate, 0);
+  const collectionRateBreakdown = createBreakdown('Kingdom collection rate', collectionRate, [
+    ...[...new Set(detailedOutposts.map(({ world }) => world))].sort((a, b) => a - b).map((world) => flat(`World ${world}`,
+      detailedOutposts.filter((outpost) => outpost.world === world).reduce((sum, { resourceRate }) => sum + resourceRate, 0),
+      { link: false })),
+    // Already inside every world's rate, so listed beside the sum rather than added to it
+    listGroup(everyOutpostGroup.name, accountRateBonuses,
+      { formatted: formatBreakdownValue(evaluateBreakdownNode(everyOutpostGroup), 'multiplier') })
+  ], { combine: 'sum' });
+
   return {
     unlocked,
     hasRoyalGuardian,
@@ -1553,6 +1596,8 @@ export const getRoyalGuardian = (idleonData: IdleonData, account: Account, chara
       parchmentDropChance,
       // game: "MarbleDrop", one entry per world because the game keys it off the current map.
       marbleDropChance,
+      marbleBaseChance: marbleDropChance.map((_chance, world) => getMarbleBaseChance(world)),
+      marbleBonuses,
       marblesDropped,
       marbleEarlyBoost,
       // What a kill actually rolls against: the per-world chance with the early-marble boost.
@@ -1567,6 +1612,8 @@ export const getRoyalGuardian = (idleonData: IdleonData, account: Account, chara
       armoryBonus(70) >= 1),
     outpostStats: {
       built: totalStatz[4],
+      collectionRate,
+      collectionRateBreakdown,
       savageMulti,
       // game: "OutpostTypesUnlocked" / "OutpostTypesAllowed" - index 0 (Resource Depot) is
       // uncapped, the other two are bought with armory 42 and 44. The game counts against the cap

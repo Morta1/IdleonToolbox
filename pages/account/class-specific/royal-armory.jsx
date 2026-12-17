@@ -16,7 +16,7 @@ import Outposts from '@components/account/Misc/class-specific/RoyalGuardian/Outp
 import Resources from '@components/account/Misc/class-specific/RoyalGuardian/Resources';
 import { checkCharClass, CLASSES } from '@parsers/talents';
 import { getRoyalGuardian } from '@parsers/class-specific/royalGuardian';
-import { createBreakdown, flatLines, info } from '@parsers/breakdown';
+import { createBreakdown, flatLines, info, listGroup } from '@parsers/breakdown';
 import useMasterclassCostControls from '@components/account/Misc/class-specific/useMasterclassCostControls';
 import useTabIndex from '@hooks/useTabIndex';
 
@@ -46,11 +46,12 @@ const RoyalArmory = () => {
   // Armory costs and the optimizer are account-wide: the optimizer only needs a Royal Guardian to exist, so no picker
   const selectedRoyalGuardian = (state?.characters ?? []).find((character) => checkCharClass(character?.class, CLASSES.Royal_Guardian));
   const selectedRogBonus = outpostStats?.rogBonuses?.find((bonus) => bonus?.selected);
-  const { marbleDropChanceEffective, marblesDropped, marbleEarlyBoost, marbleShelfBought } = royalGuardian?.guardian ?? {};
+  const { marbleDropChanceEffective, marbleBaseChance, marbleBonuses, marblesDropped, marbleEarlyBoost, marbleShelfBought } = royalGuardian?.guardian ?? {};
   const marbleShelfName = cleanUnderscore(armory?.upgrades?.find(({ index }) => index === 41)?.name ?? 'Royal Marble shelf');
   // Levels ahead and the Daily Shopping Spree price the Armory tab: in the page's gear, under the tab's name
   const { gear: costSettings, ...costing } = useMasterclassCostControls(state?.account, 'royal-armory', 'Armory');
-  // The chance by world is a list, so a breakdown (Info board step 5), headed with the tile's own World 1 chance
+  // The chance by world is a list, so a breakdown (Info board step 5), headed with the tile's own World 1 chance. Every
+  // world shares the same bonuses: only the base chance differs
   const marbleBreakdown = marbleDropChanceEffective?.length ? createBreakdown('Marble chance', marbleText(marbleDropChanceEffective[0]), [
     ...flatLines(marbleDropChanceEffective.map((chance, world) => ({ name: `World ${world + 1}`, value: chance, formatted: marbleText(chance) }))),
     // The early-marble boost: 99x on the first marble, 1 less per marble found, used up at the 99th
@@ -58,7 +59,9 @@ const RoyalArmory = () => {
       formatted: marbleEarlyBoost > 1
         ? `${formatNum(marbleEarlyBoost)}x (${formatNum(marblesDropped ?? 0)} found)`
         : `Used up (${formatNum(marblesDropped ?? 0)} found)`
-    })
+    }),
+    marbleBonuses,
+    listGroup('Base chance', flatLines(marbleBaseChance.map((chance, world) => ({ name: `World ${world + 1}`, value: chance, formatted: marbleText(chance) }))))
   ], { combine: 'list' }) : null;
   // A tile the failed section feeds shows no number
   const shown = (value) => (sectionFailed ? '-' : value);
