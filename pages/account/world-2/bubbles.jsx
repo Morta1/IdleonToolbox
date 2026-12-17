@@ -41,6 +41,7 @@ import PageSettings, { usePageSettings } from '@components/common/PageSettings';
 import StatusText from '@components/common/StatusText';
 import Toolbar from '@components/common/Toolbar';
 import DataTable from '@components/common/DataTable';
+import { sortRows } from '@components/common/DataTable/layout';
 import GameIcon from '@components/common/GameIcon';
 import useToolbarState from '@hooks/useToolbarState';
 import usePageTop from '@hooks/usePageTop';
@@ -344,22 +345,36 @@ const bubbleNote = (row, { account, discounts, prismaText, prismaMulti, effThres
   </Stack>;
 };
 
-// The table view: one row per bubble, banded by cauldron
+// A bubble not found yet has nothing to level, so a sort leaves it last whichever way it runs
+const ifFound = (value) => (row) => (row.level > 0 ? value(row) : null);
+const targetOf = (row) => (Number.isFinite(row.target) ? row.target : null);
+
+// The table view: one row per bubble, banded by cauldron until a heading sorts them all as one list. Bonus doesn't sort:
+// it mixes percents, multipliers and flat amounts
 const bubbleColumns = (withTargets) => [
   {
     key: 'name',
     label: 'Bubble',
     icon: (row) => <GameIcon src={`data/${row.rawName}.png`} frame={prismaGlow(row)} size={24} alt={''}/>,
-    value: (row) => row.name
+    value: (row) => row.name,
+    sortable: withTargets
   },
-  { key: 'level', label: 'Level', kind: 'amount', value: (row) => row.level },
+  {
+    key: 'level', label: 'Level', kind: 'amount', value: (row) => row.level,
+    sortable: withTargets, sortValue: ifFound((row) => row.level)
+  },
   withTargets ? {
     key: 'target',
     label: 'Target',
     kind: 'amount',
-    value: (row) => (Number.isFinite(row.target) ? row.target : null)
+    value: targetOf,
+    sortable: true,
+    sortValue: ifFound(targetOf)
   } : null,
-  { key: 'efficiency', label: 'Efficiency', kind: 'pct', value: (row) => row.efficiency },
+  {
+    key: 'efficiency', label: 'Efficiency', kind: 'pct', value: (row) => row.efficiency,
+    sortable: withTargets, sortValue: ifFound((row) => row.efficiency)
+  },
   { key: 'bonus', label: 'Bonus', kind: 'exact', value: (row) => (row.placeholder ? null : Number(row.bonusText.replace(/,/g, ''))) }
 ].filter(Boolean);
 
@@ -375,6 +390,7 @@ const Bubbles = () => {
     setSettings({ ...stored, dimLevel: stored.dimPastLevel ? Number(stored.levelThreshold ?? 100) : null });
   }, []);
   const [view, setView, resetView] = useToolbarState('bubbles', BUBBLES_TOOLBAR);
+  const [tableSort, setTableSort] = useState(null);
   const [toolbarBottom, setToolbarBottom] = useState(null);
   const pageTop = usePageTop();
   const failedIn = (sections) => sections.find((section) => isSectionFailed(account, section));
@@ -434,6 +450,8 @@ const Bubbles = () => {
   });
   const totalBubbles = cauldrons.reduce((sum, { total }) => sum + total, 0);
   const shownBubbles = cauldrons.reduce((sum, { shown }) => sum + shown.length, 0);
+  const columns = bubbleColumns(!alchemyFailed);
+  const pastThreshold = (row) => row.pastThreshold;
   const noteContext = {
     dollarFills: hasBubbles ? getBubbleDollarFills(account, state?.characters) : null,
     account, discounts, prismaText: prismaFailed ? null : prismaText, prismaMulti: prismaMulti?.value ?? 1, effThreshold
@@ -512,12 +530,18 @@ const Bubbles = () => {
         {view?.view === 'table'
           // Nothing found draws no table, not a header over nothing
           ? shownBubbles ? <DataTable
-            columns={bubbleColumns(!alchemyFailed)}
-            bands={cauldrons.filter(({ shown }) => shown.length)
-              .map(({ name, displayName, shown }) => ({ key: name, label: displayName, rows: shown }))}
+            columns={columns}
+            {...(tableSort
+              ? { rows: sortRows(cauldrons.flatMap(({ shown }) => shown), columns, tableSort, pastThreshold) }
+              : {
+                bands: cauldrons.filter(({ shown }) => shown.length)
+                  .map(({ name, displayName, shown }) => ({ key: name, label: displayName, rows: shown }))
+              })}
+            sort={tableSort}
+            onSortChange={setTableSort}
             rowKey={'rawName'}
             rowLabel={(row) => row.name}
-            muted={(row) => row.pastThreshold}
+            muted={pastThreshold}
             surface={'card'}
             stickyTop={toolbarBottom ?? pageTop}
           /> : null

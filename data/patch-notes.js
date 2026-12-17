@@ -18,7 +18,8 @@ export const patchNotes = [
       'Royal Armory: collection rate and marble chance now show the bonuses behind them',
       'Dashboard: the Familiar upgrade alert now shows only when you have the essence for the next level',
       'Refinery: the Max safe rank breakdown now lists the next ranks and what each one needs from the salt above or your printer',
-      'Goals: Death Note rank goals can target the kills each monster needs for its Celestial Skull'
+      'Goals: Death Note rank goals can target the kills each monster needs for its Celestial Skull',
+      'Bubbles: the table can be sorted by name, level, target and efficiency'
     ],
     'fixes': [
       'Stamps: the list of next max levels no longer overstates coin costs or stops at three',
