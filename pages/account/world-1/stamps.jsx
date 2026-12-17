@@ -328,7 +328,7 @@ const Stamps = () => {
         <PageSettings.Toggle name={'showGained'} label={'Show levels gained'}
                              help={'Each stamp that levelled since your snapshot shows how many levels.'}/>
         <PageSettings.Toggle name={'showMaterial'} label={'Show material under each stamp'}
-                             help={'A stamp at its max level shows the material that raises it: what you own over what it needs.'}/>
+                             help={'A stamp at its max level shows the material that upgrades it: what you own over what it needs.'}/>
       </PageSettings>}
       <PageSummary>
         <StatTile label={'Gilded stamps'} icon={'data/GildedStamp.png'} value={riftFailed ? '-' : formatNum(gildedStamps)}
@@ -533,24 +533,24 @@ const tableColumns = ({ sort, isPinned, togglePin, openStamp, openName, reducerU
     label: 'Reduction needed',
     sortable: true,
     sortValue: needOrder,
-    info: 'The least that fits the next raise into your best carry capacity. A percent is the stamp reducer. The gilded and reducer settings don\'t change it.',
+    info: 'The least that fits the next max level upgrade into your best carry capacity. A percent is the stamp reducer. The gilded and reducer settings don\'t change it.',
     render: ({ next }) => (next ? needText(next) : null)
   },
   {
     key: 'raises',
-    label: 'Max level raises',
+    label: 'Upgrades without gilded',
     numeric: true,
     sortable: true,
-    info: 'How many times in a row you can raise the max level without gilded stamps, by carry capacity alone. It doesn\'t check the materials or coins you own. Your reducer helps only the first: each raise sets it back to 0%.',
+    info: 'How many times in a row you can upgrade the max level without gilded stamps, by carry capacity alone. It doesn\'t check the materials or coins you own. Your reducer helps only the first: each upgrade sets it back to 0%.',
     value: ({ counts }) => counts.plain,
     render: ({ counts }) => formatNum(counts.plain)
   },
   {
     key: 'gilded',
-    label: 'Raises with gilded',
+    label: 'Upgrades with gilded',
     numeric: true,
     sortable: true,
-    info: `The same, with a gilded stamp on every raise, even if you own fewer.${gildedStamps == null ? '' : ` You have ${formatNum(gildedStamps)}.`}`,
+    info: `The same, with a gilded stamp on every upgrade, even if you own fewer.${gildedStamps == null ? '' : ` You have ${formatNum(gildedStamps)}.`}`,
     value: ({ counts }) => counts.gilded,
     render: ({ counts }) => formatNum(counts.gilded)
   }
@@ -611,7 +611,7 @@ const stampNote = (stamp, { keepGreenstacks, reducerUnknown }) => {
     </Box>
     <Typography variant={'body2'} component={'div'}>{`+${cleanUnderscore((effect ?? '').replace('+{', gameBonusText(bonus)))}`}</Typography>
     {type ? <StatusText status={STATE_TONES[type] ?? 'problem'} wrap>{STATE_LABELS[type]}</StatusText> : null}
-    {level > 0 && !(atMax && reducerUnknown) ? <ItemCard.Section label={atMax ? 'Raise the max level' : 'Next level'}>
+    {level > 0 && !(atMax && reducerUnknown) ? <ItemCard.Section label={atMax ? 'Upgrade the max level' : 'Next level'}>
       {atMax
         ? <ItemCard.Cost icon={`data/${itemReq?.rawName}.png`} iconAlt={cleanUnderscore(itemReq?.name ?? '')}
                          need={materialCost} have={owned}/>
@@ -691,7 +691,7 @@ const stampDetails = (stamp, { keepGreenstacks, reducer, reducerUnknown, exalted
       {unobtainableStamps[displayName] ? <StatusText status={'locked'}>Unobtainable</StatusText> : null}
       {type ? <StatusText status={STATE_TONES[type] ?? 'problem'} wrap>{STATE_LABELS[type]}</StatusText> : null}
     </Stack>
-    {level > 0 ? <ItemCard.Section label={atMax ? 'Raise the max level' : 'Next level'}>
+    {level > 0 ? <ItemCard.Section label={atMax ? 'Upgrade the max level' : 'Next level'}>
       {costUnknown ? '-' : atMax
         ? <ItemCard.Cost icon={`data/${itemReq?.rawName}.png`} iconAlt={cleanUnderscore(itemReq?.name ?? '')}
                          need={materialCost} have={owned}/>
@@ -706,7 +706,7 @@ const stampDetails = (stamp, { keepGreenstacks, reducer, reducerUnknown, exalted
     {raises.length ? <ItemCard.Section label={'Next max levels'}>
       <NextRaises raises={raises.slice(0, RAISES_SHOWN)}/>
       <Typography variant={'caption'} color={'text.secondary'} component={'div'}>
-        Each cost is for that raise alone, with a gilded stamp and no reducer. Coins cover the levels up to the new max. Each raise uses one gilded stamp and sets your reducer back to 0%.
+        Each cost is for that upgrade alone, with a gilded stamp and no reducer. Coins cover the levels up to the new max. Each upgrade uses one gilded stamp and sets your reducer back to 0%.
       </Typography>
     </ItemCard.Section> : null}
     {level > 0 ? <ItemCard.Section label={'Carry capacity'}>
