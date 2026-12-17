@@ -5,7 +5,7 @@ import { Box, Button, Divider, IconButton, Menu, MenuItem, Typography } from '@m
 import CardGrid from '@components/common/cards/CardGrid';
 import { IconDotsVertical, IconNote } from '@tabler/icons-react';
 import { editText, goalFace, valueColor } from './parts/format';
-import { COMPACT_BUTTON_SX, GoalBar, GoalIcon, GoalMark, GoalValueText, LINE_SX, GoalPin } from './parts/GoalVisuals';
+import { COMPACT_BUTTON_SX, GoalBar, GoalIcon, GoalMark, GoalMaterials, GoalValueText, LINE_SX, GoalPin } from './parts/GoalVisuals';
 import { displayTitle, goalActions } from './parts/actions';
 import GoalEntriesDialog from './GoalEntriesDialog';
 import { isUnresolved } from '@utility/goals/resolve';
@@ -130,6 +130,8 @@ const GoalTile = ({ view, onEdit, onRemove, onTogglePin, source = 'dashboard' })
             {view.note}
           </Typography>
         ) : null}
+        {/* an all goal lists them in its Next up dialog */}
+        {view.kind === 'all' ? null : <GoalMaterials materials={view.materials} sx={{ px: 2, py: 0.5 }}/>}
         {/* the note above is text, so focus starts on the first action */}
         {editable.map((part, index) => (
           <MenuItem key={part.id} autoFocus={index === 0} onClick={() => fromMenu((anchor) => onEdit?.(part, anchor))}>

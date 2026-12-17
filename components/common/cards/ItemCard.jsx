@@ -215,7 +215,7 @@ const Section = ({ label, children }) => <Stack gap={1} sx={{ pt: 1, borderTop: 
 // a currency with its own notation (Gaming bits). icon as a function of the amount is a tiered currency's (bits: the
 // notation divides by 1e18 per tier), so each amount carries its own tier's sprite. needBelow keeps "need X more" on a
 // line of its own, so only the amounts set the width a narrow column has to leave the cost.
-const Cost = ({ icon, iconAlt = '', need, have, game = 'Big', format, needBelow }) => {
+const Cost = ({ icon, iconAlt = '', need, have, game = 'Big', format, needBelow, hideMissing }) => {
   const known = typeof have === 'number';
   const short = known && have < need;
   const perAmount = typeof icon === 'function';
@@ -239,7 +239,8 @@ const Cost = ({ icon, iconAlt = '', need, have, game = 'Big', format, needBelow 
     </Typography>
   </>;
   // Under one whole unit of gap there's no amount to name: "need 0 more" on Spelunking's first upgrade, which costs 0.18
-  const needLine = short && need - have >= 1 ? <Typography variant={'body2'} component={'span'} color={'text.secondary'}>
+  // hideMissing: a list of costs, where the line would wrap under some rows and not others
+  const needLine = !hideMissing && short && need - have >= 1 ? <Typography variant={'body2'} component={'span'} color={'text.secondary'}>
     need {amount(need - have)} more
   </Typography> : null;
   return needBelow

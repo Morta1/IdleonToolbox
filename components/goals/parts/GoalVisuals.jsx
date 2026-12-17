@@ -5,6 +5,8 @@ import { IconCheck, IconCircle, IconPin, IconPinFilled } from '@tabler/icons-rea
 import { getCoinsArray } from '@utility/helpers';
 import CoinDisplay from '@components/common/CoinDisplay';
 import GameIcon from '@components/common/GameIcon';
+import ItemCard from '@components/common/cards/ItemCard';
+import Num from '@components/common/Num';
 import { swatchColor } from '@utility/goals/icons';
 import { canBuy, CAN_BUY_NOW, costAmount, costFaceText, costText, goalFace, goalTitle, REACHED, valueColor } from './format';
 
@@ -153,6 +155,29 @@ export const CostValue = ({ cost, full = false }) => {
     </>
   );
 };
+
+// What a goal still takes, a line per material: its name and owned / needed
+export const GoalMaterials = ({ materials, sx }) => (materials ? (
+  <Stack gap={0.5} data-goal-materials sx={sx}>
+    <Typography variant="groupLabel" component="h3" color="text.secondary">{materials.label}</Typography>
+    {materials.list.map(({ key, name, icon, have, need }) => (
+      <ItemCard.Cost key={key} hideMissing have={have} need={need} game={materials.game} icon={(
+        <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, minWidth: 152 }}>
+          <GameIcon src={`${icon}.png`} size={24} alt=""/>
+          <Typography variant="body2" component="span">{name}</Typography>
+        </Box>
+      )}/>
+    ))}
+  </Stack>
+) : null);
+
+// One entry's materials after its amount: " · 240 [marble]"
+export const EntryMaterials = ({ materials }) => (materials ? materials.list.map(({ key, name, icon, need }) => (
+  <Box key={key} component="span" sx={{ whiteSpace: 'nowrap' }}>
+    {' · '}<Num value={need} game={materials.game} whole/>{' '}
+    <GameIcon src={`${icon}.png`} size={16} alt={name}/>
+  </Box>
+)) : null);
 
 // The value slot's text, with the price drawn in its currency
 export const GoalValueText = ({ face }) => (face.cost ? <CostValue cost={face.cost}/> : face.value);

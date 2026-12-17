@@ -5,6 +5,15 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.32',
+    'gameVer': '2.3.562',
+    'date': '18/12/2026',
+    'features': [
+      'Goals: Statue flair goals now show how many of each marble you own and need to reach the target level'
+    ],
+    'fixes': []
+  },
+  {
     'ver': '4.0.31',
     'gameVer': '2.3.562',
     'date': '17/12/2026',

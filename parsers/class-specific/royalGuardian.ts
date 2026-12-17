@@ -1827,6 +1827,13 @@ export const isOutpostMapPurified = (account: Account, mapIndex: number): boolea
 // game: "SF_costo"
 const getStatueFlairCost = (index: number, level: number): number => 10 * (index + 1) * Math.pow(5, level);
 
+// The marbles one statue takes from a flair level up to a higher one
+export const getStatueFlairCostTo = (index: number, level: number, target: number): number => {
+  let total = 0;
+  for (let tier = level; tier < target; tier++) total += getStatueFlairCost(index, tier);
+  return total;
+};
+
 // Sums SF_costo per marble type over the statues still below each flair level.
 export const getStatueFlairMarbleTotals = (statues: StatueFlair[], getOwned: (costItem: string) => number = () => 0,
                                            levelCap: number = STATUE_FLAIR_LEVEL_CAP): StatueFlairMarbleTotal[] => {
@@ -1843,11 +1850,7 @@ export const getStatueFlairMarbleTotals = (statues: StatueFlair[], getOwned: (co
       tiers: Array(levelCap).fill(0)
     };
     if (level < maxLevel) row.statuesLeft++;
-    let cumulative = 0;
-    for (let tier = level; tier < levelCap; tier++) {
-      cumulative += getStatueFlairCost(index, tier);
-      row.tiers[tier] += cumulative;
-    }
+    for (let tier = level; tier < levelCap; tier++) row.tiers[tier] += getStatueFlairCostTo(index, level, tier + 1);
     byShard.set(shardIndex, row);
   }
   return [...byShard.values()].sort((a, b) => a.shardIndex - b.shardIndex);

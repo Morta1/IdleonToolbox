@@ -4,7 +4,7 @@ import { useRouter } from 'next/router';
 import { Box, Button, ButtonBase, Stack, Typography } from '@mui/material';
 import { IconChevronDown, IconNote } from '@tabler/icons-react';
 import { editText, goalFace, goalText, maxIsGoal, valueColor } from './parts/format';
-import { COMPACT_BUTTON_SX, CostValue, FOCUS_SX, GOAL_LIST_WIDTH, GoalBar, GoalIcon, GoalMark, GoalValueText, LINE_SX as ONE_LINE_SX, GoalPin, WRAP_ON_PHONE_SX } from './parts/GoalVisuals';
+import { COMPACT_BUTTON_SX, CostValue, FOCUS_SX, GOAL_LIST_WIDTH, GoalBar, GoalIcon, GoalMark, GoalMaterials, GoalValueText, LINE_SX as ONE_LINE_SX, GoalPin, WRAP_ON_PHONE_SX } from './parts/GoalVisuals';
 import { displayTitle, goalActions } from './parts/actions';
 import GoalEntries from './GoalEntries';
 import { isUnresolved } from '@utility/goals/resolve';
@@ -142,6 +142,7 @@ const RowDetails = ({ view, face, id, source, onEdit, onRemove }) => {
           <CostValue cost={face.cost} full/>
         </Typography>
       ) : null}
+      <GoalMaterials materials={view.materials}/>
       {view.note ? (
         <Typography data-goal-note variant="body2" sx={{ display: 'flex', gap: 0.5, alignItems: 'flex-start' }}>
           <Box component="span" sx={{ display: 'inline-flex', color: 'text.secondary', mt: 0.25 }}>

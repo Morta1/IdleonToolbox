@@ -138,6 +138,11 @@ describe('entry goals', () => {
     expect(targetText(view)).toBe(formatNumber(row.maxLevel));
     const all = resolveGoal(createGoal({ kind: 'all', system: 'statueFlair', metric: 'level', target: 'max' }), ctx);
     expect(targetText(all)).toBe('Max');
+    // the marbles of an all goal are the page's Marbles table column for that level
+    const { statues, marbleTotals } = parsed.account.royalGuardian.statueFlair;
+    const tier = statues[0].maxLevel - 1;
+    expect(all.materials.list.map(({ key, need, have }) => [key, need, have]))
+      .toEqual(marbleTotals.filter(({ tiers }) => tiers[tier] > 0).map(({ costItem, tiers, owned }) => [costItem, tiers[tier], owned]));
   });
 });
 

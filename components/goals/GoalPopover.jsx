@@ -16,6 +16,7 @@ import TargetInput from './parts/TargetInput';
 import QuickSteps from './parts/QuickSteps';
 import TierSelect from './parts/TierSelect';
 import Preview from './parts/Preview';
+import { GoalMaterials } from './parts/GoalVisuals';
 import CharacterPicker from './parts/CharacterPicker';
 import NoteInput from './parts/NoteInput';
 import { amountWithUnit, formatNumber, formatPercent } from './parts/format';
@@ -286,6 +287,7 @@ const GoalForm = ({ open, systems, initial, source, onClose, onSaved, entryOnly 
       ) : null}
       {steps.length ? <QuickSteps steps={steps} onPick={setTarget}/> : null}
       {preview ? <Preview view={preview}/> : null}
+      <GoalMaterials materials={resolved?.materials}/>
       <NoteInput value={note} onChange={setNote}/>
       {shownError ? <Notice tone={'error'} action={false}>{shownError}</Notice> : null}
     </Stack>

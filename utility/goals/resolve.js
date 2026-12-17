@@ -100,6 +100,25 @@ const tierAmountOf = (goal, metric, row, ctx, targetValue) => {
   return { have, need, ...(metric.tierAmount.unit ? { unit: metric.tierAmount.unit } : {}) };
 };
 
+// What a row still takes to reach the target, one line per material; null once there or with nothing to price
+const materialsOf = (goal, metric, row, ctx, targetValue, reached) => {
+  if (!metric.materials || reached || goal.watch || goal.op === '<=') return null;
+  const list = metric.materials.list(row, targetValue, ctx).filter(({ need }) => Number.isFinite(need) && need > 0);
+  return list.length ? { label: metric.materials.label, game: metric.materials.game, list } : null;
+};
+
+// Entries paid in the same material share what is owned of it, so only their needs add up
+const sumMaterials = (entries) => {
+  const priced = entries.filter(({ materials }) => materials);
+  if (!priced.length) return null;
+  const byKey = new Map();
+  for (const item of priced.flatMap(({ materials }) => materials.list)) {
+    byKey.set(item.key, { ...item, need: item.need + (byKey.get(item.key)?.need ?? 0) });
+  }
+  const list = [...byKey.values()].sort((a, b) => String(a.key).localeCompare(String(b.key), undefined, { numeric: true }));
+  return { ...priced[0].materials, list };
+};
+
 // Compares one row with the goal. null = the comparison is impossible (no percent / no max / bad value).
 const evaluateRow = (goal, descriptor, metric, row, ctx) => {
   const max = metric.max?.(row, ctx) ?? null;
@@ -110,6 +129,7 @@ const evaluateRow = (goal, descriptor, metric, row, ctx) => {
   const reached = goal.op === '<=' ? value <= targetValue : value >= targetValue;
   const cost = costOf(metric, row, ctx);
   const tierAmount = tierAmountOf(goal, metric, row, ctx, targetValue);
+  const materials = materialsOf(goal, metric, row, ctx, targetValue, reached);
   // A percent goal keeps the plain amount too ("Lv 1,234"), so entries the same percent apart still read apart
   const amount = goal.unit === 'percentOfMax' ? metric.value(row, ctx) : null;
   // and the level its target percent needs ("Lv 1,234 of 2,000"), on metrics that can work it out
@@ -135,6 +155,7 @@ const evaluateRow = (goal, descriptor, metric, row, ctx) => {
     ...(Number.isFinite(amount) ? { amount } : {}),
     ...(Number.isFinite(amountTarget) ? { amountTarget } : {}),
     ...(tierAmount ? { tierAmount } : {}),
+    ...(materials ? { materials } : {}),
     ...(metric.tiers ? { valueTierName: metric.tiers[value] } : {})
   };
 };
@@ -147,6 +168,7 @@ const summarize = (goal, entries, rowCount) => {
     .map(({ reached, ...entry }) => entry);
   const total = entries.length;
   const met = total - short.length;
+  const materials = sumMaterials(short);
   let status = 'ok';
   // Rows there but none measurable: the target no longer applies to them
   if (total === 0) status = rowCount ? 'invalid' : 'missing';
@@ -160,7 +182,8 @@ const summarize = (goal, entries, rowCount) => {
     short,
     // Entries not started yet are no nearer than any other, so they are left out
     closest: short.filter(({ progress }) => progress > 0),
-    shortCount: short.length
+    shortCount: short.length,
+    ...(materials ? { materials } : {})
   };
 };
 

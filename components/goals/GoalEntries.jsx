@@ -7,7 +7,7 @@ import { getDescriptor } from '@utility/goals/registry';
 import { isAllChars } from '@utility/goals/store';
 import { entryProgressText } from './parts/format';
 import { entryWikiOpener } from './parts/actions';
-import { CostValue, GoalBar, GoalIcon, WRAP_ON_PHONE_SX } from './parts/GoalVisuals';
+import { CostValue, EntryMaterials, GoalBar, GoalIcon, WRAP_ON_PHONE_SX } from './parts/GoalVisuals';
 
 const GoalPopover = dynamic(() => import('@components/goals/GoalPopover'), { ssr: false });
 
@@ -76,6 +76,7 @@ const GoalEntries = ({ view, source = 'dashboard', maxHeight = 320 }) => {
                         sx={{ flexShrink: 0, minWidth: 88, maxWidth: { xs: '50%', sm: 'none' }, textAlign: 'right',
                           whiteSpace: { xs: 'normal', sm: 'nowrap' }, overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {entry.cost ? <CostValue cost={entry.cost}/> : entryProgressText(view, entry)}
+              <EntryMaterials materials={entry.materials}/>
             </Typography>
             {/* a character of an all characters all goal has no single entry to give a goal */}
             {descriptor?.allOnly || entry.counts ? null : (

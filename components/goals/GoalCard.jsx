@@ -2,7 +2,7 @@ import React from 'react';
 import { Button, IconButton, Stack, Typography } from '@mui/material';
 import { IconArrowLeft } from '@tabler/icons-react';
 import { cardLabel, editText, goalName } from './parts/format';
-import { GoalIcon, GoalProgress, GoalStatus } from './parts/GoalVisuals';
+import { GoalIcon, GoalMaterials, GoalProgress, GoalStatus } from './parts/GoalVisuals';
 import { goalActions } from './parts/actions';
 
 const GoalCard = ({ view, onBack, onEdit, onRemove }) => {
@@ -24,6 +24,7 @@ const GoalCard = ({ view, onBack, onEdit, onRemove }) => {
         <GoalStatus view={view}/>
         {!missing && view.progress != null ? <GoalProgress view={view}/> : null}
       </Stack>
+      <GoalMaterials materials={view.materials}/>
       <Stack direction="row" gap={1} justifyContent="flex-end" flexWrap="wrap">
         {!missing ? editable.map((part) => (
           <Button key={part.id} size="small" onClick={() => onEdit(part)}>
