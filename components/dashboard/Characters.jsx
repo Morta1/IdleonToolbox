@@ -165,8 +165,9 @@ const Characters = ({ characters = [], account, lastUpdated, trackers, hideAlert
         <Alert target={'cards.passiveCards'} title={`${name} has a passive card equipped`}
                iconPath={`etc/PassiveCard`}/> : null}
       {trackers?.food && alerts?.food?.offRule ?
-        <Alert target={'food.foodRules'} title={`${name} has food it shouldn't: ${alerts.food.offRule.map(({ name: food }) => cleanUnderscore(food)).join(', ')}`}
-               iconPath={`data/${alerts.food.offRule[0].rawName}`}/> : null}
+        alerts.food.offRule.map(({ name: food, rawName }, index) => <Alert target={'food.foodRules'} key={`food-${rawName}-${index}`}
+          title={`${name} has food it shouldn't: ${cleanUnderscore(food)}`}
+          iconPath={`data/${rawName}`}/>) : null}
       {trackers?.obols && alerts?.obols?.missingObols?.length > 0 ?
         <Alert target={'obols.missingObols'} title={`${name} has ${counted(alerts?.obols?.missingObols?.length, 'empty obol slot')}`}
                iconPath={'data/ObolLocked1'}/> : null}
