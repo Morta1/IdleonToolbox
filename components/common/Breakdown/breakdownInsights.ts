@@ -40,20 +40,22 @@ export const computeShares = (tree: BreakdownNode[], rootCombine: BreakdownCombi
     children.forEach((child, index) => assign(child, budget * weights[index] / scale));
     return true;
   };
-  const splitByFactor = (factors: BreakdownNode[], budget: number) =>
-    split(factors, factors.map((child) => Math.log(evaluateBreakdownNode(child))), budget);
+  // Over the multipliers, or handed to the one amount group when no multiplier takes any of it
+  const splitByFactor = (nodes: BreakdownNode[], budget: number) => {
+    const factors = nodes.filter(isFactor);
+    if (split(factors, factors.map((child) => Math.log(evaluateBreakdownNode(child))), budget)) return;
+    const amounts = nodes.filter((child) => isBreakdownGroup(child) && !factors.includes(child));
+    if (amounts.length === 1) assign(amounts[0], budget);
+  };
   const assign = (node: BreakdownNode, budget: number) => {
     if (!Number.isFinite(budget)) return;
     shares.set(node, budget);
     if (!isBreakdownGroup(node)) return;
     const children = operandsOf(node);
     if (node.combine === 'product') {
-      const factors = children.filter(isFactor);
-      if (splitByFactor(factors, budget)) return;
-      const amounts = children.filter((child) => isBreakdownGroup(child) && !factors.includes(child));
-      if (amounts.length === 1) assign(amounts[0], budget);
+      splitByFactor(children, budget);
     } else if (node.combine === 'divide') {
-      splitByFactor(children.slice(1).filter(isFactor), budget);
+      splitByFactor(children.slice(1), budget);
     } else if (node.combine === 'additive') {
       split(children, children.map(additivePoints), budget);
     } else if (node.combine === 'sum') {
