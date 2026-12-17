@@ -10,7 +10,7 @@ import { prefix } from '@utility/helpers';
 import GameIcon from '@components/common/GameIcon';
 import { optionExtras } from '@utility/dashboard/settingsModel';
 import NumberField from '@components/common/NumberField';
-import { Help, OptionNumberField, optionNumber, Picker, ToggleChips } from './OptionRow';
+import { Help, OptionNumberField, optionNumber, Picker } from './OptionRow';
 import LetterBadge from './LetterBadge';
 import AppDialog from '@components/common/Overlays/AppDialog';
 
@@ -65,8 +65,8 @@ const Dependents = ({ quickEdit, onAction }) => quickEdit.dependents.map((depend
 });
 
 const Folded = ({ quickEdit, onAction, disabled }) => quickEdit.folded.map((folded) => <Box key={folded.name}>
-  <Typography variant="body2" color="text.secondary" sx={{ mb: 0.75 }}>{folded.label}</Typography>
-  {folded.type === 'array' ? <ToggleChips option={folded} tracker={quickEdit.tracker} onAction={onAction} disabled={disabled}/> : null}
+  {folded.props?.type === 'select' ? null : <Typography variant="body2" color="text.secondary" sx={{ mb: 0.75 }}>{folded.label}</Typography>}
+  {folded.type === 'array' ? <Picker option={folded} tracker={quickEdit.tracker} onAction={onAction} disabled={disabled}/> : null}
   {folded.type === 'input' ? <OptionNumberField option={folded} tracker={quickEdit.tracker} onAction={onAction} disabled={disabled}/> : null}
 </Box>);
 

@@ -6,6 +6,7 @@ import { MINE_CURRENCY_UPGRADE_INDICES } from '@parsers/world-7/minehead';
 import { ORBLET_UPGRADE_KEYS } from '@parsers/class-specific/royalGuardian';
 import { ATOM_KEYS } from '@parsers/world-3/atomCollider';
 import { bellOptions } from '@utility/migrations';
+import { getOreMuncherUpgradeIcons } from '@parsers/world-1/oreMunchers';
 
 export const baseTrackers = {
   version: 82,
@@ -132,7 +133,13 @@ export const baseTrackers = {
       },
       oreMunchers: {
         checked: true,
-        options: [{ name: 'affordableUpgrades', checked: true }]
+        options: [
+          { name: 'affordableUpgrades', checked: true },
+          {
+            name: 'upgrades', type: 'array', checked: true,
+            props: { value: Object.fromEntries(Object.keys(getOreMuncherUpgradeIcons()).map((name) => [name, true])), type: 'select' }
+          }
+        ]
       },
       resourceFund: {
         checked: true,

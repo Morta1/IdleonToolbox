@@ -1,3 +1,5 @@
+import { getOreMuncherUpgradeIcons } from '@parsers/world-1/oreMunchers';
+
 // Alert data keys that differ from the option controlling them. resolveSettingsTarget reads the
 // key off the alert, so without this the settings link lands on the tracker, not the option.
 export const alertAliases = {
@@ -201,7 +203,8 @@ export const alertMeta = {
     icon: 'afk_targets/Ore_Muncher',
     page: { pathname: '/account/world-1/ore-munchers', label: 'Ore Munchers' },
     options: {
-      affordableUpgrades: { label: 'Muncher upgrades affordable', help: 'Alerts when your storage has the ore for an unlocked upgrade.' }
+      affordableUpgrades: { label: 'Muncher upgrades affordable', help: 'Alerts when your storage has the ore for an unlocked upgrade.' },
+      upgrades: { label: 'Upgrades to skip', foldInto: 'affordableUpgrades', itemIcons: getOreMuncherUpgradeIcons() }
     }
   },
   'account.World 1.resourceFund': {

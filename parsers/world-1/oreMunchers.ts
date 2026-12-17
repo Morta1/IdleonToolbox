@@ -44,6 +44,13 @@ const getExpRequired = (rank: number) => Math.pow(rank, 2) + (5 * Math.pow(1.12,
 // game: "CostType"
 const getOreIndex = (muncher: number, upgrade: number) => Math.round(2 * muncher + 1 + Math.floor(upgrade / 3));
 
+// The upgrades that give a bonus, each with the icon of the ore it costs: the dashboard alert's skip list
+export const getOreMuncherUpgradeIcons = (): Record<string, string> => Object.fromEntries((oreMunchersData as any[])
+  .flatMap((upgrades, muncher) => upgrades
+    .map((upgrade: any, index: number) => [upgrade, `data/Ore${getOreIndex(muncher, index)}`])
+    .filter(([upgrade]: any) => upgrade?.bonus > 0)
+    .map(([upgrade, icon]: any) => [upgrade.name, icon])));
+
 // game: "TotalCostRedux"
 const getFeedCostMulti = (account: any, rank: number) => {
   const perRank = 1 + getOreMuncherBonus(account, 1, 1);

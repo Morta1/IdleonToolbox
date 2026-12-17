@@ -9,7 +9,8 @@ export const patchNotes = [
     'gameVer': '2.3.562',
     'date': '18/12/2026',
     'features': [
-      'Goals: Statue flair goals now show how many of each marble you own and need to reach the target level'
+      'Goals: Statue flair goals now show how many of each marble you own and need to reach the target level',
+      'Dashboard: the Ore Munchers alert lets you pick upgrades to skip, and each line names its muncher'
     ],
     'fixes': [
       'Farming: a plot growing the last crop of its seed shows 0% crop evo, it used to show 100%'

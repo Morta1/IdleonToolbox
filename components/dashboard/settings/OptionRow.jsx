@@ -214,9 +214,24 @@ export const RulesPicker = ({ option, tracker, onAction, disabled }) => {
   </Stack>;
 };
 
+// A long list where most items stay on: a dropdown of the ones turned off, empty by default.
+export const SelectPicker = ({ option, tracker, onAction, disabled }) => {
+  const entries = Object.entries(option.props.value ?? {});
+  const off = entries.filter(([, on]) => !on).map(([key]) => key);
+  return <Box sx={{ maxWidth: 520 }}>
+    <RuleField label={option.label} disabled={disabled} value={off} options={entries.map(([key]) => key)} getLabel={cleanUnderscore}
+               icon={option.itemIcons ? (key) => option.itemIcons[key] ? <GameIcon src={`${option.itemIcons[key]}.png`} size={20} alt=""/> : null : null}
+               onChange={(next) => {
+                 const changed = [...next.filter((key) => !off.includes(key)), ...off.filter((key) => !next.includes(key))];
+                 changed.forEach((key) => onAction('togglePickerItem', tracker, option.name, key));
+               }}/>
+  </Box>;
+};
+
 export const Picker = ({ option, ...props }) => {
   if (option.props?.type === 'img') return <PickerTiles option={option} {...props}/>;
   if (option.props?.type === 'search') return <SearchPicker option={option} {...props}/>;
+  if (option.props?.type === 'select') return <SelectPicker option={option} {...props}/>;
   return <ToggleChips option={option} {...props}/>;
 };
 
@@ -279,8 +294,8 @@ const OptionRow = ({ option, tracker, foldedOptions = [], disabledReason = null,
       {option.type === 'input' && option.props?.perWorld
         ? <PerWorld option={option} tracker={tracker} onAction={onAction} disabled={!option.checked || disabled}/> : null}
       {foldedOptions.map((folded) => <Box key={folded.name} sx={{ mt: 1 }}>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>{folded.label}</Typography>
-        {folded.type === 'array' ? <ToggleChips option={folded} tracker={tracker} onAction={onAction} disabled={disabled}/> : null}
+        {folded.props?.type === 'select' ? null : <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>{folded.label}</Typography>}
+        {folded.type === 'array' ? <Picker option={folded} tracker={tracker} onAction={onAction} disabled={disabled}/> : null}
         {folded.type === 'input' ? <OptionNumberField option={folded} tracker={tracker} onAction={onAction} disabled={disabled}/> : null}
         {folded.type !== 'array' ? <Help text={folded.help}/> : null}
         <Help text={folded.type === 'array' ? folded.help : null}/>

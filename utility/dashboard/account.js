@@ -459,7 +459,7 @@ export const getWorld1Alerts = (account, fields, options, characters) => {
   }
   if (fields?.oreMunchers?.checked && options?.oreMunchers?.affordableUpgrades?.checked) {
     const affordableUpgrades = (account?.oreMunchers?.munchers ?? []).flatMap(({ name: muncher, upgrades }) => upgrades
-      .filter(({ affordable, hasBonus }) => affordable && hasBonus)
+      .filter(({ affordable, hasBonus, name }) => affordable && hasBonus && options?.oreMunchers?.upgrades?.props?.value?.[name] !== false)
       .map(({ name, ore, level }) => ({ muncher, name, ore, level })));
     if (affordableUpgrades.length > 0) alerts.oreMunchers = { affordableUpgrades };
   }

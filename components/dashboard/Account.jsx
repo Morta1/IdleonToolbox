@@ -249,7 +249,7 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
                        ariaLabel={`You can afford ${counted(alerts?.['World 1']?.oreMunchers?.affordableUpgrades?.length, 'Ore Muncher upgrade')}`}
                        title={<AlertList
                          headline={`You can afford ${counted(alerts?.['World 1']?.oreMunchers?.affordableUpgrades?.length, 'Ore Muncher upgrade')}`}
-                         entries={alerts?.['World 1']?.oreMunchers?.affordableUpgrades?.map(({ name }) => ({ key: name, text: cleanUnderscore(name) }))}/>}
+                         entries={alerts?.['World 1']?.oreMunchers?.affordableUpgrades?.map(({ muncher, name }) => ({ key: name, text: `${muncher}: ${cleanUnderscore(name)}` }))}/>}
                        iconPath={'afk_targets/Ore_Muncher'}/> : null}
               {alerts?.['World 1']?.resourceFund?.affordableUpgrades?.length > 0 ?
                 <Alert target={'World 1.resourceFund.affordableUpgrades'}
