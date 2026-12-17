@@ -14,7 +14,8 @@ export const patchNotes = [
     'fixes': [
       'Stamps: the list of next max levels no longer overstates coin costs or stops at three',
       'World 5 Gaming: the King Rat crown chance breakdown shows each bonus share of the total',
-      'Dashboard and Refinery: the page no longer freezes when the 3D Printer output is very high'
+      'Dashboard and Refinery: the page no longer freezes when the 3D Printer output is very high',
+      'Dashboard: the better tool alert skips tools that cannot be crafted yet, like the Brimstone ones, and says when a recipe or anvil tab is needed first'
     ]
   },
   {

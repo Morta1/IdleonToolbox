@@ -10571,6 +10571,7 @@ declare module '@website-data' {
       x3: number;
       x4: number;
     }[];
+  export const toolRecipes: Record<string, any>;
   export const totems: {
       monsterRawName: string;
       monsterName: string;

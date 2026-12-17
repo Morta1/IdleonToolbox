@@ -163,6 +163,7 @@ export const {
   territory,
   tesseract,
   tomeData,
+  toolRecipes,
   totems,
   tournyStuff,
   towers,

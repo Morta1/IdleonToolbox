@@ -88,6 +88,13 @@ const alertsMap = {
   classSpecific: classSpecificAlerts
 }
 
+const getToolLockNote = (lock) => {
+  if (lock?.anvilTab) return `: craft Anvil Tab ${lock.anvilTab} first`;
+  if (lock?.recipe === 'tasks') return ': unlock its recipe on the Task Board first';
+  if (lock?.recipe === 'drop') return ': its recipe is a monster drop';
+  return '';
+}
+
 const Characters = ({ characters = [], account, lastUpdated, trackers, hideAlertless, onHideAlertless }) => {
   const cards = characters?.map((character, characterIndex) => {
     const {
@@ -257,10 +264,11 @@ const Characters = ({ characters = [], account, lastUpdated, trackers, hideAlert
           iconPath={'data/Libz'}/> : null}
       {trackers?.tools?.checked && alerts?.tools?.length > 0 ? alerts?.tools?.map(({
                                                                                      rawName,
-                                                                                     displayName
+                                                                                     displayName,
+                                                                                     lock
                                                                                    }, index) => (
         <Alert target={'tools'} key={`${character?.name}-${rawName}-${index}`}
-               title={`${cleanUnderscore(character?.name)} can equip ${cleanUnderscore(pascalCase(displayName))}`}
+               title={`${cleanUnderscore(character?.name)} can equip ${cleanUnderscore(pascalCase(displayName))}${getToolLockNote(lock)}`}
                iconPath={`data/${rawName}`}/>
       )) : null}
       {trackers?.crystalCountdown && alerts?.crystalCountdown?.length > 0 ? alerts?.crystalCountdown?.map(({

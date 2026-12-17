@@ -259,7 +259,9 @@ export const crystalCooldownSkillsReady = (character, options) => {
     }, []);
   }
 }
-export const hasAvailableToolUpgrade = (character) => {
+// The best tool each skill level allows, with what it still needs (`lock`, getToolRecipeLocks). A tool the game has no way
+// to get yet is passed over for the next best one.
+export const hasAvailableToolUpgrade = (character, account) => {
   const rawTools = getAllTools();
   const charTools = character?.tools?.slice(0, 7);
   const skills = [
@@ -271,11 +273,11 @@ export const hasAvailableToolUpgrade = (character) => {
   return charTools?.reduce((alerts, tool, index) => {
     const skillLv = skills?.[index];
     const toolList = rawTools?.[index] || [];
-    const bestInSlot = Array.isArray(toolList)
-      ? toolList?.findLast(({ lvReqToEquip }) => skillLv >= lvReqToEquip)
-      : null;
-    if (bestInSlot && bestInSlot?.rawName !== tool?.rawName) {
-      alerts.push(bestInSlot)
+    const bestIndex = toolList.findLastIndex(({ rawName, lvReqToEquip }) => skillLv >= lvReqToEquip
+      && account?.toolRecipeLocks?.[rawName]?.recipe !== null);
+    if (bestIndex > toolList.findIndex(({ rawName }) => rawName === tool?.rawName)) {
+      const best = toolList[bestIndex];
+      alerts.push({ ...best, lock: account?.toolRecipeLocks?.[best.rawName] });
     }
     return alerts;
   }, []);

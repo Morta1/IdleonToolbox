@@ -1,5 +1,5 @@
-import { bonuses, items, itemsArray } from '@website-data';
-import { cleanUnderscore, titleCaseName } from '@utility/helpers';
+import { bonuses, items, itemsArray, taskUnlocks, toolRecipes } from '@website-data';
+import { cleanUnderscore, titleCaseName, tryToParse } from '@utility/helpers';
 import { getGalleryBonus, isGalleryActive } from './world-7/gallery';
 import { getHatRackBonus, isHatRackActive } from './world-3/hatRack';
 import { CAPE_SLOT, getCapeVineBonus, isCapeVineActive } from './world-4/capeVine';
@@ -329,6 +329,26 @@ export const getAllTools = () => {
   const dnaGuns = itemsArray?.filter(({ rawName }) => rawName?.match(/DNAgun[0-9]+/));
   return [pickaxes, hatchets, fishingRods, catchingNets, traps, skulls, dnaGuns]
 }
+
+// Tool recipes only a monster drop opens: the game's drop tables give DNAgun3, its own drop code DNAgun1 and DNAgun2
+const DROPPED_TOOL_RECIPES = ['DNAgun1', 'DNAgun2', 'DNAgun3'];
+
+// What keeps the account from crafting each tool, by raw name; a tool it can craft, or one with no recipe, has no entry.
+// `anvilTab` is the tab to craft first. `recipe` is where its locked recipe comes from, null when nothing in the game
+// opens it yet: new tools ship with their recipe locked for everyone.
+export const getToolRecipeLocks = (idleonData: IdleonData): Record<string, { anvilTab?: number, recipe?: 'tasks' | 'drop' | null }> => {
+  // -1 (or a slot the save predates, which the game fills with -1 on load) is a locked recipe
+  const recipeStatus = tryToParse(idleonData?.AnvilCraftStatus);
+  const anvilTabsOwned = Number(idleonData?.CYAnvilTabsOwned ?? 1);
+  const taskRecipes = new Set((taskUnlocks as any[])?.flat(2)?.map((unlock: any) => unlock?.rawName));
+  return Object.entries(toolRecipes as Record<string, number[]>).reduce((locks: any, [rawName, [tab, slot]]) => {
+    const locked = !((recipeStatus?.[tab]?.[slot] ?? -1) >= 0);
+    const recipe = taskRecipes.has(rawName) ? 'tasks' : DROPPED_TOOL_RECIPES.includes(rawName) ? 'drop' : null;
+    if (locked && !recipe) return { ...locks, [rawName]: { recipe } };
+    if (tab >= anvilTabsOwned) return { ...locks, [rawName]: { anvilTab: tab + 1 } };
+    return locked ? { ...locks, [rawName]: { recipe } } : locks;
+  }, {});
+};
 
 export const calcTrophiesFound = (looty: any) => {
   return looty?.lootyRaw?.reduce((sum: any, itemName: any) => sum + ((String(itemName || '')?.includes('Trophy'))

@@ -49414,6 +49414,316 @@
       "x4": null
     }
   ],
+  "toolRecipes": {
+    "EquipmentTools2": [
+      0,
+      8
+    ],
+    "EquipmentToolsHatchet3": [
+      0,
+      10
+    ],
+    "EquipmentTools3": [
+      0,
+      28
+    ],
+    "EquipmentToolsHatchet1": [
+      0,
+      30
+    ],
+    "FishingRod2": [
+      0,
+      72
+    ],
+    "CatchingNet2": [
+      0,
+      74
+    ],
+    "FishingRod3": [
+      0,
+      76
+    ],
+    "CatchingNet3": [
+      0,
+      78
+    ],
+    "TrapBoxSet2": [
+      0,
+      80
+    ],
+    "WorshipSkull2": [
+      0,
+      82
+    ],
+    "EquipmentTools5": [
+      1,
+      8
+    ],
+    "EquipmentToolsHatchet2": [
+      1,
+      10
+    ],
+    "FishingRod4": [
+      1,
+      12
+    ],
+    "CatchingNet4": [
+      1,
+      14
+    ],
+    "EquipmentTools6": [
+      1,
+      28
+    ],
+    "EquipmentToolsHatchet4": [
+      1,
+      30
+    ],
+    "FishingRod5": [
+      1,
+      32
+    ],
+    "CatchingNet5": [
+      1,
+      34
+    ],
+    "TrapBoxSet3": [
+      1,
+      68
+    ],
+    "WorshipSkull3": [
+      1,
+      70
+    ],
+    "EquipmentTools7": [
+      2,
+      8
+    ],
+    "EquipmentToolsHatchet5": [
+      2,
+      10
+    ],
+    "FishingRod6": [
+      2,
+      12
+    ],
+    "CatchingNet6": [
+      2,
+      14
+    ],
+    "TrapBoxSet4": [
+      2,
+      16
+    ],
+    "WorshipSkull4": [
+      2,
+      18
+    ],
+    "EquipmentTools11": [
+      2,
+      32
+    ],
+    "EquipmentToolsHatchet7": [
+      2,
+      34
+    ],
+    "FishingRod7": [
+      2,
+      36
+    ],
+    "CatchingNet7": [
+      2,
+      38
+    ],
+    "TrapBoxSet5": [
+      2,
+      40
+    ],
+    "WorshipSkull5": [
+      2,
+      42
+    ],
+    "EquipmentTools8": [
+      3,
+      8
+    ],
+    "EquipmentToolsHatchet6": [
+      3,
+      10
+    ],
+    "FishingRod8": [
+      3,
+      12
+    ],
+    "CatchingNet8": [
+      3,
+      14
+    ],
+    "TrapBoxSet6": [
+      3,
+      16
+    ],
+    "WorshipSkull6": [
+      3,
+      18
+    ],
+    "EquipmentTools12": [
+      3,
+      36
+    ],
+    "EquipmentToolsHatchet8": [
+      3,
+      38
+    ],
+    "FishingRod9": [
+      3,
+      40
+    ],
+    "CatchingNet9": [
+      3,
+      42
+    ],
+    "TrapBoxSet7": [
+      3,
+      44
+    ],
+    "WorshipSkull7": [
+      3,
+      46
+    ],
+    "DNAgun1": [
+      3,
+      53
+    ],
+    "DNAgun2": [
+      3,
+      54
+    ],
+    "DNAgun3": [
+      3,
+      55
+    ],
+    "EquipmentTools9": [
+      4,
+      8
+    ],
+    "EquipmentToolsHatchet9": [
+      4,
+      10
+    ],
+    "FishingRod10": [
+      4,
+      12
+    ],
+    "CatchingNet10": [
+      4,
+      14
+    ],
+    "TrapBoxSet8": [
+      4,
+      16
+    ],
+    "WorshipSkull9": [
+      4,
+      18
+    ],
+    "EquipmentTools14": [
+      5,
+      8
+    ],
+    "EquipmentToolsHatchet12": [
+      5,
+      10
+    ],
+    "FishingRod11": [
+      5,
+      12
+    ],
+    "CatchingNet11": [
+      5,
+      14
+    ],
+    "TrapBoxSet9": [
+      5,
+      16
+    ],
+    "WorshipSkull10": [
+      5,
+      18
+    ],
+    "EquipmentTools15": [
+      5,
+      32
+    ],
+    "EquipmentToolsHatchet10": [
+      5,
+      34
+    ],
+    "FishingRod12": [
+      5,
+      36
+    ],
+    "CatchingNet12": [
+      5,
+      38
+    ],
+    "TrapBoxSet10": [
+      5,
+      40
+    ],
+    "WorshipSkull11": [
+      5,
+      42
+    ],
+    "EquipmentTools16": [
+      6,
+      8
+    ],
+    "EquipmentToolsHatchet13": [
+      6,
+      10
+    ],
+    "FishingRod13": [
+      6,
+      12
+    ],
+    "CatchingNet13": [
+      6,
+      14
+    ],
+    "TrapBoxSet11": [
+      6,
+      16
+    ],
+    "WorshipSkull12": [
+      6,
+      18
+    ],
+    "EquipmentTools17": [
+      6,
+      32
+    ],
+    "EquipmentToolsHatchet14": [
+      6,
+      34
+    ],
+    "FishingRod14": [
+      6,
+      36
+    ],
+    "CatchingNet14": [
+      6,
+      38
+    ],
+    "TrapBoxSet12": [
+      6,
+      40
+    ],
+    "WorshipSkull13": [
+      6,
+      42
+    ]
+  },
   "totems": [
     {
       "monsterRawName": "goblinG",

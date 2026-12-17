@@ -10,6 +10,7 @@ import {
 import { getCards } from './cards';
 import { getMultiCharDoorLock } from './portals';
 import { getObols } from './obols';
+import { getToolRecipeLocks } from './items';
 import { applyStampsMulti, getStamps, updateStamps } from './world-1/stamps';
 import { applyStatuesMulti, getStatues } from './world-1/statues';
 import { getShrineExpBonus, getShrines } from './world-3/shrines';
@@ -235,6 +236,7 @@ const getStaticData = (idleonData: IdleonData, charNames: string[], companion: C
     meritsDescriptions,
     unlockedRecipes,
     taskUnlocks,
+    toolRecipeLocks: safeSection<any>('toolRecipeLocks', {}, () => getToolRecipeLocks(idleonData)),
     postOfficeShipments: safeSection<any>('postOfficeShipments', [], () => getPostOfficeShipments(idleonData)),
     towers: safeSection<any>('towers', {}, () => getTowers(idleonData)),
     achievements: safeSection<any>('achievements', [], () => getAchievements(idleonData)),
