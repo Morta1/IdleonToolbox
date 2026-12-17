@@ -16,7 +16,8 @@ export const patchNotes = [
       'Dashboard: new alert for liquids that can pay for a set number of Cap or Rate levels, off by default in the Alchemy alerts',
       'The Fountain: Coin Fill shows its fill speed with a breakdown',
       'Royal Armory: collection rate and marble chance now show the bonuses behind them',
-      'Dashboard: the Familiar upgrade alert now shows only when you have the essence for the next level'
+      'Dashboard: the Familiar upgrade alert now shows only when you have the essence for the next level',
+      'Refinery: the Max safe rank breakdown now lists the next ranks and what each one needs from the salt above or your printer'
     ],
     'fixes': [
       'Stamps: the list of next max levels no longer overstates coin costs or stops at three',

@@ -16,7 +16,7 @@ import { isCompanionBonusActive } from '@parsers/misc';
 import { getResearchGridBonus } from '@parsers/world-7/research';
 import { getMealsBonusByEffectOrStat } from '@parsers/world-4/cooking';
 import type { IdleonData, Account } from '../types';
-import { NUMBERED_GROUP, additiveGroup, createBreakdown, flat, multiplier, percent, productGroup } from '@parsers/breakdown';
+import { NUMBERED_GROUP, additiveGroup, createBreakdown, flat, info, listGroup, multiplier, percent, productGroup } from '@parsers/breakdown';
 import type { BreakdownNode, StatBreakdown } from '@parsers/breakdown';
 import { saveField } from '@parsers/saveField';
 
@@ -297,6 +297,23 @@ const solveMaxRank = (allowedCostPerCycle: number, quantity: number, scaling: nu
   return rank;
 }
 
+// Lowest rank whose power per cycle covers this much, or null past the power cap: solveMaxRank from the feeder's side.
+const solveFeederRank = (neededPerCycle: number, account: Account, rankCap: number) => {
+  const covers = (rank: number) => getPowerPerCycle(rank, account) + 1e-9 >= neededPerCycle;
+  if (!covers(rankCap)) return null;
+  let low = 1;
+  let high = rankCap;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (covers(middle)) high = middle;
+    else low = middle + 1;
+  }
+  return low;
+}
+
+const NEXT_RANKS_SHOWN = 10;
+const commaRank = (rank: number) => gameFill(rank, 'Comma', { whole: true });
+
 export interface SaltBalance {
   index: number;
   rawName: string;
@@ -394,6 +411,38 @@ export const getSaltsBalance = (account: Account, characters: any[], precomputed
       ? tightestPrinter.maxRank
       : saltMaxSafeRank;
     const outputMaxed = powerPerCycle >= MAX_POWER_PER_CYCLE;
+
+    // What each rank past the safe one still lacks: the rank the salt above has to reach, then each material the
+    // printer makes too little of. A salt already past its limit starts at its own rank, what ends its deficit.
+    const nextRanks: BreakdownNode[] = [];
+    const firstNextRank = Math.max(rank, maxSafeRank + 1);
+    let target = firstNextRank;
+    while (nextRanks.length < NEXT_RANKS_SHOWN && target <= maxUsefulRank) {
+      const feederCycles = cycleTime / getSaltCycleTime(index - 1, cycleTimes);
+      const feederRank = previousCost
+        ? solveFeederRank(calcCost(account?.refinery, target, previousCost?.quantity, previousCost?.rawName, index) / feederCycles, account, maxUsefulRank)
+        : 0;
+      // Even a capped salt above can't feed this rank, nor any after it
+      if (feederRank === null) break;
+      const shortPrints = printerLimits.filter(({ maxRank }) => target > maxRank);
+      const needs = [
+        ...(target > saltMaxSafeRank ? [`${cleanUnderscore(previousSalt?.saltName)} rank ${commaRank(feederRank)}`] : []),
+        ...shortPrints.map(({ name, rawName }) => {
+          const quantity = cost?.find((item: any) => item?.rawName === rawName)?.quantity;
+          const perHour = calcCost(account?.refinery, target, quantity, rawName, index) * 3600 / cycleTime;
+          return `${cleanUnderscore(name)} ${gameFill(perHour, 'Big')}/hr`;
+        })
+      ];
+      // One rank of the salt above can feed several of this one: they share a line. A print rate differs per rank.
+      const lastRank = shortPrints.length ? target : Math.max(target, Math.min(
+        solveMaxRank(getPowerPerCycle(feederRank, account) * feederCycles, previousCost?.quantity, index <= saltTaskLevel ? 1.3 : 1.5, maxUsefulRank),
+        ...printerLimits.map(({ maxRank }) => maxRank)));
+      nextRanks.push(info(lastRank > target ? `Rank ${commaRank(target)} to ${commaRank(lastRank)}` : `Rank ${commaRank(target)}`, target, {
+        formatted: needs[0],
+        ...(needs.length > 1 ? { note: `Also needs ${needs.slice(1).join(', ')}` } : {})
+      }));
+      target = lastRank + 1;
+    }
     // What maxSafeRank is the lowest of, as the breakdown its value opens (Info board): the salt above, then each
     // material the printer makes.
     const maxSafeRankBreakdown = unlocked && !outputMaxed && (previousCost || printerLimits.length)
@@ -401,7 +450,11 @@ export const getSaltsBalance = (account: Account, characters: any[], precomputed
         ...(previousCost ? [flat(cleanUnderscore(previousSalt?.saltName) ?? '', saltMaxSafeRank)] : []),
         ...printerLimits.map(({ name, printedPerHour, neededPerHour, maxRank }) => flat(cleanUnderscore(name) ?? '', maxRank, {
           note: `Printing ${gameFill(printedPerHour, 'Big')}/hr, needs ${gameFill(neededPerHour, 'Big')}/hr`
-        }))
+        })),
+        ...(nextRanks.length ? [listGroup('Next ranks', nextRanks, {
+          formatted: `${commaRank(firstNextRank)} to ${commaRank(target - 1)}`,
+          note: `What each rank needs to run without a deficit${previousCost ? `. ${cleanUnderscore(previousSalt?.saltName)} is rank ${commaRank(previousSalt?.rank)} now` : ''}`
+        })] : [])
       ], { combine: 'min' })
       : null;
     const limitedBy = tightestPrinter && tightestPrinter.maxRank < saltMaxSafeRank

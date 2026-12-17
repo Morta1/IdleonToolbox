@@ -43,13 +43,13 @@ describe('getSaltsBalance', () => {
   it('keeps a rank whose cost exactly matches the previous salt output', () => {
     // Explosive rank 5 makes floor(5^1.3) = 8 per cycle; Spontaneity rank 3 costs floor(3^1.3) * 2 = 8.
     // A 193s cycle turns the per-hour round trip into 7.999..., which used to drop the answer to 2.
-    const salt = (rawName, rank, cost) => ({ rawName, rank, cost, unlocked: true, active: 1 });
+    const salt = (rawName, rank, cost, saltName) => ({ rawName, rank, cost, saltName, unlocked: true, active: 1 });
     const minimalAccount = {
       refinery: {
         refinerySaltTaskLevel: 10,
         salts: [
           salt('Refinery1', 11, []),
-          salt('Refinery2', 5, [{ rawName: 'Refinery1', quantity: 2 }]),
+          salt('Refinery2', 5, [{ rawName: 'Refinery1', quantity: 2 }], 'Explosive'),
           salt('Refinery3', 3, [{ rawName: 'Refinery2', quantity: 2 }])
         ]
       }
@@ -58,6 +58,10 @@ describe('getSaltsBalance', () => {
     expect(result[1].maxSafeRank).toBe(6);
     expect(result[2].maxSafeRank).toBe(3);
     expect(result[1].isDeficit).toBe(false);
+    // Spontaneity rank 4 costs floor(4^1.3) * 2 = 12, which Explosive first makes at rank 7 (floor(7^1.3)).
+    const nextRanks = result[2].maxSafeRankBreakdown.tree.find(({ name }) => name === 'Next ranks');
+    expect(nextRanks.children).toHaveLength(10);
+    expect(nextRanks.children[0]).toMatchObject({ name: 'Rank 4', formatted: 'Explosive rank 7' });
   });
 
   it('computes max safe rank as if a turned-off feeder salt were on', () => {
