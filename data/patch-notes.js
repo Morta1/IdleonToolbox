@@ -13,7 +13,8 @@ export const patchNotes = [
     ],
     'fixes': [
       'Stamps: the list of next max levels no longer overstates coin costs or stops at three',
-      'World 5 Gaming: the King Rat crown chance breakdown shows each bonus share of the total'
+      'World 5 Gaming: the King Rat crown chance breakdown shows each bonus share of the total',
+      'Dashboard and Refinery: the page no longer freezes when the 3D Printer output is very high'
     ]
   },
   {

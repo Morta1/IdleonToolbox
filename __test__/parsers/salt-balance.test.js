@@ -95,6 +95,11 @@ describe('getSaltsBalance', () => {
     expect(result.printerLimits[0]).toMatchObject({ rawName: 'Copper', printedPerHour: 100, neededPerHour: 20, maxRank: 4 });
     expect(result.maxSafeRank).toBe(4);
     expect(result.limitedBy).toMatchObject({ rawName: 'Copper', isPrinter: true });
+
+    // A print this large solves to a rank where rank + 1 === rank, which used to loop forever.
+    minimalAccount.printer[0][0].boostedValue = 2.16e29;
+    const [huge] = getSaltsBalance(minimalAccount, [], { combustionTime: 3600, synthesisTime: 3600, polymerizeTime: 3600 });
+    expect(huge.printerLimits[0].maxRank).toBe(huge.saltMaxSafeRank);
   });
 
   it('ignores materials the printer is not printing', () => {

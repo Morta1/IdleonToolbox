@@ -284,14 +284,15 @@ const getSaltCycleTime = (index: number, cycleTimes: any) => Math.ceil(index <= 
   ? cycleTimes?.combustionTime
   : index <= 5 ? cycleTimes?.synthesisTime : cycleTimes?.polymerizeTime);
 
-// Largest rank whose per-cycle cost still fits in what the previous salt produces in that time.
-const solveMaxRank = (allowedCostPerCycle: number, quantity: number, scaling: number) => {
+// Largest rank, up to rankCap, whose per-cycle cost still fits in what feeds it in that time.
+// The cap bounds the search too: past 2^53 a rank + 1 is the same number, so stepping never ends.
+const solveMaxRank = (allowedCostPerCycle: number, quantity: number, scaling: number, rankCap: number) => {
   if (!(quantity > 0) || !(allowedCostPerCycle > 0)) return 0;
   // Tolerance for salts on different cycle lengths, where the allowance is still a float ratio.
   const allowed = allowedCostPerCycle + 1e-9;
   const costFor = (rank: number) => Math.floor(Math.pow(rank, scaling)) * quantity;
-  let rank = Math.max(0, Math.floor(Math.pow(allowed / quantity, 1 / scaling)));
-  while (costFor(rank + 1) <= allowed) rank++;
+  let rank = Math.min(rankCap, Math.floor(Math.pow(allowed / quantity, 1 / scaling)));
+  while (rank < rankCap && costFor(rank + 1) <= allowed) rank++;
   while (rank > 0 && costFor(rank) > allowed) rank--;
   return rank;
 }
@@ -370,8 +371,7 @@ export const getSaltsBalance = (account: Account, characters: any[], precomputed
         ? getPowerPerCycle(salts?.[index - 1]?.rank, account) * cycleTime / getSaltCycleTime(index - 1, cycleTimes)
         : 0;
       saltMaxSafeRank = previousCost
-        ? Math.min(maxUsefulRank, solveMaxRank(allowedCostPerCycle,
-          previousCost?.quantity, index <= saltTaskLevel ? 1.3 : 1.5))
+        ? solveMaxRank(allowedCostPerCycle, previousCost?.quantity, index <= saltTaskLevel ? 1.3 : 1.5, maxUsefulRank)
         : maxUsefulRank;
     }
 
@@ -383,7 +383,7 @@ export const getSaltsBalance = (account: Account, characters: any[], precomputed
         name: item?.name,
         printedPerHour: printed,
         neededPerHour: calcCost(account?.refinery, rank, item?.quantity, item?.rawName, index) * 3600 / cycleTime,
-        maxRank: Math.min(maxUsefulRank, solveMaxRank(printed * cycleTime / 3600, item?.quantity, 1.5))
+        maxRank: solveMaxRank(printed * cycleTime / 3600, item?.quantity, 1.5, maxUsefulRank)
       }];
     }, []) : [];
 
