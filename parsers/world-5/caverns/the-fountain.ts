@@ -7,7 +7,7 @@ import { getLampBonus } from '@parsers/world-5/caverns/the-lamp';
 import { getBellBonus } from '@parsers/world-5/caverns/the-bell';
 import { getCosmoBonus, getMeasurementBonus, getStudyBonus } from '@parsers/world-5/hole';
 import { OPT } from '@parsers/accountOptions';
-import { type BreakdownNode, createBreakdown, flat, multiplier, softcapLine } from '@parsers/breakdown';
+import { type BreakdownNode, createBreakdown, flat, multiplier, softcapLine, sourceName } from '@parsers/breakdown';
 
 // Each tier represents a water color. The first upgrade in each tier ("X_Water") is the gate
 // that unlocks the NEXT color: tier 0/0 ("Yellow_Water") unlocks Yellow, tier 1/0 ("Green_Water")
@@ -447,7 +447,13 @@ export const getTheFountain = (holesObject: any, accountData: any) => {
     return {
       tier, name, description, progress, req, unlocked,
       speedPerSecond: speed,
-      activeMulti: tier === 0 ? activeMulti : 1,
+      // Only the Coin bar has speed bonuses: the game fixes the other two at 1 a second
+      speedBreakdown: tier === 0 ? createBreakdown('Coin Fill speed', speed, [
+        multiplier(sourceName('Fountain', holeFountUpg?.[0]?.[9]?.name), 1 + getFountainBonusTotal(holesObject, 0, 9) / 100),
+        multiplier('Arcade (Fountain Speed)', 1 + fountainSpeedBonus / 100)
+      ]) : undefined,
+      // The game speeds up all three bars by the same multi while a character stands in the cavern
+      activeMulti,
       duckChance: tier === 2 ? getFountDuckChance(holesObject, accountData) : undefined,
       timeToFullMs: (remaining / speed) * 1000,
       timeFullCycleMs: (req / speed) * 1000
@@ -458,10 +464,10 @@ export const getTheFountain = (holesObject: any, accountData: any) => {
       'When full, spawns a new coin in the fountain.',
       true), // bar 0 is always active once the cavern is owned
     buildBar(1, 'Marble Fill',
-      'When full, produces marble currency for Marbleization upgrades.',
+      'When full, produces marble currency for Marbleization upgrades. Only standing in the Fountain cavern makes it fill faster.',
       getFountainBonusTotal(holesObject, 1, 10) >= 1), // Marble_Filling Lv 1+
     buildBar(2, 'Rubber Ducky Bar',
-      'When full, has a chance to give +1 Rubber Ducky stack.',
+      'When full, has a chance to give +1 Rubber Ducky stack. Only standing in the Fountain cavern makes it fill faster.',
       getFountainBonusTotal(holesObject, 2, 12) >= 1) // Rubber_Ducky (tier 2 idx 12) adds this bar
   ].filter((b) => b.unlocked);
 

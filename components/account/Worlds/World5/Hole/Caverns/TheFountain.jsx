@@ -249,8 +249,12 @@ const TheFountain = ({ hole, sectionFailed }) => {
         <ItemCard.Facts rows={[
           ['Time to full', <Duration key={'full'} seconds={(bar.timeToFullMs ?? 0) / 1000}/>],
           ['Full cycle', msToDate(bar.timeFullCycleMs ?? 0)],
-          bar.tier === 0 && bar.activeMulti > 1 ? [<Fragment key={'active'}>Active fill <InfoButton label={'Active fill'}>The fill
-            speed while a character stands in the Fountain cavern.</InfoButton></Fragment>, formatNum(bar.activeMulti, 'mult')] : null,
+          bar.speedBreakdown ? ['Fill speed', <Breakdown key={'speed'} asValue
+            data={{ ...bar.speedBreakdown, totalValue: formatNum(bar.speedPerSecond, 'mult') }}
+            title={`${bar.name} speed`}>{formatNum(bar.speedPerSecond, 'mult')}</Breakdown>] : null,
+          bar.activeMulti > 1 ? [<Fragment key={'active'}>Active fill <InfoButton label={'Active fill'}>How much faster the bar fills
+            while a character stands in the Fountain cavern, from the Water Bender upgrade.</InfoButton></Fragment>,
+            formatNum(bar.activeMulti, 'mult')] : null,
           bar.tier === 2 && bar.duckChance != null ? [<Fragment key={'duck'}>Rubber Ducky chance <InfoButton
             label={'Rubber Ducky chance'}>The chance per full bar to gain one more Rubber Ducky stack.</InfoButton></Fragment>,
             duckText(bar.duckChance)] : null

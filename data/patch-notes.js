@@ -13,7 +13,8 @@ export const patchNotes = [
       'Dashboard: new alert for ribbons on your shelf that can be combined, off by default in the Cooking alerts',
       'Dashboard: the talents below max level alert can wait until a tab has a set number of points to spend',
       'Sushi Station: Bucks per hour now has a breakdown of every bonus behind it',
-      'Dashboard: new alert for liquids that can pay for a set number of Cap or Rate levels, off by default in the Alchemy alerts'
+      'Dashboard: new alert for liquids that can pay for a set number of Cap or Rate levels, off by default in the Alchemy alerts',
+      'The Fountain: Coin Fill shows its fill speed with a breakdown'
     ],
     'fixes': [
       'Stamps: the list of next max levels no longer overstates coin costs or stops at three',
@@ -23,7 +24,8 @@ export const patchNotes = [
       'Dashboard: the idle militia alert no longer counts maps your Royal Guardian has not unlocked yet',
       'Dashboard: the Food rules alert shows an icon for every food that should not be equipped, not just the first one',
       'Weekly Bosses: the Battle solver finds 5 skull routes it used to miss',
-      'World 3 Buildings: Build speed opens its full breakdown, and each source now shows its share of the total'
+      'World 3 Buildings: Build speed opens its full breakdown, and each source now shows its share of the total',
+      'The Fountain: Active fill now shows on the Marble and Rubber Ducky bars too'
     ]
   },
   {
