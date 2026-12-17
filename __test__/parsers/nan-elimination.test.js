@@ -25,7 +25,6 @@ const KNOWN_NON_FINITE_EXCEPTIONS = {
   'sushiStation.upgrades.[].maxLevel': 'intentional uncapped-upgrade sentinel',
   'hole.villagers.[].timeLeft': 'no exp rate without opals invested; rendered via getRealDateInMs',
   'stamps.misc.[].goldCost': 'float overflow on a genuinely astronomical cost - pre-existing',
-  'stamps.misc.[].futureCosts.[].goldCost': 'float overflow on a genuinely astronomical cost - pre-existing',
   'button.taskSequence.[].requirement': 'unreachable projection past MAX_VALUE, rendered as the glyph',
   'button.taskSequence.[].futureRequirements.[]': 'unreachable projection past MAX_VALUE, rendered as the glyph'
 };

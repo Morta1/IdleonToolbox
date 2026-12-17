@@ -776,7 +776,8 @@ const NextRaises = ({ raises }) => <DataTable
       key: 'coins',
       label: 'Coins',
       numeric: true,
-      render: ({ goldCost }) => <CoinDisplay dense maxCoins={2} money={getCoinsArray(goldCost)}/>
+      // Kruker Stamp's coins overflow to Infinity late on, which draws no coins at all
+      render: ({ goldCost }) => (Number.isFinite(goldCost) ? <CoinDisplay dense maxCoins={2} money={getCoinsArray(goldCost)}/> : null)
     },
     { key: 'need', label: 'Needs', numeric: true, render: needText }
   ]}
