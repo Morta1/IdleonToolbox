@@ -5,6 +5,17 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.31',
+    'gameVer': '2.3.562',
+    'date': '17/12/2026',
+    'features': [
+      'Stamps: a Table view shows how many times you can raise each stamp\'s max level and the reduction the next raise needs, and you can pin stamps to keep them at the top'
+    ],
+    'fixes': [
+      'Stamps: the list of next max levels no longer overstates coin costs or stops at three'
+    ]
+  },
+  {
     'ver': '4.0.30',
     'gameVer': '2.3.562',
     'date': '16/12/2026',
