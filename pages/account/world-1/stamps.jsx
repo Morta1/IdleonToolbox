@@ -1,11 +1,12 @@
 import { Box, IconButton, Stack, Typography, useMediaQuery } from '@mui/material';
-import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
+import { IconChevronLeft, IconChevronRight, IconPin, IconPinFilled } from '@tabler/icons-react';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { AppContext } from 'components/common/context/AppProvider';
 import { cleanUnderscore, formatNum, getCoinsArray } from '@utility/helpers';
 import { formatGame, gameBonusText } from '@utility/gameNotation';
 import CoinDisplay from 'components/common/CoinDisplay';
 import DataTable from '@components/common/DataTable';
+import { sortRows } from '@components/common/DataTable/layout';
 import GameIcon from '@components/common/GameIcon';
 import { NextSeo } from 'next-seo';
 import { isRiftBonusUnlocked } from '@parsers/world-4/rift';
@@ -22,11 +23,13 @@ import StatusText from '@components/common/StatusText';
 import Toolbar from '@components/common/Toolbar';
 import PageSettings, { usePageSettings } from '@components/common/PageSettings';
 import useToolbarState from '@hooks/useToolbarState';
-import { SCROLL_TARGET_MARGIN } from '@hooks/usePageTop';
+import usePageTop, { SCROLL_TARGET_MARGIN } from '@hooks/usePageTop';
 import {
   calcStampLevels,
+  countStampRaises,
   evaluateStamp,
   getStampBonus,
+  getStampRaises,
   getStamps,
   getStampsPerDay,
   MAX_STAMP_REDUCTION,
@@ -80,9 +83,14 @@ const STATE_TONES = { upgradable: 'ready', reduction: 'ready', equipments: 'need
 // Show takes several states at once: [] shows every stamp. A single pick saved before that ('materials') reads as that one.
 // view: each category a column, 4 a row as in the game's stamp book, or a row across the page (the shorter page, 4.0's
 // layout). Not "Stacked": a stack is a pile of items in Idleon, a greenstack on this very page. A phone shows one
-// category a row either way, so it has no switch
-const STAMPS_TOOLBAR = { show: [], view: 'columns', exaltedOnly: false };
-const STAMP_VIEWS = [['columns', 'Columns'], ['rows', 'Rows']];
+// category a row either way, so its switch holds one name for both. The table compares what each stamp's raises need.
+const STAMPS_TOOLBAR = { show: [], view: 'columns', exaltedOnly: false, pinnedOnly: false };
+const STAMP_VIEWS = [['columns', 'Columns'], ['rows', 'Rows'], ['table', 'Table']];
+const PHONE_VIEWS = [['columns', 'Tiles'], ['table', 'Table']];
+// The smallest reduction first: book order opens a late account's table on stamps that are out of reach
+const TABLE_SORT = { key: 'need', order: 'asc' };
+// The table's six columns, pins and all, read at this width: stretched across a wide page, a row is hard to follow
+const TABLE_WIDTH = 1040;
 const picksOf = (show) => (Array.isArray(show) ? show : show && show !== 'all' ? [show] : []);
 // The game's stamp book: four a row, three rows a screen, each category its own book. A tile here sits in the same column
 const BOOK_COLUMNS = 4;
@@ -101,10 +109,12 @@ const DRAWER_WIDTH = 380;
 // blocker, or no ad under 850 px) and the drawer would cover whole columns, so the grid makes room while it's open.
 const RAIL_REACH = 65;
 const TILE = '[data-stamp]';
+// A click that keeps the drawer open: a stamp to swap to, or a pin
+const KEEPS_DRAWER = `${TILE}, [data-stamp-pin]`;
 const tileOf = (rawName) => document.querySelector(`[data-stamp="${rawName}"]`);
 // A tile brought into view stops short of the bar, the band and the Toolbar, and of the anchor ad
 const TILE_SCROLL_SX = { [`& ${TILE}`]: { scrollMarginTop: SCROLL_TARGET_MARGIN + 64, scrollMarginBottom: 'calc(16px + var(--nitro-ad-height, 0px))' } };
-const STEP_SX = { width: 36, height: 36, border: 1, borderColor: 'outline', borderRadius: '6px', color: 'text.primary' };
+const STEP_SX = { display: { xs: 'inline-flex', sm: 'none' }, width: 36, height: 36, border: 1, borderColor: 'outline', borderRadius: '6px', color: 'text.primary' };
 // A caption's height, with a thumb's room around it on a coarse pointer
 const WIKI_LINK_SX = { position: 'relative', '@media (pointer: coarse)': { '&::before': { content: '""', position: 'absolute', inset: '-12px -4px' } } };
 
@@ -147,6 +157,11 @@ const Stamps = () => {
   // A failed atoms section leaves the reducer unknown: a material cost at 0% isn't the player's
   const reducerUnknown = atomsFailed && !reducerSet;
   const [view, setView, resetView] = useToolbarState('stamps', STAMPS_TOOLBAR);
+  // Kept in this browser by raw name, under the prefix the settings backup takes along
+  const [pins, setPins] = useLocalStorage({ key: 'stamps:pinned', defaultValue: [] });
+  const [tableSort, setTableSort] = useState(TABLE_SORT);
+  const [toolbarBottom, setToolbarBottom] = useState(null);
+  const pageTop = usePageTop();
   const [picked, setPicked] = useState(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [drawerCover, setDrawerCover] = useState(0);
@@ -173,10 +188,16 @@ const Stamps = () => {
   const counts = Object.fromEntries(STAMP_STATES.map(([key]) => [key, allStates.filter((type) => type === key).length]));
   const show = stampsFailed ? [] : picksOf(view?.show);
   const asRows = view?.view === 'rows';
+  const asTable = view?.view === 'table' && !stampsFailed;
   const isShownState = (type) => show.length === 0 || show.includes(type);
   // Exalted only narrows whichever states are picked; a failed compass knows no exalted stamp, so it shows them all
   const exaltedOnly = Boolean(view?.exaltedOnly) && !compassFailed;
-  const isShown = (stamp) => isShownState(stamp.state) && (!exaltedOnly || stamp.exalted);
+  const isPinned = ({ rawName }) => pins.includes(rawName);
+  const togglePin = ({ rawName }) => setPins((current) => (current.includes(rawName)
+    ? current.filter((pin) => pin !== rawName)
+    : [...current, rawName]));
+  const pinnedOnly = Boolean(view?.pinnedOnly);
+  const isShown = (stamp) => isShownState(stamp.state) && (!exaltedOnly || stamp.exalted) && (!pinnedOnly || isPinned(stamp));
 
   const handleSnapshot = () => {
     const levels = Object.entries(state?.account?.stamps ?? {}).reduce((result, [key, values]) => {
@@ -219,11 +240,31 @@ const Stamps = () => {
   // Decision 3 (b): a note per tile could not show the Next levels table's four columns (a tile's note is 260 px), so
   // one drawer shows the picked stamp. It holds that stamp while it slides out, even one a filter just took off the grid.
   // A failed section has no details
-  const shownStamps = stampsFailed ? [] : categories.flatMap(({ shown }) => shown);
+  const openStamp = ({ rawName }) => {
+    setPicked(rawName);
+    setDetailsOpen(true);
+  };
+  const columns = tableColumns({
+    sort: tableSort, isPinned, togglePin, openStamp, openName: detailsOpen ? picked : null, reducerUnknown,
+    keepGreenstacks: settings?.keepGreenstacks, gildedStamps: riftFailed ? null : gildedStamps
+  });
+  const tableRows = asTable ? sortRows(categories.flatMap(({ shown }) => shown).map((stamp) => {
+    const raises = getStampRaises(stamp, account, pricedMerits);
+    return { ...stamp, next: raises[0], counts: countStampRaises(raises, reducer) };
+  }), columns, tableSort, notFound) : [];
+  // Pinned rows lead, as in Guilds and the breakdowns, each band in the table's sort
+  const bands = [
+    { key: 'pinned', label: 'Pinned', rows: tableRows.filter(isPinned) },
+    { key: 'rest', label: 'Other stamps', rows: tableRows.filter((stamp) => !isPinned(stamp)) }
+  ].filter(({ rows }) => rows.length);
+  // In the order on screen, which a phone's Previous and Next walk
+  const shownStamps = stampsFailed ? [] : asTable ? bands.flatMap(({ rows }) => rows) : categories.flatMap(({ shown }) => shown);
   const shownCount = shownStamps.length;
   const pickedStamp = categories.flatMap(({ all }) => all).find(({ rawName }) => rawName === picked);
   const pickedIndex = shownStamps.findIndex(({ rawName }) => rawName === picked);
   const drawerOpen = detailsOpen && pickedIndex >= 0;
+  // A tile half under the drawer still reads; a table's last column of numbers doesn't
+  const railReach = asTable ? 0 : RAIL_REACH;
   const clearance = drawerOpen && !isPhone ? drawerCover : 0;
   const detailsContext = {
     keepGreenstacks: settings?.keepGreenstacks, reducer, reducerUnknown, exaltedText: exaltedFailed ? null : exaltedText,
@@ -239,7 +280,7 @@ const Stamps = () => {
     if (!drawerOpen || !grid || typeof ResizeObserver === 'undefined') return undefined;
     const measure = () => {
       const reach = grid.getBoundingClientRect().right - (document.documentElement.clientWidth - DRAWER_WIDTH);
-      setDrawerCover(reach > RAIL_REACH ? reach : 0);
+      setDrawerCover(reach > railReach ? reach : 0);
     };
     const observer = new ResizeObserver(measure);
     observer.observe(grid);
@@ -248,7 +289,7 @@ const Stamps = () => {
       observer.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [drawerOpen]);
+  }, [drawerOpen, railReach]);
 
   // Making room rewraps the grid, and a tile can leave the screen either way: the picked one stays in view
   useEffect(() => {
@@ -313,7 +354,8 @@ const Stamps = () => {
       </PageSummary>
       <Box>
         {stampsFailed ? null : <Toolbar state={{ ...view, show }} defaults={STAMPS_TOOLBAR} onChange={setView} onReset={resetView}
-                                        total={allStates.length} shown={shownCount} noun={'stamps'}>
+                                        total={allStates.length} shown={shownCount} noun={'stamps'}
+                                        onStickyBottom={setToolbarBottom}>
           {/* A phone's row holds the Lead and the Filters button. A mouse previews a stamp's details over it, so the line
               is for a tap */}
           {shownCount ? <Toolbar.Lead><PickLine sx={{ display: { xs: 'flex', sm: 'none' }, order: 1 }}/></Toolbar.Lead> : null}
@@ -325,17 +367,35 @@ const Stamps = () => {
                 ? `An out of reach stamp costs more than your best carry capacity even at the ${MAX_STAMP_REDUCTION}% reducer cap, so no reducer unlocks it. Being short on the material itself is Short on materials.`
                 : undefined, edge])]}/>
           {compassFailed ? null : <Toolbar.Filter name={'exaltedOnly'} label={'Exalted only'}/>}
-          <Toolbar.View options={STAMP_VIEWS} phone={false}/>
+          {/* With nothing pinned it would only empty the page: a stamp's details hold the pin */}
+          {pins.length || pinnedOnly ? <Toolbar.Filter name={'pinnedOnly'} label={'Pinned only'}/> : null}
+          <Toolbar.View options={STAMP_VIEWS} phone={PHONE_VIEWS}/>
         </Toolbar>}
         {/* A mouse over a tile previews its details; a click opens them all in the drawer, which the preview gives way to */}
-        {stampsFailed || drawerOpen ? null : <SharedNote key={show.join()} anchor={null} onClose={noop}>
+        {stampsFailed || drawerOpen || asTable ? null : <SharedNote key={show.join()} anchor={null} onClose={noop}>
           {(rawName) => {
             const stamp = shownStamps.find((candidate) => candidate.rawName === rawName);
             return stamp ? stampNote(stamp, detailsContext) : null;
           }}
         </SharedNote>}
+        {asTable ? <Box ref={gridRef} sx={[TILE_SCROLL_SX, clearance > 0 && { pr: `${clearance}px` }]}>
+          {shownCount ? <Box sx={{ containerType: 'inline-size', maxWidth: TABLE_WIDTH }}>
+            <DataTable
+              columns={columns}
+              {...(bands[0]?.key === 'pinned' ? { bands } : { rows: tableRows })}
+              rowKey={'rawName'}
+              rowLabel={({ displayName }) => cleanUnderscore(displayName)}
+              mutedWord={(stamp) => (notFound(stamp) ? STATE_LABELS.level : null)}
+              sort={tableSort}
+              onSortChange={setTableSort}
+              surface={'card'}
+              stickyTop={toolbarBottom ?? pageTop}
+              sx={TABLE_SX}
+            />
+          </Box> : null}
+        </Box> : null}
         {/* The three books side by side where they fit, each a Panel as tall as its own stamps, or one a row */}
-        <CardGrid ref={gridRef} size={'m'} sx={[TILE_SCROLL_SX, asRows ? { gridTemplateColumns: '1fr' } : BOOKS_SX,
+        {asTable ? null : <CardGrid ref={gridRef} size={'m'} sx={[TILE_SCROLL_SX, asRows ? { gridTemplateColumns: '1fr' } : BOOKS_SX,
           clearance > 0 && { pr: `${clearance}px` }]}>
           {categories.map(({ category, levels, shown }) => {
             // A category with no stamp in the picked state draws no Panel over nothing
@@ -348,18 +408,15 @@ const Stamps = () => {
                     failed: stampsFailed,
                     material: settings?.showMaterial && !stampsFailed ? materialLines(stamp, detailsContext) : undefined,
                     selected: drawerOpen && stamp.rawName === picked,
-                    onSelect: stampsFailed ? undefined : () => {
-                      setPicked(stamp.rawName);
-                      setDetailsOpen(true);
-                    }
+                    onSelect: stampsFailed ? undefined : () => openStamp(stamp)
                   }))}
                 </CardGrid>
               </Box>
             </Panel>;
           })}
-        </CardGrid>
+        </CardGrid>}
       </Box>
-      {stampsFailed ? null : <AppDrawer open={drawerOpen} onClose={() => setDetailsOpen(false)} width={DRAWER_WIDTH} keepOpenOn={TILE}
+      {stampsFailed ? null : <AppDrawer open={drawerOpen} onClose={() => setDetailsOpen(false)} width={DRAWER_WIDTH} keepOpenOn={KEEPS_DRAWER}
                                         focusBack={() => tileOf(picked)}
                                         title={pickedStamp ? cleanUnderscore(pickedStamp.displayName) : ''}
                                         icon={pickedStamp ? <GameIcon src={`data/${pickedStamp.rawName}.png`} size={isPhone ? 24 : 32} alt={''}
@@ -368,7 +425,8 @@ const Stamps = () => {
                                           {pickedStamp.maxLevel > 0 ? `${formatNum(pickedStamp.level, 'level', { max: pickedStamp.maxLevel })} · ` : null}
                                           <Link component={'button'} variant={'caption'} onClick={() => openWikiEntity(`item:${pickedStamp.rawName}`)} sx={WIKI_LINK_SX}>Wiki page ›</Link>
                                         </> : null}
-                                        controls={<Stack direction={'row'} gap={0.5} sx={{ display: { xs: 'flex', sm: 'none' } }}>
+                                        controls={<Stack direction={'row'} gap={0.5} alignItems={'center'}>
+                                          {pickedStamp ? <PinButton stamp={pickedStamp} pinned={isPinned(pickedStamp)} onToggle={togglePin}/> : null}
                                           <IconButton aria-label={'Previous stamp'} disabled={pickedIndex <= 0} sx={STEP_SX}
                                                       onClick={() => setPicked(shownStamps[pickedIndex - 1].rawName)}>
                                             <IconChevronLeft size={18}/>
@@ -378,7 +436,7 @@ const Stamps = () => {
                                             <IconChevronRight size={18}/>
                                           </IconButton>
                                         </Stack>}>
-        {pickedStamp ? <Box ref={detailsRef} sx={{ display: 'grid', gap: 1.5, px: 3, pb: 3 }}>{stampDetails(pickedStamp, detailsContext)}</Box> : null}
+        {pickedStamp ? <Box ref={detailsRef} sx={{ display: 'grid', gap: 1.5, px: 3, pb: 3 }}>{stampDetails(pickedStamp, detailsContext, getStampRaises(pickedStamp, account, pricedMerits))}</Box> : null}
       </AppDrawer>}
     </div>)
   );
@@ -391,6 +449,115 @@ const PickLine = ({ sx }) => <Typography variant={'body2'} color={'text.secondar
 </Typography>;
 
 const noop = () => {};
+
+const notFound = ({ level }) => !(level > 0);
+
+const PinButton = ({ stamp, pinned, onToggle, sx }) => <IconButton
+  size={'small'}
+  data-stamp-pin
+  aria-label={`${pinned ? 'Unpin' : 'Pin'} ${cleanUnderscore(stamp.displayName)}`}
+  aria-pressed={pinned}
+  onClick={() => onToggle(stamp)}
+  sx={{ width: 32, height: 32, flexShrink: 0, color: pinned ? 'primary.main' : 'text.secondary', '@media (pointer: coarse)': { width: 36, height: 44 }, ...sx }}
+>
+  {pinned ? <IconPinFilled size={16}/> : <IconPin size={16}/>}
+</IconButton>;
+
+// A phone row's details start under the stamp's name, past the pin as well as the sprite. While the Sort field shows the
+// way, the sorted heading drops its arrow: with it the two columns outgrew a 360 phone
+const TABLE_SX = {
+  '& .detail-list': { pl: '68px', '@media (pointer: coarse)': { pl: '72px' } },
+  '@container (max-width: 859.95px)': { '& th .MuiTableSortLabel-icon': { display: 'none' } }
+};
+
+// What a raise needs to fit carry capacity, the least of it first: nothing, a reducer (a gilded stamp always does as
+// much: 95% off against the reducer's 90% cap), a gilded stamp, both, or more than both give
+const needText = ({ plain, gilded }) => {
+  if (plain === 0) return 'None';
+  if (plain != null) return `${formatNum(plain, 'pct')} or gilded`;
+  if (gilded === 0) return 'Gilded';
+  return gilded != null ? `Gilded + ${formatNum(gilded, 'pct')}` : STATE_LABELS.impossible;
+};
+// The same order as a number, the stamp with more raises first among equals. Out of reach has none, so it stays last
+const needOrder = ({ next, counts }) => {
+  if (!next || next.gilded == null) return null;
+  return (next.plain ?? 100 + next.gilded) - counts.gilded / 1000;
+};
+
+// The table's columns join by the room round it, the least read last. The sorted one always shows, so a phone's
+// sort has its number in the row
+const tableColumns = ({ sort, isPinned, togglePin, openStamp, openName, reducerUnknown, keepGreenstacks, gildedStamps }) => [
+  {
+    key: 'name',
+    label: 'Stamp',
+    sortable: true,
+    value: ({ displayName }) => cleanUnderscore(displayName),
+    icon: (stamp) => <>
+      <PinButton stamp={stamp} pinned={isPinned(stamp)} onToggle={togglePin} sx={{ ml: -1, mr: -0.75 }}/>
+      <GameIcon src={`data/${stamp.rawName}.png`} size={24} alt={''} frame={stamp.exalted ? 'etc/Exalted_Stamp_Frame.png' : undefined}/>
+    </>,
+    render: (stamp) => <Link component={'button'} type={'button'} variant={'body2'} underline={'hover'} data-stamp={stamp.rawName}
+                             color={openName === stamp.rawName ? 'primary' : 'inherit'} sx={{ textAlign: 'left' }}
+                             onClick={() => openStamp(stamp)}>
+      {cleanUnderscore(stamp.displayName)}
+    </Link>
+  },
+  {
+    key: 'level',
+    label: 'Level',
+    numeric: true,
+    sortable: true,
+    from: { room: 460 },
+    value: ({ level }) => level,
+    render: ({ level, maxLevel }) => (level < maxLevel ? formatNum(level, 'level', { max: maxLevel }) : formatNum(level))
+  },
+  {
+    key: 'material',
+    label: 'Material',
+    from: { room: 860 },
+    render: ({ level, maxLevel, goldCost, itemReq, materialCost, ownedMats, greenStackOwnedMats }) => {
+      if (level < maxLevel) return <CoinDisplay dense maxCoins={2} money={getCoinsArray(goldCost)}/>;
+      if (reducerUnknown) return null;
+      const owned = (keepGreenstacks ? greenStackOwnedMats : ownedMats) ?? 0;
+      return <Stack component={'span'} direction={'row'} sx={{ alignItems: 'center', gap: 1, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+        <GameIcon src={`data/${itemReq?.rawName}.png`} size={24} alt={cleanUnderscore(itemReq?.name ?? '')}/>
+        <span>
+          <Box component={'span'} sx={{ color: owned >= materialCost ? 'text.success' : 'text.error' }}>{shortCount(owned)}</Box>
+          {` / ${shortCount(materialCost ?? 0)}`}
+        </span>
+      </Stack>;
+    }
+  },
+  {
+    key: 'need',
+    label: 'Reduction needed',
+    phone: true,
+    sortable: true,
+    sortValue: needOrder,
+    info: 'The least that fits the next raise into your best carry capacity. A percent is the stamp reducer. The gilded and reducer settings don\'t change it.',
+    render: ({ next }) => (next ? needText(next) : null)
+  },
+  {
+    key: 'raises',
+    label: 'Raises',
+    numeric: true,
+    sortable: true,
+    from: { room: 660 },
+    info: 'How many max level raises in a row fit your carry capacity without gilded stamps. Your reducer helps only the first: each raise sets it back to 0%.',
+    value: ({ counts }) => counts.plain,
+    render: ({ counts }) => formatNum(counts.plain)
+  },
+  {
+    key: 'gilded',
+    label: 'With gilded',
+    numeric: true,
+    sortable: true,
+    from: { room: 560 },
+    info: `The same with a gilded stamp on every raise. Each raise uses one${gildedStamps == null ? '' : `: you have ${formatNum(gildedStamps)}`}.`,
+    value: ({ counts }) => counts.gilded,
+    render: ({ counts }) => formatNum(counts.gilded)
+  }
+].map((column) => (column.key === sort?.key ? { ...column, from: undefined } : column));
 
 // A stamp as a tile (Decision 3): its level, the exalted frame, grey until found, its edge in its group's tone, the
 // triangle while it can level up (at the reducer in use or the step below), and the levels gained since the snapshot as a
@@ -503,10 +670,10 @@ const boostLine = (boosts, stampName) => {
 
 // The picked stamp's details, under its name: its sentence filled as the game fills it, its state in words, what the
 // next level costs against what you own, the next levels' costs and each top character's carry capacity
-const stampDetails = (stamp, { keepGreenstacks, reducer, reducerUnknown, exaltedText, exaltedMulti, vaultBonus, charmBonus }) => {
+const stampDetails = (stamp, { keepGreenstacks, reducer, reducerUnknown, exaltedText, exaltedMulti, vaultBonus, charmBonus }, raises) => {
   const {
     displayName, level, maxLevel, effect, bonus, gained, state: type, goldCost, materialCost,
-    futureCosts, bestCharacter, ownedMats, greenStackOwnedMats, hasMoney, itemReq, minReduction
+    bestCharacter, ownedMats, greenStackOwnedMats, hasMoney, itemReq, minReduction
   } = stamp;
   // Below the max level a level costs coins; at it, raising the max costs the material
   const atMax = level >= maxLevel;
@@ -535,8 +702,11 @@ const stampDetails = (stamp, { keepGreenstacks, reducer, reducerUnknown, exalted
         </Stack>}
       {reducerText ? <Typography variant={'body2'} color={'text.secondary'} component={'div'}>{reducerText}</Typography> : null}
     </ItemCard.Section> : null}
-    {level > 0 && futureCosts?.length && !costUnknown ? <ItemCard.Section label={'Next levels'}>
-      <FutureCosts futureCosts={futureCosts}/>
+    {raises.length ? <ItemCard.Section label={'Next raises'}>
+      <NextRaises raises={raises.slice(0, RAISES_SHOWN)}/>
+      <Typography variant={'caption'} color={'text.secondary'} component={'div'}>
+        Each row is one raise on its own, priced with a gilded stamp and no reducer. A raise uses one gilded stamp and sets your reducer back to 0%.
+      </Typography>
     </ItemCard.Section> : null}
     {level > 0 ? <ItemCard.Section label={'Carry capacity'}>
       <ItemCard.Facts rows={[
@@ -590,28 +760,24 @@ const stampState = (stamp, mode, { keepGreenstacks, steps, reducer, account, cha
   return 'upgradable';
 };
 
-// The next levels' costs: every row pays the same material, so its sprite heads the column, named by its alt (the
-// four columns fit a 384 phone's details only without the word)
-const FutureCosts = ({ futureCosts }) => <DataTable
+// Past these the drawer is a wall of numbers no one is about to pay
+const RAISES_SHOWN = 15;
+
+// Each raise of the max level: every row pays the same material, named above the table
+const NextRaises = ({ raises }) => <DataTable
   fits
-  rows={futureCosts}
+  rows={raises}
   rowKey={'level'}
   columns={[
-    { key: 'level', label: 'Level', value: ({ level }) => level },
-    {
-      key: 'material',
-      label: <GameIcon src={`data/${futureCosts[0]?.rawName}.png`} alt={cleanUnderscore(futureCosts[0]?.name ?? 'Material')}
-                       size={16}/>,
-      numeric: true,
-      render: ({ materialCost }) => (materialCost ? formatGame(materialCost, 'Big', { whole: true }) : null)
-    },
+    { key: 'level', label: 'To', value: ({ level }) => level },
+    { key: 'material', label: 'Cost', numeric: true, render: ({ materialCost }) => shortCount(materialCost) },
     {
       key: 'coins',
       label: 'Coins',
       numeric: true,
-      render: ({ goldCost }) => <CoinDisplay dense maxCoins={3} money={getCoinsArray(goldCost)}/>
+      render: ({ goldCost }) => <CoinDisplay dense maxCoins={2} money={getCoinsArray(goldCost)}/>
     },
-    { key: 'reduction', label: 'Reducer', numeric: true, render: ({ reduction }) => (reduction >= 0 ? formatNum(reduction, 'pct') : null) }
+    { key: 'need', label: 'Needs', numeric: true, render: needText }
   ]}
 />;
 

@@ -166,8 +166,8 @@ export const ShowField = ({ value, onChange, label = 'Show', options, fullWidth,
 // pills: a Show of a few short options players flip often, each a pill in the bar, one click on or off. No pill is the
 // whole list (the first option), as no box is. multiple: several at once (Stamps' states, whose dots are the legend of
 // its tiles' edges); without it a pill replaces the one on, as the old radio buttons did (Pets). The phone panel keeps the
-// field. Multiple pills take the row's free width and wrap inside it, so a View after them stays at the row's end rather
-// than drop to a line of its own. A pick-one set is a few pills, sized like the field it replaces: the row wraps before
+// field. Multiple pills take the row's free width and wrap inside it, the Filter pills with them, so a View after them
+// stays at the row's end rather than drop to a line of its own. A pick-one set is a few pills, sized like the field it replaces: the row wraps before
 // they split.
 const ShowPills = ({ value, onChange, label = 'Show', options, multiple }) => {
   const [whole, ...rest] = options;
@@ -178,7 +178,7 @@ const ShowPills = ({ value, onChange, label = 'Show', options, multiple }) => {
     onChange(rest.map(([option]) => option).filter((option) => next.includes(option)));
   };
   return <Stack direction="row" gap={1} flexWrap="wrap" role="group" aria-label={label}
-                sx={multiple ? { flex: '1 1 0', minWidth: 0 } : { flex: '0 1 auto' }}>
+                sx={multiple ? { display: 'contents' } : { flex: '0 1 auto' }}>
     {rest.map((option) => <FilterPill key={option[0]} value={option[0]} on={keys.includes(option[0])} label={counted(option)}
                                       onToggle={() => toggle(option[0])}>
       {option[4] ? <ToneDot color={option[4]}/> : null}
@@ -271,13 +271,20 @@ const Sort = ({ name = 'sort', options, sx }) => {
 // ViewSwitch is for two or three ways to show a thing: more than that can't hold a phone's row, so it is a field there.
 const MAX_SEGMENTS = 3;
 
-// Row only, next to the phone button. 40 px, a toolbar's size. phone false: the views look the same on a phone's width
-// (Stamps' columns and rows, one category a row either way), so the switch shows from 600 px.
-const View = ({ name = 'view', options = [['cards', 'Cards'], ['table', 'Table']], phone = true }) => {
+// Row only, next to the phone button. 40 px, a toolbar's size. phone: a phone's own options, where some of the
+// views look the same there (Stamps' columns and rows, one category a row either way); a view it leaves out reads as its
+// first.
+const View = ({ name = 'view', options = [['cards', 'Cards'], ['table', 'Table']], phone }) => {
   const { state, onChange } = useContext(ToolbarContext);
   const pick = (value) => onChange({ [name]: value });
   const segments = <ViewSwitch size="medium" options={options} value={state[name]} onChange={pick}/>;
-  if (!phone) return <Box sx={{ display: { xs: 'none', sm: 'block' } }}>{segments}</Box>;
+  if (phone) {
+    const onPhone = phone.some(([key]) => key === state[name]) ? state[name] : phone[0][0];
+    return <>
+      <Box sx={{ display: { xs: 'block', sm: 'none' } }}><ViewSwitch size="medium" options={phone} value={onPhone} onChange={pick}/></Box>
+      <Box sx={{ display: { xs: 'none', sm: 'block' } }}>{segments}</Box>
+    </>;
+  }
   if (options.length <= MAX_SEGMENTS) return segments;
   return <>
     <Box sx={{ display: { xs: 'flex', sm: 'none' }, flex: 1, minWidth: 0 }}>
@@ -379,14 +386,14 @@ const Toolbar = ({
   // A phone row holding a search, a view and the panel button left the search a few letters wide: the search
   // takes its own line there, the view and the button the next.
   const views = ofType(View);
-  const phoneViews = views.filter((child) => child.props.phone !== false);
   // A View that is a field on a phone takes the row, with no spacer before it
-  const viewIsField = phoneViews.some((child) => (child.props.options?.length ?? 0) > MAX_SEGMENTS);
-  const searchOwnRow = searches.length > 0 && (phoneViews.length > 0 || searchAlone);
+  const viewIsField = views.some((child) => ((child.props.phone ?? child.props.options)?.length ?? 0) > MAX_SEGMENTS);
+  const searchOwnRow = searches.length > 0 && (views.length > 0 || searchAlone);
   const leads = ofType(Lead);
   const ownRowLead = leads.some((child) => child.props.ownRow);
   // Pills fill the row's free width themselves: a spacer beside them would take half of it
-  const hasPills = shows.some((child) => child.props.multiple && child.props.pills);
+  const wrapsPills = (child) => Boolean(child.props.multiple && child.props.pills);
+  const hasPills = shows.some(wrapsPills);
   const differs = (child) => !same(state[slotKey(child)], defaults[slotKey(child)]);
 
   // The panel's count: every Show, Filter and Sort away from its default.
@@ -457,8 +464,12 @@ const Toolbar = ({
               {buttonLabel}
             </Button>) : null}
           {/* Both layouts are in the markup and CSS picks one, so a phone does not reflow after hydration. */}
-          <Box sx={{ display: { xs: 'none', sm: 'contents' } }}>{[...shows, ...filters, ...others]}</Box>
-          <Box sx={{ flex: 1, display: { xs: phoneViews.length && !viewIsField ? 'block' : 'none', sm: hasPills ? 'none' : 'block' } }}/>
+          <Box sx={{ display: { xs: 'none', sm: 'contents' } }}>{hasPills ? <>
+            {shows.filter((child) => !wrapsPills(child))}
+            <Stack direction="row" gap={1} flexWrap="wrap" sx={{ flex: '1 1 0', minWidth: 0 }}>{shows.filter(wrapsPills)}{filters}</Stack>
+            {others}
+          </> : [...shows, ...filters, ...others]}</Box>
+          <Box sx={{ flex: 1, display: { xs: views.length && !viewIsField ? 'block' : 'none', sm: hasPills ? 'none' : 'block' } }}/>
           <Box sx={{ display: { xs: 'none', sm: 'contents' } }}>{sorts}</Box>
           {views}
         </Stack>

@@ -1,6 +1,6 @@
 import '../../polyfills';
 import { describe, expect, it } from 'vitest';
-import { evaluateStamp, MAX_STAMP_REDUCTION, updateStamps } from '@parsers/world-1/stamps';
+import { countStampRaises, evaluateStamp, getStampRaises, MAX_STAMP_REDUCTION, updateStamps } from '@parsers/world-1/stamps';
 import { parseFixture } from '../helpers/parsed-fixtures';
 import { FIXTURES } from '../helpers/save-fixtures';
 import fourth from '../fixtures/fourth.json';
@@ -62,5 +62,42 @@ describe('minReduction', () => {
       }
       expect(stamp.minReduction.reduction, stamp.displayName).toBe(expected);
     });
+  });
+});
+
+describe('getStampRaises', () => {
+  it('lists every raise the best character can carry with a gilded stamp, then the first that needs more', () => {
+    const { account, characters } = parseFixture(fourth);
+    const stamps = getMaterialStamps(account, characters, true);
+    const reach = stamps.map((stamp) => {
+      const raises = getStampRaises(stamp, account);
+      raises.forEach(({ level, gilded, plain }, index) => {
+        const from = { ...stamp, level: stamp.maxLevel + index * stamp.reqItemMultiplicationLevel };
+        const label = `${stamp.displayName} to ${level}`;
+        expect(level, label).toBe(from.level + stamp.reqItemMultiplicationLevel);
+        expect(gilded === 0, label).toBe(carryableAt(from, account, characters, true, 0));
+        expect(plain === 0, label).toBe(carryableAt(from, account, characters, false, 0));
+        expect(gilded === 0, label).toBe(index < raises.length - 1);
+      });
+      return raises.length - 1;
+    });
+    expect(Math.max(...reach)).toBeGreaterThan(1);
+  });
+
+  it('prices the coins of its own levels, each once, and a stamp below its max from where it stands', () => {
+    const { account, characters } = parseFixture(fourth);
+    const stamp = getMaterialStamps(account, characters, true).find(({ reqItemMultiplicationLevel }) => reqItemMultiplicationLevel === 2);
+    const coinsAt = (level) => evaluateStamp({ ...stamp, level }, account, characters, true, 0).goldCost;
+    const { maxLevel } = stamp;
+    expect(getStampRaises(stamp, account)[0].goldCost).toBe(coinsAt(maxLevel) + coinsAt(maxLevel + 1));
+    expect(getStampRaises({ ...stamp, level: maxLevel - 1 }, account)[0])
+      .toMatchObject({ level: maxLevel + 2, goldCost: coinsAt(maxLevel - 1) + coinsAt(maxLevel) + coinsAt(maxLevel + 1) });
+  });
+
+  it('counts the reducer for the first raise only', () => {
+    const raises = [{ plain: 40, gilded: 0 }, { plain: 60, gilded: 0 }, { plain: null, gilded: 10 }];
+    expect(countStampRaises(raises, 70)).toEqual({ plain: 1, gilded: 2 });
+    expect(countStampRaises(raises, 30)).toEqual({ plain: 0, gilded: 2 });
+    expect(countStampRaises([])).toEqual({ plain: 0, gilded: 0 });
   });
 });

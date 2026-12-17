@@ -112,7 +112,7 @@ export const evaluateStamp = (stamp: any, account: any, characters: any, gildedS
     minReduction = getMinReduction(stamp, account, gildedStamp, bestCharacter?.maxCapacity ?? 0, merits);
   }
 
-  const newStampData = {
+  return {
     ...stamp,
     bestCharacter,
     goldCost,
@@ -123,9 +123,6 @@ export const evaluateStamp = (stamp: any, account: any, characters: any, gildedS
     hasMoney,
     minReduction
   };
-
-  const futureCosts = getFutureCosts(newStampData, account, stampReducer, gildedStamp, merits);
-  return { ...newStampData, futureCosts };
 }
 
 // Updated version of updateStamps that uses the new evaluateStamp function
@@ -167,69 +164,41 @@ const getMinReduction = (stamp: any, account: any, gildedStamp: any, storageLimi
   return { reduction };
 }
 
-const getFutureCosts = (stamp: any, account: any, stampReducer: any, gildedStamp: any, merits?: StampMerits) => {
-  let maxCarryLevel = stamp?.maxLevel;
-  while (getMaterialCost(maxCarryLevel, stamp, account, stampReducer, gildedStamp, merits) < stamp?.bestCharacter?.maxCapacity) {
-    maxCarryLevel += stamp?.reqItemMultiplicationLevel;
+// How far ahead raises are listed: a guard on the loop, past what any save reaches
+const MAX_RAISES = 100;
+
+// A stamp's max level raises whose cost fits the best character's carry capacity, and the first that doesn't. Each is
+// priced alone, with a gilded stamp and no reducer: the game spends one gilded and sets the reducer back to 0% on every
+// raise. plain and gilded are the smallest reducer that fits it without and with a gilded stamp, null for out of reach.
+// coins are the levels up to the raise's own top.
+export const getStampRaises = (stamp: any, account: any, merits?: StampMerits) => {
+  const step = stamp?.reqItemMultiplicationLevel;
+  if (!(stamp?.level > 0) || !(step > 0)) return [];
+  const limit = stamp?.bestCharacter?.maxCapacity ?? 0;
+  const raises = [];
+  for (let from = stamp.maxLevel; raises.length < MAX_RAISES; from += step) {
+    const raised = { ...stamp, level: from };
+    const gilded = getMinReduction(raised, account, true, limit, merits).reduction;
+    raises.push({
+      level: from + step,
+      materialCost: Math.floor(getMaterialCost(from, stamp, account, 0, true, merits)),
+      goldCost: getGoldCostToMaxLevel({ ...stamp, level: raises.length ? from : stamp.level, maxLevel: from + step }, account),
+      plain: getMinReduction(raised, account, false, limit, merits).reduction,
+      gilded
+    });
+    if (gilded !== 0) break;
   }
-  const reductionIncrement = account?.atoms?.atoms?.[0]?.baseBonus * account?.atoms?.atoms?.[0]?.level;
-  const topTier = stamp?.level + stamp?.reqItemMultiplicationLevel * 3;
-  const futureCosts = [];
-  for (let tier = stamp?.level + stamp?.reqItemMultiplicationLevel; tier <= topTier; tier += stamp?.reqItemMultiplicationLevel) {
-    for (let j = tier === stamp?.level + stamp?.reqItemMultiplicationLevel
-      ? stampReducer
-      : 0; j <= 90; j = Math.min(90, j + reductionIncrement)) {
-      let materialCost, goldCost;
-      const futureCost = getMaterialCost(tier - stamp?.reqItemMultiplicationLevel, stamp, account, j, gildedStamp, merits);
-      if (j === 90) {
-        if (futureCost < stamp?.bestCharacter?.maxCapacity) {
-          materialCost = (tier - stamp?.reqItemMultiplicationLevel === stamp?.level
-            ? futureCost
-            : getMaterialCostToLevel(stamp?.level, tier, stamp, account, j, gildedStamp, merits));
-          goldCost = getGoldCostToLevel(stamp?.level, tier, stamp, account);
-          futureCosts.push({
-            ...stamp?.itemReq,
-            level: tier,
-            goldCost,
-            materialCost,
-            reduction: j
-          });
-        }
-        break;
-      }
-      if (futureCost < stamp?.bestCharacter?.maxCapacity) {
-        materialCost = (tier - stamp?.reqItemMultiplicationLevel === stamp?.level
-          ? futureCost
-          : getMaterialCostToLevel(stamp?.level, tier, stamp, account, j, gildedStamp, merits));
-        goldCost = getGoldCostToLevel(stamp?.level, tier, stamp, account);
-        futureCosts.push({
-          ...stamp?.itemReq,
-          level: tier,
-          goldCost,
-          materialCost,
-          reduction: j
-        });
-        break;
-      }
-      if (reductionIncrement === 0) {
-        break;
-      }
-    }
-  }
-  if (futureCosts.length === 0) {
-    const materialCost = getMaterialCost(maxCarryLevel, stamp, account, stampReducer, gildedStamp, merits);
-    const goldCost = getGoldCost(maxCarryLevel, stamp, account);
-    futureCosts.push({ ...stamp?.itemReq, level: maxCarryLevel, goldCost, materialCost, reduction: stampReducer });
-  }
-  return futureCosts;
+  return raises;
 }
 
-const getGoldCostToLevel = (level: any, maxLevel: any, stamp: any, account: any) => {
-  let total = getGoldCost(level, stamp, account);
-  for (let i = level; i < maxLevel; i++) {
-    total += getGoldCost(i, stamp, account);
-  }
-  return total
+// How many raises fit in a row, with and without gilded stamps. The reducer in use helps the first one alone.
+export const countStampRaises = (raises: ReturnType<typeof getStampRaises>, reducer = 0) => {
+  const count = (key: 'plain' | 'gilded') => {
+    const free = raises.filter((raise) => raise[key] === 0).length;
+    const first = raises[0]?.[key];
+    return free || (first != null && first <= reducer ? 1 : 0);
+  };
+  return { plain: count('plain'), gilded: count('gilded') };
 }
 
 const getGoldCost = (level: any, stamp: any, account: any) => {
@@ -270,14 +239,6 @@ export const getGoldCostToMaxLevel = (stamp: any, account: any) => {
     total += getGoldCost(i, stamp, account);
   }
   return total;
-}
-
-const getMaterialCostToLevel = (level: any, maxLevel: any, stamp: any, account: any, reduction = 0, gildedStamp: any, merits?: StampMerits) => {
-  let total = 0;
-  for (let i = level; i < maxLevel; i += stamp?.reqItemMultiplicationLevel) {
-    total += getMaterialCost(i, stamp, account, reduction, gildedStamp, merits);
-  }
-  return total
 }
 
 // The merit's bonus as the save has it, or as if it were (or weren't) the active one
