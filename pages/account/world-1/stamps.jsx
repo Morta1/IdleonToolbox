@@ -458,7 +458,7 @@ const PinButton = ({ stamp, pinned, onToggle, sx }) => <IconButton
   aria-label={`${pinned ? 'Unpin' : 'Pin'} ${cleanUnderscore(stamp.displayName)}`}
   aria-pressed={pinned}
   onClick={() => onToggle(stamp)}
-  sx={{ width: 32, height: 32, flexShrink: 0, color: pinned ? 'primary.main' : 'text.secondary', '@media (pointer: coarse)': { width: 36, height: 44 }, ...sx }}
+  sx={{ width: 32, height: 32, flexShrink: 0, color: pinned ? 'primary.main' : 'text.secondary', '@media (pointer: coarse)': { width: 40, height: 44 }, ...sx }}
 >
   {pinned ? <IconPinFilled size={16}/> : <IconPin size={16}/>}
 </IconButton>;
@@ -466,7 +466,7 @@ const PinButton = ({ stamp, pinned, onToggle, sx }) => <IconButton
 // A phone row's details start under the stamp's name, past the pin as well as the sprite. While the Sort field shows the
 // way, the sorted heading drops its arrow: with it the two columns outgrew a 360 phone
 const TABLE_SX = {
-  '& .detail-list': { pl: '68px', '@media (pointer: coarse)': { pl: '72px' } },
+  '& .detail-list': { pl: '56px', '@media (pointer: coarse)': { pl: '64px' } },
   '@container (max-width: 859.95px)': { '& th .MuiTableSortLabel-icon': { display: 'none' } }
 };
 
@@ -484,8 +484,10 @@ const needOrder = ({ next, counts }) => {
   return (next.plain ?? 100 + next.gilded) - counts.gilded / 1000;
 };
 
-// The table's columns join by the room round it, the least read last. The sorted one always shows, so a phone's
-// sort has its number in the row
+// The table's columns join by the room round it, the least read last. The sorted one takes the first spot, which a phone
+// keeps beside the name: two columns there outgrow it
+const JOIN_ORDER = ['need', 'level', 'gilded', 'raises', 'material'];
+const JOIN_ROOMS = [460, 560, 660, 860];
 const tableColumns = ({ sort, isPinned, togglePin, openStamp, openName, reducerUnknown, keepGreenstacks, gildedStamps }) => [
   {
     key: 'name',
@@ -493,7 +495,7 @@ const tableColumns = ({ sort, isPinned, togglePin, openStamp, openName, reducerU
     sortable: true,
     value: ({ displayName }) => cleanUnderscore(displayName),
     icon: (stamp) => <>
-      <PinButton stamp={stamp} pinned={isPinned(stamp)} onToggle={togglePin} sx={{ ml: -1, mr: -0.75 }}/>
+      <PinButton stamp={stamp} pinned={isPinned(stamp)} onToggle={togglePin} sx={{ ml: -1, mr: -1.5 }}/>
       <GameIcon src={`data/${stamp.rawName}.png`} size={24} alt={''} frame={stamp.exalted ? 'etc/Exalted_Stamp_Frame.png' : undefined}/>
     </>,
     render: (stamp) => <Link component={'button'} type={'button'} variant={'body2'} underline={'hover'} data-stamp={stamp.rawName}
@@ -507,14 +509,12 @@ const tableColumns = ({ sort, isPinned, togglePin, openStamp, openName, reducerU
     label: 'Level',
     numeric: true,
     sortable: true,
-    from: { room: 460 },
     value: ({ level }) => level,
     render: ({ level, maxLevel }) => (level < maxLevel ? formatNum(level, 'level', { max: maxLevel }) : formatNum(level))
   },
   {
     key: 'material',
     label: 'Material',
-    from: { room: 860 },
     render: ({ level, maxLevel, goldCost, itemReq, materialCost, ownedMats, greenStackOwnedMats }) => {
       if (level < maxLevel) return <CoinDisplay dense maxCoins={2} money={getCoinsArray(goldCost)}/>;
       if (reducerUnknown) return null;
@@ -531,7 +531,6 @@ const tableColumns = ({ sort, isPinned, togglePin, openStamp, openName, reducerU
   {
     key: 'need',
     label: 'Reduction needed',
-    phone: true,
     sortable: true,
     sortValue: needOrder,
     info: 'The least that fits the next raise into your best carry capacity. A percent is the stamp reducer. The gilded and reducer settings don\'t change it.',
@@ -539,25 +538,27 @@ const tableColumns = ({ sort, isPinned, togglePin, openStamp, openName, reducerU
   },
   {
     key: 'raises',
-    label: 'Raises',
+    label: 'Max level raises',
     numeric: true,
     sortable: true,
-    from: { room: 660 },
-    info: 'How many max level raises in a row fit your carry capacity without gilded stamps. Your reducer helps only the first: each raise sets it back to 0%.',
+    info: 'How many times in a row you can raise the max level without gilded stamps, by carry capacity alone. It doesn\'t check the materials or coins you own. Your reducer helps only the first: each raise sets it back to 0%.',
     value: ({ counts }) => counts.plain,
     render: ({ counts }) => formatNum(counts.plain)
   },
   {
     key: 'gilded',
-    label: 'With gilded',
+    label: 'Raises with gilded',
     numeric: true,
     sortable: true,
-    from: { room: 560 },
-    info: `The same with a gilded stamp on every raise. Each raise uses one${gildedStamps == null ? '' : `: you have ${formatNum(gildedStamps)}`}.`,
+    info: `The same, with a gilded stamp on every raise, even if you own fewer.${gildedStamps == null ? '' : ` You have ${formatNum(gildedStamps)}.`}`,
     value: ({ counts }) => counts.gilded,
     render: ({ counts }) => formatNum(counts.gilded)
   }
-].map((column) => (column.key === sort?.key ? { ...column, from: undefined } : column));
+].map((column) => {
+  const spot = [sort?.key, ...JOIN_ORDER.filter((key) => key !== sort?.key)].filter((key) => key !== 'name').indexOf(column.key);
+  if (spot < 0) return column;
+  return spot ? { ...column, from: { room: JOIN_ROOMS[spot - 1] } } : { ...column, phone: true };
+});
 
 // A stamp as a tile (Decision 3): its level, the exalted frame, grey until found, its edge in its group's tone, the
 // triangle while it can level up (at the reducer in use or the step below), and the levels gained since the snapshot as a
@@ -702,10 +703,10 @@ const stampDetails = (stamp, { keepGreenstacks, reducer, reducerUnknown, exalted
         </Stack>}
       {reducerText ? <Typography variant={'body2'} color={'text.secondary'} component={'div'}>{reducerText}</Typography> : null}
     </ItemCard.Section> : null}
-    {raises.length ? <ItemCard.Section label={'Next raises'}>
+    {raises.length ? <ItemCard.Section label={'Next max levels'}>
       <NextRaises raises={raises.slice(0, RAISES_SHOWN)}/>
       <Typography variant={'caption'} color={'text.secondary'} component={'div'}>
-        Each row is one raise on its own, priced with a gilded stamp and no reducer. A raise uses one gilded stamp and sets your reducer back to 0%.
+        Each cost is for that raise alone, with a gilded stamp and no reducer. Coins cover the levels up to the new max. Each raise uses one gilded stamp and sets your reducer back to 0%.
       </Typography>
     </ItemCard.Section> : null}
     {level > 0 ? <ItemCard.Section label={'Carry capacity'}>
