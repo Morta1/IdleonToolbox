@@ -31,7 +31,8 @@ export const patchNotes = [
       'Weekly Bosses: the Battle solver finds 5 skull routes it used to miss',
       'World 3 Buildings: Build speed opens its full breakdown, and each source now shows its share of the total',
       'The Fountain: Active fill now shows on the Marble and Rubber Ducky bars too',
-      'Leaderboards: Total Green Stacks now matches the greenstack count on the Slab page'
+      'Leaderboards: Total Green Stacks now matches the greenstack count on the Slab page',
+      'Dashboard: Poppy alerts and timers now count a free reset point respec by default, and say when you need one. Alerts also no longer go missing when all your fish are still banked'
     ]
   },
   {

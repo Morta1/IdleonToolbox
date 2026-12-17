@@ -265,7 +265,7 @@ export const baseTrackers = {
           },
           { name: 'fisherooReset', checked: true },
           { name: 'greatestCatch', checked: true },
-          { name: 'respecCost', checked: false }]
+          { name: 'respecCost', checked: true }]
       }
     },
     'World 3': {
@@ -1133,8 +1133,8 @@ export const baseTrackers = {
     Clickers: {
       featherRestart: { checked: true, options: [], category: 'Orion' },
       megaFeatherRestart: { checked: true, options: [] },
-      fisherooReset: { checked: true, options: [{ name: 'respecCost', checked: false }], category: 'Poppy' },
-      greatestCatch: { checked: true, options: [{ name: 'respecCost', checked: false }] },
+      fisherooReset: { checked: true, options: [{ name: 'respecCost', checked: true }], category: 'Poppy' },
+      greatestCatch: { checked: true, options: [{ name: 'respecCost', checked: true }] },
       megaFleshRestart: { checked: true, options: [{ name: 'emulsifiedRizz', checked: false }], category: 'Bubba' },
       smokerMax: { checked: true, options: [] },
     },

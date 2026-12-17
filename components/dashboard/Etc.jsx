@@ -96,6 +96,7 @@ export const useTimerRows = ({ characters, account, lastUpdated, trackers, bookA
   // With the respec option, the cost after Poppy's free respec into the discount spirals (null when it saves nothing)
   const kangarooCost = (index, tracker) => (trackers?.Clickers?.[tracker]?.options?.find(({ name }) => name === 'respecCost')?.checked
     ? account?.kangaroo?.upgrades?.[index]?.respecCost : null) ?? account?.kangaroo?.upgrades?.[index]?.cost;
+  const kangarooWord = (index) => (kangarooFish >= account?.kangaroo?.upgrades?.[index]?.cost ? 'Restart available' : 'Available after a respec');
   const nextFisherooReset = now + (kangarooCost(6, 'fisherooReset') - kangarooFish) / account?.kangaroo?.fishRate * 60 * 1000;
   const nextGreatestCatch = now + (kangarooCost(11, 'greatestCatch') - kangarooFish) / account?.kangaroo?.fishRate * 60 * 1000;
   const frDuration = getDuration(now, nextFisherooReset);
@@ -423,7 +424,7 @@ export const useTimerRows = ({ characters, account, lastUpdated, trackers, bookA
           failed={failed('kangaroo')}
           time={nextFisherooReset}
           icon={'etc/KUpga_6.png'}
-          placeholder={'Restart available'}
+          placeholder={kangarooWord(6)}
         /> : null}
         {trackers?.Clickers?.greatestCatch?.checked && kangarooFish > 0 ? <TimerRow target="Clickers.greatestCatch"
           page={'/account/clickers/kangaroo'}
@@ -431,7 +432,7 @@ export const useTimerRows = ({ characters, account, lastUpdated, trackers, bookA
           failed={failed('kangaroo')}
           time={nextGreatestCatch}
           icon={'etc/KUpga_11.png'}
-          placeholder={'Restart available'}
+          placeholder={kangarooWord(11)}
         /> : null}
         {trackers?.Clickers?.megaFleshRestart?.checked && account?.bubba ? <TimerRow target="Clickers.megaFleshRestart"
           page={'/account/clickers/bubba'}
@@ -687,9 +688,9 @@ const readRow = ({ failed, time, value, forcePlaceholder, long, lastUpdated }) =
   // No time to count to (a save with no reset countdown): the row says what a failed one says, never a state
   const noTime = failed || (time == null && value === undefined && !forcePlaceholder);
   const deadline = deadlineOf(time, lastUpdated);
-  // A date past what a Date can hold has no exact time either
+  // A date past what a Date can hold has no exact time either. One before it is long over
   const dated = Number.isFinite(deadline) && isValid(new Date(deadline));
-  const farOff = long || (Number.isFinite(deadline) && !dated);
+  const farOff = long || (Number.isFinite(deadline) && !dated && deadline > 0);
   const over = !farOff && (forcePlaceholder || isOver(deadline));
   return { noTime, deadline, dated, farOff, over };
 };

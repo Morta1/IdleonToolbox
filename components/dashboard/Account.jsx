@@ -263,11 +263,11 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
                   iconPath={'etc/KShiny'}/> : null}
               {alerts?.['World 2']?.kangaroo?.fisherooReset ?
                 <Alert target={'World 2.kangaroo.fisherooReset'}
-                  title={'Fisheroo Reset can be upgraded'}
+                  title={`Fisheroo Reset can be upgraded${alerts?.['World 2']?.kangaroo?.fisherooReset === 'respec' ? ' after a reset point respec' : ''}`}
                   iconPath={'etc/KUpga_6'}/> : null}
               {alerts?.['World 2']?.kangaroo?.greatestCatch ?
                 <Alert target={'World 2.kangaroo.greatestCatch'}
-                  title={'Greatest Catch can be upgraded'}
+                  title={`Greatest Catch can be upgraded${alerts?.['World 2']?.kangaroo?.greatestCatch === 'respec' ? ' after a reset point respec' : ''}`}
                   iconPath={'etc/KUpga_11'}/> : null}
               {alerts?.['World 2']?.islands?.unclaimedDays ?
                 <Alert target={'World 2.islands.unclaimedDays'}

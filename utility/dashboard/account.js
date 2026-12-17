@@ -724,7 +724,7 @@ export const getWorld2Alerts = (account, fields, options, characters) => {
     }
   }
 
-  if (fields?.kangaroo?.checked && account?.accountOptions?.[OPT.kangarooFish] > 0) {
+  if (fields?.kangaroo?.checked && account?.kangaroo?.totalFish > 0) {
     const kangaroo = {};
     if (options?.kangaroo?.shinyThreshold?.checked && account?.kangaroo?.shinyProgress > options?.kangaroo?.shinyThreshold?.props?.value) {
       kangaroo.shinyThreshold = options?.kangaroo?.shinyThreshold?.props?.value;
@@ -736,16 +736,20 @@ export const getWorld2Alerts = (account, fields, options, characters) => {
     // `totalFish` counts the fish banked since the last Poppy visit; the raw counter only moves
     // when the player opens the Poppy menu in game, so it under-reports for days at a time.
     // With the respec option, the cost after Poppy's free respec into the discount spirals (null when it saves nothing)
-    const kangarooCost = (upgrade) => (options?.kangaroo?.respecCost?.checked ? upgrade?.respecCost : null) ?? upgrade?.cost;
-    if (options?.kangaroo?.fisherooReset?.checked && fisherooReset && account?.kangaroo?.totalFish >= kangarooCost(fisherooReset)) {
-      kangaroo.fisherooReset = true;
+    const affordable = (upgrade) => {
+      if (account?.kangaroo?.totalFish >= upgrade?.cost) return 'now';
+      const respecCost = options?.kangaroo?.respecCost?.checked ? upgrade?.respecCost : null;
+      return respecCost != null && account?.kangaroo?.totalFish >= respecCost ? 'respec' : null;
+    };
+    if (options?.kangaroo?.fisherooReset?.checked && fisherooReset && affordable(fisherooReset)) {
+      kangaroo.fisherooReset = affordable(fisherooReset);
     }
     const greatestCatch = account?.kangaroo?.upgrades?.find(({
       unlocked,
       name
     }) => name === 'Greatest_Catch' && unlocked);
-    if (options?.kangaroo?.greatestCatch?.checked && greatestCatch && account?.kangaroo?.totalFish >= kangarooCost(greatestCatch)) {
-      kangaroo.greatestCatch = true;
+    if (options?.kangaroo?.greatestCatch?.checked && greatestCatch && affordable(greatestCatch)) {
+      kangaroo.greatestCatch = affordable(greatestCatch);
     }
     if (Object.keys(kangaroo).length > 0) {
       alerts.kangaroo = kangaroo;
