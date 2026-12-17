@@ -692,7 +692,6 @@ purrmep major link
 quenchie
 quest
 rando event looty
-rank 0
 rank boost
 rat king
 rate

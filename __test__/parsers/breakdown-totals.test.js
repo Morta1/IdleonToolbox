@@ -56,10 +56,12 @@ describe('breakdown totals, on every save', () => {
   });
 
   // Every line without a page to open, by source: a new or renamed line changes the list, so it gets an entry in
-  // utility/breakdownSourceLinks.js (or stays here on purpose) instead of silently losing its link
+  // utility/breakdownSourceLinks.js (or stays here on purpose) instead of silently losing its link. Numbered rank
+  // lines (Refinery next ranks: "Rank 57", "Rank 58 to 60") depend on each save, so they stay out of the list
   it('lists the lines that link to no page', async () => {
     const unlinked = new Set(SAVES.flatMap(({ checked }) => checked.flatMap(({ breakdown }) => breakdownLines(breakdown.tree)
-      .filter((line) => !breakdownLinkFor(line)).map((line) => sourceKey(line.name)))));
+      .filter((line) => !breakdownLinkFor(line)).map((line) => sourceKey(line.name))
+      .filter((key) => !/^rank [\d,]+( to [\d,]+)?$/.test(key)))));
     await expect(`${[...unlinked].sort().join('\n')}\n`).toMatchFileSnapshot('./__snapshots__/unlinked-breakdown-lines.txt');
   });
 
