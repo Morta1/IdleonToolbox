@@ -41,6 +41,13 @@ const getRankRequired = (upgrade: number) => [0, 0, 5, 15, 25][upgrade] ?? 0;
 // game: "OreMunch:ExpReq"
 const getExpRequired = (rank: number) => Math.pow(rank, 2) + (5 * Math.pow(1.12, rank) + 3 * rank);
 
+// EXP still needed to reach a rank: rank-ups keep the leftover EXP, so the steps add up
+const getExpToRank = (rank: number, exp: number, target: number) => {
+  let need = -exp;
+  for (let step = rank; step < target; step++) need += getExpRequired(step);
+  return Math.max(0, need);
+};
+
 // game: "CostType"
 const getOreIndex = (muncher: number, upgrade: number) => Math.round(2 * muncher + 1 + Math.floor(upgrade / 3));
 
@@ -119,6 +126,7 @@ export const getOreMunchers = (account: Account) => {
           owned,
           rankRequired,
           unlocked,
+          hoursToUnlock: unlocked ? 0 : getExpToRank(rank, exp, rankRequired) / expPerHour.value,
           hasBonus,
           totalBonus: getOreMuncherBonus(account, muncher, index),
           // game: "CanWeAfford"

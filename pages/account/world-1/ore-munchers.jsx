@@ -20,15 +20,19 @@ const describe = (description, bonus) => cleanUnderscore(description)
   .replace('}x', `${notateNumber(1 + bonus / 100, 'MultiplierInfo')}x`)
   .replace(/[{$]/, () => formatNum(bonus));
 
-const upgradeCard = ({ index, name, level, ore, cost, owned, unlocked, rankRequired, hasBonus, totalBonus, bonus, description }, failed) => {
+const upgradeCard = ({ index, name, level, ore, cost, owned, unlocked, rankRequired, hoursToUnlock, hasBonus, totalBonus, bonus, description }, failed) => {
   const status = !failed && !unlocked ? 'locked' : undefined;
+  const unlockRow = status ? [['AFK to unlock', formatDuration(hoursToUnlock * 3600)]] : [];
   return <ItemCard key={index} icon={`data/${ore}.png`} title={cleanUnderscore(name)} level={failed ? undefined : { value: level }}
                    status={status} statusLabel={status ? `Unlocks at rank ${rankRequired}` : undefined}
                    footer={<ItemCard.Cost icon={`data/${ore}.png`} need={cost} have={failed ? undefined : owned}/>}>
     {hasBonus ? <>
       <ItemCard.Desc text={describe(description, totalBonus)}/>
-      <ItemCard.Facts rows={[['Per level', `+${formatNum(bonus)}${/}x|{%/.test(description) ? '%' : ''}`]]}/>
-    </> : <ItemCard.Desc text={'The game has not given this one a bonus yet.'}/>}
+      <ItemCard.Facts rows={[['Per level', `+${formatNum(bonus)}${/}x|{%/.test(description) ? '%' : ''}`], ...unlockRow]}/>
+    </> : <>
+      <ItemCard.Desc text={'The game has not given this one a bonus yet.'}/>
+      {unlockRow.length ? <ItemCard.Facts rows={unlockRow}/> : null}
+    </>}
   </ItemCard>;
 };
 
