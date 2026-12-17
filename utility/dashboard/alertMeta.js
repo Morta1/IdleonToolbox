@@ -510,6 +510,11 @@ export const alertMeta = {
         help: 'Alerts when the ribbon shelf has this many empty slots or fewer (28 slots).',
         page: { query: { t: 'Ribbons' }, label: 'Ribbons' }
       },
+      ribbonPairs: {
+        label: 'Ribbons ready to combine',
+        help: 'Alerts when your ribbon shelf has two ribbons of the same rank, below Rank 25.',
+        page: { query: { t: 'Ribbons' }, label: 'Ribbons' }
+      },
       meals: { label: 'Meals ready to level up' },
       alertOnlyCookedMeal: {
         label: 'Only meals a kitchen is cooking',

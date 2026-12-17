@@ -8,7 +8,9 @@ import {
   getChipsAndJewels,
   getHighestOverflowingLadle,
   getTotalMealSpeed,
-  maxNumberOfSpiceClicks
+  maxNumberOfSpiceClicks,
+  RIBBON_MAX_RANK,
+  RIBBON_SHELF_SLOTS
 } from '@parsers/world-4/cooking';
 import { cleanUnderscore, getNextCompanionClaim, hoursUntilDailyReset, notateNumber, notateProgress, totalHoursBetweenDates } from '../helpers';
 import { isRiftBonusUnlocked } from '@parsers/world-4/rift';
@@ -1114,6 +1116,16 @@ export const getWorld4Alerts = (account, fields, options, characters) => {
       // 0 empty slots is a full shelf and must alert too, so the render checks for a number, not truthiness.
       if (account?.grimoire?.ribbons?.length > 0 && emptySlots?.length <= threshold) {
         cooking.ribbons = emptySlots?.length;
+      }
+    }
+    if (options?.cooking?.ribbonPairs?.checked) {
+      // The game combines two shelf ribbons of the same rank, below the max rank.
+      const rankCounts = (account?.grimoire?.ribbons ?? []).slice(0, RIBBON_SHELF_SLOTS)
+        .filter((rank) => rank > 0 && rank < RIBBON_MAX_RANK)
+        .reduce((counts, rank) => ({ ...counts, [rank]: (counts[rank] ?? 0) + 1 }), {});
+      const pairs = Object.values(rankCounts).reduce((sum, count) => sum + Math.floor(count / 2), 0);
+      if (pairs > 0) {
+        cooking.ribbonPairs = pairs;
       }
     }
     if (options?.cooking?.cookingMastery?.checked) {

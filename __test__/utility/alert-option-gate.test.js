@@ -57,5 +57,10 @@ describe('option checkboxes', () => {
     expect(run(getWorld4Alerts, full, section)?.cooking?.ribbons).toBe(0);
     expect(run(getWorld4Alerts, oneEmpty, section)?.cooking?.ribbons).toBeUndefined();
     expect(run(getWorld4Alerts, noShelf, section)?.cooking?.ribbons).toBeUndefined();
+    // Pairs to combine: shelf only, same rank, never at the max rank.
+    const pairs = (ribbons) => run(getWorld4Alerts, { ...full, grimoire: { ribbons } },
+      { cooking: { checked: true, options: [{ name: 'ribbonPairs', checked: true }] } })?.cooking?.ribbonPairs;
+    expect(pairs([3, 3, 3, 5, 5, 25, 25, ...Array(21).fill(0), 7, 7])).toBe(2);
+    expect(pairs([3, 4, 25, 25])).toBeUndefined();
   });
 });

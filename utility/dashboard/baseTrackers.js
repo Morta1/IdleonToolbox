@@ -399,6 +399,7 @@ export const baseTrackers = {
             },
             checked: true
           },
+          { name: 'ribbonPairs', checked: false },
           { name: 'meals', checked: true, category: 'meals' },
           { name: 'alertOnlyCookedMeal', checked: false },
           { name: 'cookingMastery', checked: true },

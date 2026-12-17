@@ -532,6 +532,10 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
                     ? 'Your ribbon shelf is full'
                     : `Your ribbon shelf has ${counted(alerts?.['World 4']?.cooking?.ribbons, 'empty slot')} left`}
                   iconPath={'data/Ribbon0'}/> : null}
+              {alerts?.['World 4']?.cooking?.ribbonPairs > 0 ?
+                <Alert target={'World 4.cooking.ribbonPairs'}
+                  title={`You have ${counted(alerts?.['World 4']?.cooking?.ribbonPairs, 'ribbon pair')} to combine`}
+                  iconPath={'data/Ribbon1'}/> : null}
               {alerts?.['World 4']?.cooking?.mealLadleCost?.count > 0 ?
                 <Alert target={'World 4.cooking.mealLadleCost'}
                   title={`${formatNum(alerts?.['World 4']?.cooking?.mealLadleCost?.count)} meal${alerts?.['World 4']?.cooking?.mealLadleCost?.count > 1 ? 's are' : ' is'} below ${formatGame(alerts?.['World 4']?.cooking?.mealLadleCost?.threshold, 'Big', { whole: true })} ladle${alerts?.['World 4']?.cooking?.mealLadleCost?.threshold === 1 ? '' : 's'} to level up`}

@@ -9,7 +9,8 @@ export const patchNotes = [
     'gameVer': '2.3.562',
     'date': '17/12/2026',
     'features': [
-      'Stamps: a Table view shows how many times you can raise each stamp\'s max level and the reduction the next raise needs, and you can pin stamps to keep them at the top'
+      'Stamps: a Table view shows how many times you can raise each stamp\'s max level and the reduction the next raise needs, and you can pin stamps to keep them at the top',
+      'Dashboard: new alert for ribbons on your shelf that can be combined, off by default in the Cooking alerts'
     ],
     'fixes': [
       'Stamps: the list of next max levels no longer overstates coin costs or stops at three',
