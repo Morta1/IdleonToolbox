@@ -80,7 +80,8 @@ export const getConstructionBreakdowns = (board: any[], account: any, characters
     const speed = getPlayerConstructionSpeedParts(character, account, characters);
     const unboosted = statOf(slot, 'a') / (1 + boost / 100);
     return amountGroup(character.name, [
-      amountGroup('Build speed', speed.tree),
+      // Not a group of its own: an amount inside a product gets no share, and neither would its sources
+      ...speed.tree,
       productGroup('Board multiplier', buildMulti),
       ...sinceUpdate(unboosted, speed.value * product(buildMulti)),
       boostLine(boost)

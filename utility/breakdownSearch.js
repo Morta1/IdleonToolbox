@@ -82,6 +82,10 @@ const ENTRIES = [
   { statName: 'Bonus multi', label: 'Vote ballot bonus multi', url: '/account/world-2/vote-ballot' },
   { statName: 'Meritocracy multi', url: '/account/world-2/vote-ballot', query: { t: 'Meritocracy' } },
 
+  { statName: 'Build rate', aliases: ['build speed', 'construction speed'], url: '/account/world-3/construction' },
+  { statName: 'Player XP rate', label: 'Construction player XP rate', url: '/account/world-3/construction' },
+  { statName: 'Flaggy rate', url: '/account/world-3/construction' },
+  { statName: 'Player XP bonus', label: 'Construction player XP bonus', url: '/account/world-3/construction' },
   { statName: 'Trimmed Build Speed', label: 'Trimmed slot build speed', url: '/account/world-3/buildings' },
   { statName: 'Combustion cycle time', url: '/account/world-3/refinery' },
   { statName: 'Synthesis cycle time', url: '/account/world-3/refinery' },

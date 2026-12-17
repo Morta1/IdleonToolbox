@@ -20,6 +20,7 @@ import { getEventShopBonus, isCompanionBonusActive } from '@parsers/misc';
 import { getMineheadBonusQTY } from '@parsers/world-7/minehead';
 import { getJewelBonus } from '@parsers/world-4/lab';
 import { getOutpostRogBonus } from '@parsers/class-specific/royalGuardian';
+import type { StatBreakdown } from '@parsers/breakdown';
 import type { IdleonData, Account } from '../types';
 import { saveField } from '@parsers/saveField';
 import { getBubbleBonus, getVialsBonusByStat } from '@parsers/world-2/alchemy';
@@ -618,14 +619,16 @@ export const getYellowJellyBuild = (account: any) => {
   return { slotExists, slotOpen, rate, ready, timeLeft };
 }
 
-export const getTrimmedBuildSpeed = (account: any) => {
+// buildRate: the board's build rate breakdown, so the build speed line opens into its sources. Passed in, because its
+// module reads the characters and imports this one.
+export const getTrimmedBuildSpeed = (account: any, buildRate?: StatBreakdown) => {
   const buildSpeed = account?.construction?.totalBuildRate ?? 0;
   const multipliers = getGildedBoostioMultipliers(account);
   const value = buildSpeed * evaluateBreakdownNode(multipliers);
   return {
     value,
     breakdown: createBreakdown('Trimmed Build Speed', String(notateNumber(value, 'Big')), [
-      flat('Build speed', buildSpeed),
+      buildRate ? sumGroup('Build speed', buildRate.tree, { unit: 'flat' }) : flat('Build speed', buildSpeed),
       multipliers
     ])
   };

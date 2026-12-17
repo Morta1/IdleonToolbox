@@ -4,6 +4,7 @@ import { Box } from '@mui/material';
 import { cleanUnderscore, formatNum } from 'utility/helpers';
 import { formatGame } from '@utility/gameNotation';
 import { getBuildCost, getExtraMaxLevels, getGildedBoostioBonus, getTotalGildedSlots, getTrimmedBuildSpeed } from '@parsers/world-3/construction';
+import { getConstructionBreakdowns } from '@parsers/world-3/constructionBreakdowns';
 import { towers as towersTable } from '@website-data';
 import { NextSeo } from 'next-seo';
 import { MissingData, isSectionFailed } from '@components/common/styles';
@@ -143,7 +144,10 @@ const Buildings = () => {
   const towersFailed = isSectionFailed(state?.account, 'towers');
   const constructionFailed = isSectionFailed(state?.account, 'construction');
   const buildSpeed = state?.account?.construction?.totalBuildRate ?? 0;
-  const trimmedBuildSpeed = getTrimmedBuildSpeed(state?.account);
+  const buildSpeedBreakdown = constructionFailed
+    ? undefined
+    : getConstructionBreakdowns(state?.account?.construction?.board, state?.account, state?.characters).totalBuildRate;
+  const trimmedBuildSpeed = getTrimmedBuildSpeed(state?.account, buildSpeedBreakdown);
   const parsed = buildingsOf(state?.account, state?.lastUpdated);
   const buildings = towersFailed && !parsed.length ? catalogAtZero() : parsed;
 
@@ -154,6 +158,7 @@ const Buildings = () => {
     ? buildings.toSorted((a, b) => (a?.isMaxed - b?.isMaxed) || (sort?.order === 'desc' ? compare(b, a) : compare(a, b)))
     : buildings;
   const shown = toolbar?.hideMaxed ? sorted.filter(({ isMaxed }) => !isMaxed) : sorted;
+  const buildSpeedText = `${formatNum(buildSpeed)}/hr`;
   const trimmedText = `${formatGame(trimmedBuildSpeed?.value ?? 0, 'Big')}/hr`;
 
   return <>
@@ -165,7 +170,8 @@ const Buildings = () => {
     <PageSummary>
       <StatTile label={'Total building levels'} value={towersFailed ? '-' : state?.account?.towers?.totalLevels ?? 0}
                 kind={'amount'}/>
-      <StatTile label={'Build speed'} value={constructionFailed ? '-' : `${formatNum(buildSpeed)}/hr`}/>
+      <StatTile label={'Build speed'} value={constructionFailed ? '-' : buildSpeedText} breakdownTitle={'Build speed'}
+                breakdown={buildSpeedBreakdown ? { ...buildSpeedBreakdown, totalValue: buildSpeedText } : undefined}/>
       <StatTile label={'Trimmed build speed'} value={constructionFailed ? '-' : trimmedText} breakdownTitle={'Trimmed build speed'}
                 breakdown={!constructionFailed && trimmedBuildSpeed?.breakdown
                   ? { ...trimmedBuildSpeed.breakdown, totalValue: trimmedText }
