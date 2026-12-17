@@ -1,7 +1,8 @@
 import { getOreMuncherMulti } from '@parsers/world-1/oreMunchers';
-import { gameFill, tryToParse, lavaLog, lavaLog2, GAME_LN10 } from '@utility/helpers';
+import { cleanUnderscore, gameFill, tryToParse, lavaLog, lavaLog2, GAME_LN10 } from '@utility/helpers';
 import { sumSaveArray } from '@parsers/world-7/saveTotals';
-import { gameTables, research as researchData, superbitsUpgrades, sushiUpgrades as sushiUpgradesData } from '@website-data';
+import { additiveGroup, createBreakdown, flat, multiplier, percent, productGroup, sourceName } from '@parsers/breakdown';
+import { artifacts, gameTables, oreMunchers, researchGridSquares, research as researchData, superbitsUpgrades, sushiUpgrades as sushiUpgradesData } from '@website-data';
 import { getArcadeBonus } from '@parsers/world-2/arcade';
 import { getResearchGridBonus } from '@parsers/world-7/research';
 import { getMineheadBonusQTY } from '@parsers/world-7/minehead';
@@ -36,6 +37,11 @@ const getKnowledgeAfterOpen = (level: number, xp: number) => {
   return { openLevel, openXp, openXpReq: getKnowledgeXpReq(openLevel), pendingLevels: openLevel - level };
 };
 const SUSHI_COLUMNS = 15;
+
+const SUSHI_URL = '/account/world-7/sushi-station';
+const SUSHI_BOARD_LINK = { url: SUSHI_URL, tab: 'Sushi' };
+const SUSHI_UPGRADES_LINK = { url: SUSHI_URL, tab: 'Upgrades' };
+const SUSHI_KNOWLEDGE_LINK = { url: SUSHI_URL, tab: 'Sushi Bonuses' };
 
 // game: "SushiStuff:FuelCost", the fuel to cook a tier
 const getNextFuelCost = (tier: number) => (tier === 5 ? 176 : 10 * Math.pow(1.83, tier) - Math.pow(tier, 2));
@@ -356,6 +362,49 @@ export const getSushiStation = (idleonData: any, account: any) => {
     }
   }
 
+  // The board without the multis: what its sushi make alone, then with their Hot Slots, then with Barium fires too
+  const board = { base: 0, withSlots: 0, withFires: 0 };
+  for (let i = 0; i < SUSHI_SLOTS; i++) {
+    const base = getCurrencyPerTier(slotTiers[i] ?? -1);
+    const withSlot = base * (slotEffects[i] === 1 ? 1 + 50 * slotEffectBase / 100 : 1);
+    board.base += base;
+    board.withSlots += withSlot;
+    board.withFires += withSlot * (fireplaceTypes[i % SUSHI_COLUMNS] === 1 ? 1 + 150 * fireplaceEffectBase / 100 : 1);
+  }
+  const upgradeLine = (idx: number) => percent(cleanUnderscore((sushiUpgradesData as any)?.[idx]?.[0]) ?? `Upgrade ${idx}`,
+    getUpgradeQTY(idleonData, upgradeLevels, idx), { link: SUSHI_UPGRADES_LINK });
+  const currencyPerHRBreakdown = createBreakdown('Bucks per hour', currencyPerHR, [
+    productGroup('Sushi on your board', [
+      flat('Sushi', board.base),
+      multiplier('Hot Slots', board.base > 0 ? board.withSlots / board.base : 1, { link: SUSHI_BOARD_LINK }),
+      multiplier('Barium fireplaces', board.withSlots > 0 ? board.withFires / board.withSlots : 1, { link: SUSHI_BOARD_LINK })
+    ], { unit: 'flat' }),
+    productGroup('Sushi Station', [
+      multiplier('Unique sushi', Math.pow(1.1, uniqueSushi), { link: SUSHI_BOARD_LINK }),
+      multiplier('Combo Meter', comboMulti, { link: SUSHI_UPGRADES_LINK }),
+      multiplier('Knowledge', 1 + (knowledgeTotals[0] ?? 0) / 100, { link: SUSHI_KNOWLEDGE_LINK }),
+      multiplier('Overtuned Fuel', 1 + overtunedMulti / 100, { link: SUSHI_UPGRADES_LINK }),
+      additiveGroup('Customer Surcharge', [
+        ...[30, 31, 32, 33, 34].map(upgradeLine),
+        percent(sourceName('Superbit', (superbitsUpgrades as any)?.[67]?.name), 100 * superbit67)
+      ]),
+      additiveGroup('No Tax on Tips', [upgradeLine(40)]),
+      additiveGroup('Wage Meter and Tier Vision', [41, 43].map(upgradeLine))
+    ]),
+    productGroup('Other sources', [
+      multiplier('Arcade (Sushi Bucks)', 1 + arcadeBonus67 / 100),
+      multiplier('Event Shop', 1 + eventShopBonus45),
+      multiplier(sourceName('Ore muncher', (oreMunchers as any)?.[3]?.[2]?.name), getOreMuncherMulti(account, 3, 2)),
+      multiplier("Bundle (Kelp N' Roll Pack)", 1 + bonVBundle),
+      multiplier('Bundle (Gelatinous Pack)', 1 + banJBundle),
+      multiplier('Button', 1 + getButtonBonus(account, 2) / 100),
+      multiplier(sourceName('Research Grid', (researchGridSquares as any)?.[189]?.name), 1 + researchGrid189 / 100),
+      multiplier('Minehead (max 1.25x)', Math.max(1, Math.min(1.25, 1 + mineheadBonus11 / 100))),
+      multiplier('Atom (Phosphorus)', 1 + atomBonus14 / 100),
+      multiplier(sourceName('Artifact', (artifacts as any)?.[39]?.name), 1 + sailingArt39)
+    ])
+  ]);
+
   // --- Slots ---
   const slots = Array.from({ length: SUSHI_SLOTS }, (_, i) => {
     const tier = slotTiers[i] ?? -1;
@@ -458,7 +507,7 @@ export const getSushiStation = (idleonData: any, account: any) => {
     // station draws, so the save can hold more than the cap
     fuel: { current: Math.min(fuel, fuelCap), stored: fuel, overCap: Math.max(0, fuel - fuelCap), cap: fuelCap, generation: fuelGen },
     currency: {
-      bucks, currencyMulti, currencyPerHR, overtunedMulti,
+      bucks, currencyMulti, currencyPerHR, currencyPerHRBreakdown, overtunedMulti,
       combo: {
         best: bestCombo,
         multi: comboMulti,

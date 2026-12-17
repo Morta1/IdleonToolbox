@@ -112,7 +112,11 @@ const SushiStation = () => {
       <StatTile label={'Bucks'} icon={'etc/Bucks.png'}
                 value={<Num value={Math.floor(currency?.bucks ?? 0)} game={'SushiStuff.UpgCost'} whole/>}/>
       <StatTile label={'Bucks per hour'} icon={'etc/Bucks.png'}
-                value={<Num value={Math.floor(currency?.currencyPerHR ?? 0)} game={'SushiStuff.CurrencyperHR'}/>}/>
+                value={<Num value={Math.floor(currency?.currencyPerHR ?? 0)} game={'SushiStuff.CurrencyperHR'}/>}
+                breakdown={currency?.currencyPerHRBreakdown ? {
+                  ...currency.currencyPerHRBreakdown,
+                  totalValue: formatGame(Math.floor(currency.currencyPerHR ?? 0), 'SushiStuff.CurrencyperHR')
+                } : undefined}/>
       {currency?.combo?.unlocked ? <StatTile label={'Combo multi'} icon={'etc/Bucks.png'}
                                              value={<Num value={currency?.combo?.multi ?? 1} game={'SushiStuff.ComboMulti'} unit={'x'}/>}
                                              sub={`Best combo ${formatNum(currency?.combo?.best ?? 0)}`}

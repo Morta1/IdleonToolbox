@@ -11,7 +11,8 @@ export const patchNotes = [
     'features': [
       'Stamps: a Table view shows how many times you can raise each stamp\'s max level and the reduction the next raise needs, and you can pin stamps to keep them at the top',
       'Dashboard: new alert for ribbons on your shelf that can be combined, off by default in the Cooking alerts',
-      'Dashboard: the talents below max level alert can wait until a tab has a set number of points to spend'
+      'Dashboard: the talents below max level alert can wait until a tab has a set number of points to spend',
+      'Sushi Station: Bucks per hour now has a breakdown of every bonus behind it'
     ],
     'fixes': [
       'Stamps: the list of next max levels no longer overstates coin costs or stops at three',
