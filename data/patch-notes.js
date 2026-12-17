@@ -30,7 +30,8 @@ export const patchNotes = [
       'Dashboard: the Food rules alert shows an icon for every food that should not be equipped, not just the first one',
       'Weekly Bosses: the Battle solver finds 5 skull routes it used to miss',
       'World 3 Buildings: Build speed opens its full breakdown, and each source now shows its share of the total',
-      'The Fountain: Active fill now shows on the Marble and Rubber Ducky bars too'
+      'The Fountain: Active fill now shows on the Marble and Rubber Ducky bars too',
+      'Leaderboards: Total Green Stacks now matches the greenstack count on the Slab page'
     ]
   },
   {
