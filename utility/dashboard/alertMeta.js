@@ -1281,7 +1281,8 @@ export const alertMeta = {
       superTalentLeftToSpend: { label: 'Unspent super talent points' },
       unmaxedTalents: {
         label: 'Talents below max level',
-        help: 'Alerts when a class talent still has talent points left to spend before its max level.'
+        help: 'Alerts when a talent tab has at least this many points you can spend on talents below max level. To skip a talent, tick it under Ignored talents in All Talents settings.',
+        unit: 'points'
       },
       libraryUpgradableTalents: {
         label: 'Talents the library can raise',

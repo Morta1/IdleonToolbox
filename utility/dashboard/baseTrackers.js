@@ -1030,7 +1030,9 @@ export const baseTrackers = {
       }, {
         name: 'unmaxedTalents',
         checked: true,
-        helperText: 'Alert when a class talent still has talent points left to spend before its max level'
+        type: 'input',
+        props: { label: 'Points threshold', value: 1, minValue: 1 },
+        helperText: 'Alert when a talent tab has at least this many points you can spend on talents below max level'
       }, {
         name: 'libraryUpgradableTalents',
         checked: false,

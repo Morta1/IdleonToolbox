@@ -185,7 +185,7 @@ export const talentsAlerts = (account, characters, character, lastUpdated, optio
   const ignored = options?.talents?.ignoredTalents?.checked ? options.talents.ignoredTalents.props?.value : null;
   const notIgnored = ({ name }) => !ignored?.[name];
   if (options?.talents?.unmaxedTalents?.checked) {
-    alerts.unmaxedTalents = getUnmaxedTalents(character).filter(notIgnored);
+    alerts.unmaxedTalents = getUnmaxedTalents(character, options.talents.unmaxedTalents.props?.value, notIgnored);
   }
   if (options?.talents?.libraryUpgradableTalents?.checked) {
     alerts.libraryUpgradableTalents = getLibraryUpgradableTalents(character).filter(notIgnored);
@@ -198,14 +198,19 @@ export const talentsAlerts = (account, characters, character, lastUpdated, optio
 const getRealTalents = (character) => character?.flatTalents?.filter(({ skillIndex, name, maxLevel }) =>
   name && maxLevel > 0 && Number.isFinite(Number(skillIndex))) || [];
 
-// Talents below their cap on a tab that still has talent points to spend - the white tier of the
-// Talents page level color legend.
-const getUnmaxedTalents = (character) => {
-  const spendableTalents = new Set(Object.values(character?.talents || {})
-    .filter((_, tab) => !character?.talentPointsLeft || character.talentPointsLeft[tab] > 0)
-    .flatMap(({ orderedTalents }) => orderedTalents?.map(({ skillIndex }) => skillIndex) || []));
-  return getRealTalents(character)
-    .filter(({ skillIndex, baseLevel, maxLevel }) => baseLevel < maxLevel && spendableTalents.has(skillIndex))
+// Talents below their cap (the white tier of the Talents page level color legend), on the tabs that can
+// take at least minPoints: the tab's points left, or the levels its talents miss when that is fewer.
+const getUnmaxedTalents = (character, minPoints, notIgnored) => {
+  const unmaxed = getRealTalents(character).filter((talent) => talent.baseLevel < talent.maxLevel && notIgnored(talent));
+  const threshold = Math.max(1, Number(minPoints) || 1);
+  const alertedTalents = new Set(Object.values(character?.talents || {}).flatMap(({ orderedTalents }, tab) => {
+    const tabTalents = new Set(orderedTalents?.map(({ skillIndex }) => skillIndex));
+    const missingLevels = unmaxed.reduce((sum, { skillIndex, baseLevel, maxLevel }) =>
+      sum + (tabTalents.has(skillIndex) ? maxLevel - baseLevel : 0), 0);
+    const spendable = Math.min(missingLevels, character?.talentPointsLeft?.[tab] ?? Infinity);
+    return spendable >= threshold ? [...tabTalents] : [];
+  }));
+  return unmaxed.filter(({ skillIndex }) => alertedTalents.has(skillIndex))
     .map(({ name, skillIndex, baseLevel, maxLevel }) => ({ name, skillIndex, level: baseLevel, target: maxLevel }));
 }
 
