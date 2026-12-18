@@ -124,8 +124,10 @@ const computedBreakdowns = (account, characters, idleonData) => {
     add('doubleStatue', doubleStatue.breakdown, doubleStatue.value);
   }
   (account.farming?.plot ?? []).forEach((crop, index) => {
-    // A locked plot's drawer explains the chance it gets once unlocked
+    // A locked plot's drawer explains the chance it gets once unlocked; a plot on its seed's last crop
+    // shows 0% beside the same tree, with nothing to rebuild
     const evolution = getCropEvolution(account, characters?.[0], crop);
+    if (evolution.isLastCrop) return;
     add(`cropEvolution[${index}]`, evolution.breakdown, getCropEvolution(account, characters?.[0], { ...crop, isLocked: 0 }).value);
   });
   getTrapsBonuses(account, characters).perCharacter.forEach(({ breakdown }, index) =>
