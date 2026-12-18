@@ -128,6 +128,10 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
               {alerts?.General?.etc?.tournamentRegister ?
                 <Alert target={'General.etc.tournamentRegister'} title={'You have not registered for the current Pet Tournament'}
                        iconPath={'data/TournyRank0'}/> : null}
+              {alerts?.General?.etc?.tournamentRogBonus ?
+                <Alert target={'General.etc.tournamentRogBonus'}
+                       title={`Compounding Outposting is on ${alerts?.General?.etc?.tournamentRogBonus}: switch it to Research EXP or Minehead before registering for the Pet Tournament`}
+                       iconPath={'data/RAupg79'}/> : null}
               {alerts?.General?.etc?.raidRegister ?
                 <Alert target={'General.etc.raidRegister'} title={'You have not registered for the current Raid'}
                        iconPath={'data/TournyRankR0'}/> : null}

@@ -64,6 +64,11 @@ export const baseTrackers = {
             helperText: 'Alert when you have not registered for the current Pet Tournament'
           },
           {
+            name: 'tournamentRogBonus',
+            checked: true,
+            helperText: 'Alert before Pet Tournament registration when Compounding Outposting is on Construction or Spelunking Stamina'
+          },
+          {
             name: 'raidRegister',
             checked: true,
             helperText: 'Alert when you have not registered for the current Raid'

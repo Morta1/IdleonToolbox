@@ -128,6 +128,12 @@ export const alertMeta = {
         group: 'Events',
         page: { pathname: '/account/misc/tournament', label: 'Tournament' }
       },
+      tournamentRogBonus: {
+        label: 'Compounding Outposting not on Research EXP or Minehead',
+        help: 'Alerts before Pet Tournament registration when Compounding Outposting is on Construction or Spelunking Stamina.',
+        group: 'Events',
+        page: { pathname: '/account/class-specific/royal-armory', query: { t: 'Armory' }, label: 'Royal Armory' }
+      },
       raidRegister: {
         label: 'Not registered for the Raid',
         help: 'Alerts when you have not registered for the current Raid.',

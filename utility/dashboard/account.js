@@ -37,7 +37,7 @@ import {
 } from '@parsers/items';
 import { getCachedAllItems } from '@utility/goals/registry/ownedItems';
 import { isJadeBonusUnlocked } from '@parsers/world-6/sneaking';
-import { BEANSTALK_BREAKPOINTS, getGuaranteedCrystalMobs, getKillroySchedule, getMiniBossesData } from '@parsers/misc';
+import { BEANSTALK_BREAKPOINTS, getEventShopBonus, getGuaranteedCrystalMobs, getKillroySchedule, getMiniBossesData } from '@parsers/misc';
 import { getRequirementAmount } from '@parsers/world-4/lab';
 import { getLandRank, getProductDoubler, getRanksTotalBonus } from '@parsers/world-6/farming';
 import { isPast } from 'date-fns';
@@ -54,7 +54,15 @@ import { getInventoryClusters, getStatuesReadyToUpgrade } from '@parsers/world-1
 import { getTomeWishPity } from '@parsers/world-4/tome';
 import { BOSS_RESPAWN_ALERTS, isMinibossReady } from './bossRespawns';
 import { getTesseractBonus } from '@parsers/class-specific/tesseract';
-import { getIdleGuards, getMissingWorkers, getRetrainedNodeDrain, getSpareWorkers, orbletUpgradeKey } from '@parsers/class-specific/royalGuardian';
+import {
+  getArmoryUpgradeBonus,
+  getIdleGuards,
+  getMissingWorkers,
+  getRetrainedNodeDrain,
+  getSpareWorkers,
+  orbletUpgradeKey,
+  ROG_BONUS_NAMES
+} from '@parsers/class-specific/royalGuardian';
 import { getCompassBonus } from '@parsers/class-specific/compass';
 import { calcTotalItemOwned } from '@parsers/storage';
 import { OPT } from '@parsers/accountOptions';
@@ -323,6 +331,14 @@ export const getGeneralAlerts = (account, fields, options, characters, lastUpdat
     const registration = getRegistrationNeeds(account);
     if (options?.etc?.tournamentRegister?.checked && registration.tournament) {
       etc.tournamentRegister = true;
+    }
+    // game: with Event Shop 46, registering banks 12 hrs into Research[7][3], paid out at the next Research
+    // menu open. Compounding Outposting (armory 79) boosts Research EXP (1) or Minehead currency (3), which
+    // that payout uses; Construction (0) and Spelunking Stamina (2) get nothing from it.
+    const selectedRogIndex = account?.royalGuardian?.outpostStats?.selectedRogIndex;
+    if (options?.etc?.tournamentRogBonus?.checked && registration.tournament && getEventShopBonus(account, 46)
+      && getArmoryUpgradeBonus(account, 79) > 0 && (selectedRogIndex === 0 || selectedRogIndex === 2)) {
+      etc.tournamentRogBonus = ROG_BONUS_NAMES[selectedRogIndex];
     }
     if (options?.etc?.raidRegister?.checked && registration.raid) {
       etc.raidRegister = true;
