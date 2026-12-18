@@ -7,6 +7,7 @@ import React from 'react';
 import {
   calcMealTime,
   calcTimeToNextLevel,
+  getMealSpeed,
   getMealBonus,
   getMealLevelCost,
   getNewKitchenCost,
@@ -44,13 +45,15 @@ const hoursText = (hours) => (Number.isFinite(hours) ? formatDuration(hours * 36
 // lands, with its bonus in the game's own fill and its progress (to the next level, or to the diamond plate with its
 // time) in the tile's note. A card each left one meal alone in a row of four under a Totals heading, and a Panel of them
 // read as one more kitchen in the kitchens' grid.
-const mealTile = (foodName, meal, { totalMealSpeed, achievements, equinoxUpgrades, account }) => {
-  const timeToDiamond = calcMealTime(11, meal, totalMealSpeed, achievements, equinoxUpgrades, account);
+const mealTile = (foodName, meal, { kitchens, achievements, equinoxUpgrades, account }) => {
+  // Only the kitchens cooking this meal feed it
+  const { speed } = getMealSpeed(kitchens, meal?.index);
+  const timeToDiamond = calcMealTime(11, meal, speed, achievements, equinoxUpgrades, account);
   const levelCost = getMealLevelCost(meal?.level, achievements, account, equinoxUpgrades);
   const diamondCost = (11 - meal?.level) * levelCost;
   const showDiamond = meal?.level < 11 && levelCost !== diamondCost;
   const isReady = meal?.amount >= levelCost;
-  const timeTillNextLevel = isReady ? 0 : calcTimeToNextLevel(levelCost - meal?.amount, meal?.cookReq, totalMealSpeed);
+  const timeTillNextLevel = isReady ? 0 : calcTimeToNextLevel(levelCost - meal?.amount, meal?.cookReq, speed);
   const realEffect = getMealBonus(account, meal).value;
   const target = showDiamond ? diamondCost : levelCost;
   const name = cleanUnderscore(meal?.name);
@@ -71,7 +74,6 @@ const Kitchens = ({
                     spices,
                     kitchens,
                     meals,
-                    totalMealSpeed,
                     lastUpdated,
                     achievements,
                     equinoxUpgrades,
@@ -92,7 +94,7 @@ const Kitchens = ({
     }, {})
   }
   const totals = Object.entries(calcTotals(kitchens) ?? {});
-  const progressOptions = { totalMealSpeed, achievements, equinoxUpgrades, account };
+  const progressOptions = { kitchens, achievements, equinoxUpgrades, account };
   const ownedSpice = (rawName) => spices?.available?.find((spice) => spice?.rawName === rawName)?.amount ?? 0;
   const builtKitchens = kitchens?.filter(Boolean) ?? [];
   const makingRecipe = builtKitchens.some((kitchen) => kitchen?.status >= 3);

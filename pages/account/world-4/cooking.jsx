@@ -98,7 +98,6 @@ const Cooking = () => {
                {...cooking}
                kitchens={kitchens}
                achievements={achievements}
-               totalMealSpeed={totalMealSpeed}
                account={account}
                artifacts={sailing?.artifacts}
                mealMaxLevel={cooking?.mealMaxLevel}
@@ -111,7 +110,6 @@ const Cooking = () => {
                   achievements={achievements}
                   lastUpdated={state?.lastUpdated}
                   characters={characters}
-                  totalMealSpeed={totalMealSpeed}
                   lab={account?.lab}
                   equinoxUpgrades={account?.equinox?.upgrades}
                   account={account}

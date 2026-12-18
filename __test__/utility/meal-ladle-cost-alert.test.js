@@ -36,6 +36,15 @@ describe('meals below a ladle cost alert', () => {
     expect(run(section(0.4))).toBeUndefined();
   });
 
+  it('times a cooked meal at its own kitchens only', () => {
+    // 'pricey' (index 1) cooks in the speed 10 kitchen: 50 ladles. 'cheap' cooks nowhere: all kitchens, 0.5 ladles.
+    const kitchens = [{ status: 2, meal: { index: 1 }, mealSpeed: 10 }, { status: 0, mealSpeed: 90 }];
+    const meals = account.cooking.meals.map((meal, index) => meal && { ...meal, index });
+    const sec = section(10);
+    expect(getWorld4Alerts({ ...account, cooking: { ...account.cooking, kitchens, meals } }, sec, getOptions(sec), [])
+      ?.cooking?.mealLadleCost).toEqual({ count: 1, threshold: 10 });
+  });
+
   it('stays quiet with no cooking speed', () => {
     const sec = section(10);
     expect(getWorld4Alerts({ ...account, cooking: { ...account.cooking, kitchens: [] } }, sec, getOptions(sec), [])?.cooking?.mealLadleCost).toBeUndefined();

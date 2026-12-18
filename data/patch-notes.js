@@ -17,7 +17,8 @@ export const patchNotes = [
     ],
     'fixes': [
       'Farming: a plot growing the last crop of its seed shows 0% crop evo, it used to show 100%',
-      'Royal Armory: maxed upgrades show their shelf number again'
+      'Royal Armory: maxed upgrades show their shelf number again',
+      'Meals: next level times and ladles now count only the kitchens cooking that meal'
     ]
   },
   {
