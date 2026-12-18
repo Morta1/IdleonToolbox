@@ -15,7 +15,8 @@ export const patchNotes = [
       'Dashboard: alerts for when the Hoops and Darts minigames are ready to play'
     ],
     'fixes': [
-      'Farming: a plot growing the last crop of its seed shows 0% crop evo, it used to show 100%'
+      'Farming: a plot growing the last crop of its seed shows 0% crop evo, it used to show 100%',
+      'Royal Armory: maxed upgrades show their shelf number again'
     ]
   },
   {

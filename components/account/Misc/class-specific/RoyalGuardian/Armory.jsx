@@ -79,7 +79,8 @@ const Armory = ({ account, upgrades, resourceStorage, resourcePerHour, costing, 
                                          targetLevel={targetLevel}
                                          targetCost={targetCost}
                                          // The game numbers shelves from 1, the catalog slots from 0
-                                         unlockText={`Shelf ${formatNum(slot + 1)}${unlocked ? '' : ` · unlocks at ${formatNum(shelfUnlockTotalLevels)} levels`}`}
+                                         meta={`Shelf ${formatNum(slot + 1)}`}
+                                         unlockText={unlocked ? null : `Unlocks at ${formatNum(shelfUnlockTotalLevels)} levels`}
                                          footerLine={footerLine}
                                          unlocked={unlocked}
                                          catalogOnly={sectionFailed}/>;

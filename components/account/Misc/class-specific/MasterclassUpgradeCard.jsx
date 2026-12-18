@@ -30,6 +30,8 @@ const MasterclassUpgradeCard = ({
                                   nextCost,
                                   targetLevel,
                                   targetCost,
+                                  // Beside the level, on every card: a maxed card drops its footer (the Armory's shelf)
+                                  meta,
                                   unlockText,
                                   // A caption under the cost: how far off the priced level is (the Armory)
                                   footerLine,
@@ -44,6 +46,7 @@ const MasterclassUpgradeCard = ({
                    title={helpIcon ? <WithLastWord text={title}>{helpIcon}</WithLastWord> : title}
                    // An uncapped upgrade reads its level with no max: the game prints "Lv N" for a max of 999 or more
                    level={{ value: level, max: Number.isFinite(maxLevel) && maxLevel < 999 ? maxLevel : null }}
+                   meta={meta}
                    status={catalogOnly ? undefined : isMaxed ? 'maxed' : unlocked ? undefined : 'locked'}
                    footer={catalogOnly ? null : <>
                      <ItemCard.Cost icon={`data/${currencyIcon}.png`} iconAlt={currencyName} game={costGame} need={nextCost}
