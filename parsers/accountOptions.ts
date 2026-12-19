@@ -272,4 +272,6 @@ export const OPT = {
   celestialSkullsClaimed: 670,
   // Toward the next Celestial Skull; claiming one empties it
   crystalSkullsFound: 671,
+  // Pet Bonus Token from the 10 day Daily Gifts streak (2.3.564)
+  petBonusToken3Owned: 674,
 } as const;

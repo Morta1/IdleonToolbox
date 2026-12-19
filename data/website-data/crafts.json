@@ -29179,8 +29179,11 @@
       }
     ]
   },
-  "undefined": {
+  "Brimstone_Fullhelm": {
     "rawName": "EquipmentHats151",
+    "type": "Equip",
+    "subType": "HELMET",
+    "itemName": "Brimstone_Fullhelm",
     "itemQuantity": 1,
     "materials": [
       {
@@ -31189,6 +31192,19 @@
         "subType": "BAR",
         "rawName": "PrehistriumBar",
         "itemQuantity": 50000
+      }
+    ]
+  },
+  "undefined": {
+    "rawName": "MaxCapBagMi13",
+    "itemQuantity": 1,
+    "materials": [
+      {
+        "itemName": "Prehistrium_Ore",
+        "type": "Consumable",
+        "subType": "ORE",
+        "rawName": "Prehistrium",
+        "itemQuantity": 50000000
       }
     ]
   },

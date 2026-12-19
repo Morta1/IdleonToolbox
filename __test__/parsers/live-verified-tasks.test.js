@@ -49,12 +49,13 @@ const GAME = {
   // DNSM.TomeQTY[6]: every task level of slots 0-7
   tomeTaskLevels: 416,
   // MonsterDefinitionsGET[mob].RespawnTime after performETCaction: the merit term per world list, W5's level on W1's
-  // per-level value for caveB, caveC overwritten by the caveD branch, fm_rat from RoyalG, unlisted mobs untouched
+  // per-level value for caveB, fm_rat from RoyalG, unlisted mobs untouched. caveC and caveD are 2.3.564 recomputes: the
+  // game now writes the Glunko result onto caveD (live caveC 27.27 on 2.3.562) and caveC takes the shared bonuses
   respawn: {
     mushG: 2.1883676409122197, shovelR: 5.878528312886275, jarSand: 2.2044481173323534, sheep: 2.9392641564431377,
     mushP: 5.584601897241962, w4a2: 5.878528312886275, w5a1: 6.319417936352746, w6a1: 9.695090670953192,
-    w7a1: 9.520392417906733, riftAll: 6.565102922736659, caveB: 7.294558803040733, caveC: 27.27272727272727,
-    caveD: 30, fm_rat: 30, poopD: 745000, caveA: 45, reindeer: 45
+    w7a1: 9.520392417906733, riftAll: 6.565102922736659, caveB: 7.294558803040733, caveC: 8.776699569996111,
+    caveD: 27.27272727272727, fm_rat: 30, poopD: 745000, caveA: 45, reindeer: 45
   },
   // Spelunk("POW_base") and Spelunk("POW_multi") (15 * Tasks[2][6][0] is one of its factors)
   powBase: 1906199,
@@ -62,7 +63,8 @@ const GAME = {
   // Spelunk("StaminaMax", i) (20 * Tasks[2][6][2])
   stamina: { 0: 556, 8: 13433 },
   // Sailing("MaxChests") (Tasks[2][4][2]), Breeding("TotalEggCapacity") (Tasks[2][3][2])
-  maxChests: 30,
+  // 30 live on 2.3.562; 2.3.564 raised the Dreamcatcher cap 4 -> 12
+  maxChests: 31,
   eggCapacity: 15
 };
 

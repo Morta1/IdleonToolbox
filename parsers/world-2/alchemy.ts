@@ -5,6 +5,7 @@ import { isArtifactAcquired } from '@parsers/world-5/sailing';
 import { getSaltLickBonus } from '@parsers/world-3/saltLick';
 import { getMealsBonusByEffectOrStat } from '@parsers/world-4/cooking';
 import { getJewelBonus, getLabBonus } from '@parsers/world-4/lab';
+import { getClamWorkBonus } from '@parsers/world-7/clamWork';
 import { getEventShopBonus, getStatCurveValue, isBundlePurchased, isCompanionBonusActive, isMasteryBonusUnlocked } from '@parsers/misc';
 import { GOD_INDEX, isMajorDivinityActive } from '@parsers/world-5/divinity';
 import { getStampNode, getStampsBonusByEffect, getStampsBonusByStat } from '@parsers/world-1/stamps';
@@ -1279,6 +1280,8 @@ export const getKrukBubblesDaily = (account: any) => {
   const spelunkBonus = getSpelunkingBonus(account, 47);
   const eventShopBonus = getEventShopBonus(account, 31);
   const mineheadBonus = getMineheadBonusQTY(account, 15);
+  // 10 * Thingies("ClamWorkBonus", 2) since 2.3.564
+  const clamWorkBonus = 10 * getClamWorkBonus(account, 2);
 
   const baseAmount = 20;
   const additiveBonus = stampBonus + legendBonus + zenithBonus;
@@ -1288,7 +1291,7 @@ export const getKrukBubblesDaily = (account: any) => {
   const percentMulti = 1 + percentBonus / 100;
 
   const scaledLevels = (baseAmount + additiveBonus) * meritocracyMulti * eventShopMulti * percentMulti;
-  const total = Math.floor(mineheadBonus + scaledLevels);
+  const total = Math.floor(mineheadBonus + clamWorkBonus + scaledLevels);
 
   return {
     value: total,
@@ -1311,7 +1314,8 @@ export const getKrukBubblesDaily = (account: any) => {
         ])
       ], { unit: 'flat' }),
       flat('Minehead', mineheadBonus),
-      flat('Rounded down', total - mineheadBonus - scaledLevels)
+      flat('Clam Work', clamWorkBonus),
+      flat('Rounded down', total - mineheadBonus - clamWorkBonus - scaledLevels)
     ], { combine: 'sum' })
   };
 }

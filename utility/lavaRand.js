@@ -1,22 +1,22 @@
 let Bf = {}
 Bf._mul = Math.imul;
-const z = {}
-var bc = function(e) {
+const A = {}
+var ac = function(e) {
   this.init(e);
 };
-((z.Rand = bc),
-  (bc.__name__ = "Rand"),
-  (bc.hash = function(e, t) {
+((A.Rand = ac),
+  (ac.__name__ = "Rand"),
+  (ac.hash = function(e, t) {
     return (null == t && (t = 5381), (e = Bf._mul(e, -862048943)), (t ^= e = Bf._mul((e << 15) | (e >>> 17), 461845907)), (t = (Bf._mul((t << 13) | (t >>> 19), 5) + -430675100) | 0), (t = Bf._mul(t ^ (t >> 16), -2048144789)), (t = Bf._mul(t ^ (t >> 13), -1028477387)) ^ (t >> 16));
   }),
-  (bc.inlineHash = function(e, t) {
+  (ac.inlineHash = function(e, t) {
     return ((e = Bf._mul(e, -862048943)), (t ^= e = Bf._mul((e << 15) | (e >>> 17), 461845907)), (t = (Bf._mul((t << 13) | (t >>> 19), 5) + -430675100) | 0), (t = Bf._mul(t ^ (t >> 16), -2048144789)), (t = Bf._mul(t ^ (t >> 13), -1028477387)) ^ (t >> 16));
   }),
-  (bc.prototype = {
+  (ac.prototype = {
     seed: null,
     seed2: null,
     init: function(e) {
-      ((this.seed = e), (this.seed2 = bc.hash(e)), 0 == this.seed && (this.seed = 1), 0 == this.seed2 && (this.seed2 = 1));
+      ((this.seed = e), (this.seed2 = ac.hash(e)), 0 == this.seed && (this.seed = 1), 0 == this.seed2 && (this.seed2 = 1));
     },
     random: function(e) {
       return ((this.seed = 36969 * (65535 & this.seed) + (this.seed >> 16)), (this.seed2 = 18e3 * (65535 & this.seed2) + (this.seed2 >> 16)), (1073741823 & (((this.seed << 16) + this.seed2) | 0)) % e);
@@ -43,6 +43,6 @@ var bc = function(e) {
     uint: function() {
       return ((this.seed = 36969 * (65535 & this.seed) + (this.seed >> 16)), (this.seed2 = 18e3 * (65535 & this.seed2) + (this.seed2 >> 16)), 1073741823 & (((this.seed << 16) + this.seed2) | 0));
     },
-    __class__: bc
+    __class__: ac
   }));
-export default bc;
+export default ac;

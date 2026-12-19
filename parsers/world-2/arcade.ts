@@ -19,6 +19,7 @@ export const getArcade = (idleonData: IdleonData, account: Account, serverVars: 
 export const ARCADE_MAX_LEVEL = 100;
 export const ARCADE_SUPER_LEVEL = 101;
 export const ARCADE_OMEGA_LEVEL = 102;
+const GUPPY_COMPANION = 178;
 
 // game: "DungeonCalc:ArcadeCost" - Lv 100 -> 101 costs 5 Cosmic balls, Lv 101 -> 102 costs 2 Omega balls;
 // null below Lv 100 (the gold-ball curve lives with the shop page)
@@ -82,12 +83,15 @@ const parseArcade = (arcadeRaw: any, account: Account, serverVars: ServerVars, c
   // 2.3.540 Omega balls (Menagerie unlock 6), spent on the Lv 101 -> 102 Omega upgrade
   const omegaBalls = (account as any)?.accountOptions?.[OPT.omegaArcadeBalls] ?? 0;
 
+  const guppyBonus = getCompanionBonus(account, GUPPY_COMPANION);
+  const omegaMulti = guppyBonus >= 1 ? Math.min(10, 6 + guppyBonus) : 6;
+
   const arcadeShopList = arcadeShop?.map((upgrade: any, index: number) => {
     const { x1, x2, func } = upgrade;
     const level = arcadeRaw?.[index] ?? 0;
     const bonus = growth(func, level, x1, x2, false);
-    // game: "ArcadeBonus" (Lv 101 Super doubles the bonus, Lv 102 Omega multiplies it by 6)
-    const superBonus = level === ARCADE_OMEGA_LEVEL ? 6 : level === ARCADE_SUPER_LEVEL ? 2 : 1;
+    // game: "ArcadeBonus" (Lv 101 Super doubles the bonus, Lv 102 Omega multiplies it by 6, plus Guppy's bonus up to 10)
+    const superBonus = level === ARCADE_OMEGA_LEVEL ? omegaMulti : level === ARCADE_SUPER_LEVEL ? 2 : 1;
     // Game bug: the check is Companions(27) == 1, so the upgraded Reindeer (1.5) doubles nothing
     const companionBonus = getCompanionBonus(account, 27) === 1 ? 2 : 1;
     return {

@@ -407,7 +407,7 @@ const getCoralKidDescription = (baseDescription: any, level: any, index: any, bo
   const bonus3 = getCoralKidUpgBonus(account, 3);
   const divinityLevel = getLoggedInSkillLevel(charactersData, 'divinity');
   const divisor = 60 + divinityLevel;
-  const hatValue = 1 + (1 + bonus3 / 100) * divinityLevel / divisor;
+  const hatValue = (1 + bonus3 / 100) * divinityLevel / divisor;
   const hatNotation = gameFill(hatValue, 'MultiplierInfo');
   description = description.replace('^', hatNotation);
 

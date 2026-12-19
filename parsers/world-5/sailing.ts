@@ -83,10 +83,11 @@ const parseSailing = (artifactsList: any, sailingRaw: any, captainsRaw: any, boa
   const dreamCatcherBonus = isArtifactAcquired(artifactsList, 'Dreamcatcher')?.bonus ?? 0;
   const chestsFromGems = account?.gemShopPurchases?.find((value: any, index: any) => index === 129) ?? 0;
   const chestsFromAchievements = getAchievementStatus(account?.achievements, 287) + getAchievementStatus(account?.achievements, 290);
+  // game: "Sailing:MaxChests" (2.3.564 raised the Dreamcatcher cap 4 -> 12 and the total cap 34 -> 99)
   const maxChests = Math.min(Math.round(5 + chestsFromGems
-    + (Math.min(4, dreamCatcherBonus)
+    + (Math.min(12, dreamCatcherBonus)
       + (account?.tasks?.[2]?.[4]?.[2] ?? 0)
-      + (chestsFromAchievements))), 34);
+      + (chestsFromAchievements))), 99);
   const chests = getChests(chestsRaw, artifactsList, serverVars, account);
   const rareTreasureChance = getRareTreasureChance();
   const lootPileList = getLootPile(lootPile);

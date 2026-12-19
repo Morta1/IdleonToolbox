@@ -3,6 +3,7 @@ import { additiveGroup, createBreakdown, evaluateBreakdownNode as evaluate, flat
 import type { BreakdownNode, StatBreakdown } from '@parsers/breakdown';
 import { getStatsFromGear } from '@parsers/items';
 import { getObolsBonus } from '@parsers/obols';
+import { getEtcObolsBonus } from '@parsers/world-7/menagerie';
 import { getHighestTalentAcrossCharacters, getTalentBonus, getTalentBonusIfActive, mainStatMap } from '@parsers/talents';
 import { getStampNode, getStampsBonusByStat } from '@parsers/world-1/stamps';
 import { bubbleLineName, getBubbleBonus, getSigilBonus, getVialsBonusByStat } from '@parsers/world-2/alchemy';
@@ -79,7 +80,7 @@ const anyTalent = (character: any, name: string) =>
   getTalentBonus(character?.flatTalents, name) || getTalentBonus(character?.flatStarTalents, name);
 
 const etcBonus = (character: any, account: any, index: number) =>
-  getStatsFromGear(character, index, account).value + getObolsBonus(character?.obols, bonuses?.etcBonuses?.[index]);
+  getStatsFromGear(character, index, account).value + getEtcObolsBonus(character, account, index);
 
 // game: ArbitraryCode("AllStatPCT"), the % all stats every main stat reads
 export const getAllStatPercentNode = (character: any, account: any, characters: any[]): BreakdownNode => {

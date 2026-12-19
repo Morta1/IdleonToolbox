@@ -380,6 +380,7 @@ gemhead
 geneology
 genie lamp
 gift
+giftmas event card
 gilded axe stamp
 gilded cyclical tubing
 gilded jar
@@ -908,6 +909,7 @@ teal knowledge
 teal tirade
 teleki'net'ic logs talent
 temple
+temple torche
 ten
 the bell
 the clamwork

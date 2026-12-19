@@ -25,7 +25,8 @@ const GAME = {
   // CauldronStats("VialBonus") / the raw vial value
   vialMulti: 3.3600000000000003,
   // Thingies("KrukBubblesDaily")
-  krukDaily: 2142,
+  // 2142 live on 2.3.562; 2.3.564 adds 10 * ClamWorkBonus(2)
+  krukDaily: 2152,
   // ArcaneType("NBLB_bubbleQTY", 0, 0) and ("NBLB_bubbleLVrangeDisp", 0 | 99)
   upgradeableBubbles: 10,
   nblbMinLevel: 3,

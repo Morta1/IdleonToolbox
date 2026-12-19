@@ -85,6 +85,7 @@ export const getTrophyBonus = (account: any, bonusName: any) => {
 // game: Gallery("GalleryBonusSystemON"). Until the character clears this map, worn trophies and nametags
 // give their own stats and the gallery gives nothing.
 const GALLERY_UNLOCK_MAP = 250;
+const NAMETAG_EVENT_SHOP = 72;
 export const isGalleryActive = (character: any) => isMapClearedBy(character, GALLERY_UNLOCK_MAP);
 
 export const getGalleryBonus = (account: any, bonusName: any, character?: any) => {
@@ -247,7 +248,10 @@ export const getTrophyBonuses = (rawSpelunk: any, account: any, character?: any)
 }
 
 const getNametagMultiplier = (nametagOwned: any, rawSpelunk: any, account: any, character?: any) => {
-  const multiplierLevels: number[] = gameTables.galleryNametagMultipliers;
+  // game: "Gallery:InitializeNametagBonuses" - Event Shop bonus 72 swaps in a list with a bigger last tier
+  const multiplierLevels: number[] = getEventShopBonus(account, NAMETAG_EVENT_SHOP) === 1
+    ? (gameTables as any).galleryNametagMultipliersEventShop ?? gameTables.galleryNametagMultipliers
+    : gameTables.galleryNametagMultipliers;
   const levelIndex = Math.min(multiplierLevels.length - 1, Math.round(nametagOwned - 1));
   const baseMultiplier = multiplierLevels[levelIndex];
   return baseMultiplier * getGalleryBonusMulti(rawSpelunk, account, character);

@@ -8,7 +8,9 @@ import { getMaxDamage } from '../../parsers/damage';
 // Totals read from the running game on 10 Oct 2026 for MortasNinth, the character active in the save
 // that latest.json was exported from, through the debug server. The game recomputed what its caches
 // held stale (EtcBonuses, the GRIND_TIME bubble) before reading.
-const GAME_CASH_MULTI = 9.90294028827609e22; // ArbitraryCode("MonsterCash"), 51 overkill tiers
+// ArbitraryCode("MonsterCash"), 51 overkill tiers. Live 9.90294028827609e22 on 2.3.562; 2.3.564 divides the friend
+// bonus by 100, recomputed on the same save
+const GAME_CASH_MULTI = 9.25424157072187e22;
 const GAME_CLASS_EXP = 1.3976006e9; // ExpMulti(0)
 
 const TOLERANCE = 1e-4;

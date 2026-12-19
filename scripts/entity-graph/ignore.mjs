@@ -11,6 +11,10 @@ export const ignore = new Set([
   'item:Experience5',
   'item:Experience6',
 
+  // 2.3.564 lists a Mining pouch recipe (from Prehistrium) for an item it never defines: the rawName occurs once in
+  // N.js, in the craft list. UPKEEP: drop this once the game defines MaxCapBagMi13.
+  'item:MaxCapBagMi13',
+
   // Bonus drop bucket rolled when a giant mob dies (gem + time candies), not an enemy.
   'monster:GiantMobzz69',
 

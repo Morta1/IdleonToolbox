@@ -1,6 +1,6 @@
 import { notateNumber } from '@utility/helpers';
 import { bonuses as bonusNames, items, itemsArray, gameTables } from '@website-data';
-import { getCompanionBonus, isBundlePurchased } from '@parsers/misc';
+import { getCompanionBonus, getEventShopBonus, isBundlePurchased } from '@parsers/misc';
 import { isMapClearedBy } from '@parsers/world-3/hatRack';
 import { saveField } from '@parsers/saveField';
 import { OPT } from '@parsers/accountOptions';
@@ -12,6 +12,7 @@ export const CAPE_SLOT = 12;
 const CATHIE_COMPANION = 105;
 // The Golden Vine slots the ban_o bundle adds
 const BUNDLE_GOLDEN_VINES = 3;
+const GOLDEN_VINE_EVENT_SHOP = 69;
 // A cape outside a Golden Vine slot gives a quarter of its bonus (the patch notes say 20%, the code says 0.25)
 const NORMAL_VINE_MULTI = 0.25;
 
@@ -84,7 +85,8 @@ const withMultipliedBonuses = (item: any, multi: number) => {
 // game: Stuff2("GoldCapeVinesOwned")
 export const getGoldCapeVinesOwned = (account: any) => Math.round(1
   + (Number(account?.accountOptions?.[OPT.capeVineGoldenVinesUnlocked]) || 0)
-  + BUNDLE_GOLDEN_VINES * (isBundlePurchased(account, 'ban_o') ? 1 : 0));
+  + BUNDLE_GOLDEN_VINES * (isBundlePurchased(account, 'ban_o') ? 1 : 0)
+  + getEventShopBonus(account, GOLDEN_VINE_EVENT_SHOP));
 
 // game: "CapevineBonusMulti" - slot 999 is the full multi the vine's own panel shows
 export const getCapeVineBonusMulti = (account: any, capeCount: number, slot: number) => {

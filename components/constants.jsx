@@ -40,7 +40,7 @@ export const PAGES = {
         { label: 'dailyGifts', icon: 'data/DG_Gift0' },
         // "Guilds" on the bar is another page. The name the nav draws: the URL and a stored pin go by label.
         { label: 'guild', display: 'My guild', icon: 'etc/Guild', tabs: ['Members', 'Bonuses'] },
-        { label: 'tournament', icon: 'data/TournyRank2', tabs: ['Companions', 'Matches', 'Leaderboard'] }
+        { label: 'tournament', icon: 'data/TournyRank2', tabs: ['Companions', 'Matches', 'Leaderboard', 'Season Rewards'] }
       ]
     },
     'prem-currency': {

@@ -56,7 +56,7 @@ import {
   getEquippedCardsData,
   getPlayerCards
 } from './cards';
-import { getStampBonus, getStampNode, getStampsBonusByEffect, getStampsBonusByStat } from './world-1/stamps';
+import { getStampBonus, getStampLineName, getStampNode, getStampsBonusByEffect, getStampsBonusByStat } from './world-1/stamps';
 import { getPlayerPostOffice, getPostOfficeBonus, getPostOfficeBoxLevel } from './world-3/postoffice';
 import {
   bubbleLineName,
@@ -76,7 +76,7 @@ import { getCharacterFamilyBonus, getFamilyBonusesSeenBy } from './family';
 import { getSaltLickBonus } from './world-3/saltLick';
 import { getDungeonFlurboStatBonus, getDungeonStatBonus } from './dungeons';
 import { getCookingEff, getCookingProwess, getMealsBonusByEffectOrStat } from './world-4/cooking';
-import { getObols, getObolsBonus, mergeCharacterAndAccountObols } from './obols';
+import { getObols, mergeCharacterAndAccountObols } from './obols';
 import { getPlayerWorship } from './world-3/worship';
 import { getPlayerQuests } from './quests';
 import { getPortalKillsLeftDisplay } from './portals';
@@ -102,6 +102,7 @@ import { getLandRank, getLandRankTotalBonus, getMarketBonus } from '@parsers/wor
 import { getVoteBonus } from '@parsers/world-2/voteBallot';
 import { getKangarooBonus } from '@parsers/world-2/kangaroo';
 import { getSchematicBonus } from '@parsers/world-5/caverns/the-well';
+import { getTorchBonus } from '@parsers/world-5/caverns/the-temple';
 import { getGrimoireBonus } from '@parsers/class-specific/grimoire';
 import { getUpgradeVaultBonus } from '@parsers/misc/upgradeVault';
 import { getGambitBonus } from '@parsers/world-5/caverns/gambit';
@@ -147,7 +148,7 @@ import { getResearchGridBonus } from '@parsers/world-7/research';
 import { getMineheadBonusQTY } from '@parsers/world-7/minehead';
 import { getSushiBonus } from '@parsers/world-7/sushiStation';
 import { getJellyBonus } from '@parsers/world-7/jellyOperator';
-import { getMenagerieBoost } from '@parsers/world-7/menagerie';
+import { getMenagerieBoost, getEtcObolsBonus } from '@parsers/world-7/menagerie';
 import { getButtonBonus } from '@parsers/world-7/button';
 import { getGuaranteedCrystalMobs } from '@parsers/misc';
 import { getFountainBonusTotal } from '@parsers/world-5/caverns/the-fountain';
@@ -1932,14 +1933,15 @@ const CGLUNKO_RESPAWN_UPGRADE = 2;
 // caveB reads the World 5 respawn merit level (Tasks[2][4][1])
 const HOLE_CAVE_MERIT_WORLD = 4;
 
-// Respawns the shared bonuses never touch. The game's caveD branch writes its result onto caveC (and leaves
-// caveD at its base), so caveC ends up with caveD's base over the Crystal Glunko Cove respawn bonuses.
+// Respawns the shared bonuses never touch. caveD (the Cavern 15 golems) takes only the Crystal Glunko Cove respawn
+// bonuses; until 2.3.564 the game wrote that result onto caveC instead.
+// game: "performETCaction:MonsterRespawnTimeReset" (caveD arm)
 const getFixedRespawn = (group: number | string | null, baseRespawn: number, account: any): number | null => {
-  if (group === null || group === 'caveD') return baseRespawn;
-  if (group === 'caveC') {
+  if (group === null) return baseRespawn;
+  if (group === 'caveD') {
     const glunkoBonus = getCglunkoBonus(account, CGLUNKO_RESPAWN_UPGRADE)
       + getSchematicBonus({ holesObject: account?.hole?.holesObject, t: 100, i: 25 });
-    return (monsters as any)?.caveD?.RespawnTime / (1 + glunkoBonus / 100);
+    return baseRespawn / (1 + glunkoBonus / 100);
   }
   if (group === ROYAL_RAT) return account?.royalGuardian?.raw?.length
     ? account?.royalGuardian?.guardian?.ratRespawn ?? baseRespawn
@@ -1976,19 +1978,21 @@ export const getRespawnRate = (character: any, account: any) => {
       flat('Respawn time', fixedRespawn)
     ], { combine: 'divide' })
   };
-  // caveB takes the W1 achievement and the W1 merit's per-level value on the W5 merit's level
+  // caveB and caveC take the W1 achievement and the W1 merit's per-level value on the W5 merit's level; caveC also
+  // takes the Temple torch respawn bonus
   const worldIndex = typeof group === 'number' ? group : 0;
-  const isHoleCave = group === 'caveB';
+  const isHoleCave = group === 'caveB' || group === 'caveC';
+  const torchBonus = group === 'caveC' ? getTorchBonus(account?.hole?.holesObject, 2) || 0 : 0;
 
   // Common bonuses (all worlds)
   const schematicBonus = getSchematicBonus({ holesObject: account?.hole?.holesObject, t: 44, i: 10 });
   const shrineBonus = getShrineBonus(account?.shrines, 7, character?.mapIndex, account?.cards, account?.sailing?.artifacts);
   const chipBonus = getPlayerLabChipBonus(character, account, 10);
   const { value: equipmentBonus, newBreakdown: newEquipmentBonusBreakdown } = getStatsFromGear(character, 47, account);
-  const obolsBonus = getObolsBonus(character?.obols, bonuses?.etcBonuses?.[47]);
+  const obolsBonus = getEtcObolsBonus(character, account, 47);
   const starSignBonus = getStarSignBonus(character, account, 'Mob_Respawn_rate');
 
-  const commonBonus = schematicBonus + shrineBonus + chipBonus + equipmentBonus + obolsBonus + starSignBonus;
+  const commonBonus = torchBonus + schematicBonus + shrineBonus + chipBonus + equipmentBonus + obolsBonus + starSignBonus;
 
   // Achievement bonus (world-specific)
   // W1/rift: AchieveStatus(44), W2: AchieveStatus(109), W5/W6/W7: 2*AchieveStatus(308)
@@ -2030,6 +2034,7 @@ export const getRespawnRate = (character: any, account: any) => {
   const sharedLines = [
     percent('Achievement', achievementBonus),
     percent('Chip', chipBonus),
+    percent('Temple torches', torchBonus),
     percent('Schematic', schematicBonus),
     percent('Obols', obolsBonus),
     percent('Shrine', shrineBonus),
@@ -2255,6 +2260,8 @@ export const getClassExpMulti = (character: any, account: any, characters: any) 
   const fountainClassExpBonus = getFountainBonusTotal(account?.hole?.holesObject, 0, 16);
   // SushiStuff("RoG_BonusQTY", 15) - Tobiko Temaki
   const sushiClassExpBonus = getSushiBonus(account, 15);
+  // StampBonusOfTypeX("classxp") (Gud EXP Stamp): its own multiplier since 2.3.564, before an ExpGainLUK6 addend
+  const stampClassXP = getStampsBonusByStat(account, 'classxp');
   // 5 * Dreamstuff("CloudBonus", 70) - equinox challenge "Reach LV. 100 for any Palette Colour in Gaming"
   const equinoxClassExpMulti = 5 * getCloudBonus(account?.equinox?.challenges, EQUINOX_CLOUD.CLASS_EXP);
   // Royal Statue 3 (CLASS EXP) - returns 0 for accounts with no Royal Guardian. The game appends
@@ -2267,6 +2274,7 @@ export const getClassExpMulti = (character: any, account: any, characters: any) 
     * (1 + cardSet12Bonus / 100)
     * (1 + bubbaRoGBonus / 100)
     * (1 + sushiClassExpBonus / 100)
+    * (1 + stampClassXP / 100)
     * (1 + equinoxClassExpMulti / 100)
     * (1 + fountainClassExpBonus / 100)
     * (1 + royalStatueClassExpBonus / 100)
@@ -2287,6 +2295,8 @@ export const getClassExpMulti = (character: any, account: any, characters: any) 
 
   // ExpGainLUK6 - additional additive
   const cardLvSpringEvent = account?.cards?.['springEvent1']?.stars ?? 0;
+  // 2 * CardLv("xmasEvent5"), the Giftmas 2026 card (2.3.564)
+  const cardLvXmasEvent5 = account?.cards?.['xmasEvent5']?.stars ?? 0;
   const comp3 = isCompanionBonusActive(account, 3) ? account?.companions?.list?.at(3)?.bonus : 0;
   const comp50Additive = isCompanionBonusActive(account, 50) ? account?.companions?.list?.at(50)?.bonus : 0;
   const shimmerBonus = (account?.accountOptions?.[OPT.shimmerClassExpLevel] ?? 0) * (account?.islands?.allShimmerBonus ?? 0);
@@ -2297,13 +2307,13 @@ export const getClassExpMulti = (character: any, account: any, characters: any) 
   const armorSetBonus = getArmorSetBonus(account, 'IRON_SET');
   const exoticBonusQTY50 = getExoticMarketBonus(account, 50);
   const opt421 = account?.accountOptions?.[OPT.hoopsClassXpBonus] ?? 0;
-  const stampClassXP = getStampsBonusByStat(account, 'classxp');
   const friendBonus1 = getFriendBonus(account, 1);
   const comp47 = isCompanionBonusActive(account, 47) ? account?.companions?.list?.at(47)?.bonus : 0;
   const comp111 = isCompanionBonusActive(account, 111) ? account?.companions?.list?.at(111)?.bonus : 0;
   const buttonBonus = getButtonBonus(account, 8);
 
   const expGainLUK6 = 2 * cardLvSpringEvent
+    + 2 * cardLvXmasEvent5
     + (comp3 + comp50Additive
       + (shimmerBonus
         + (goldenFoodBonus
@@ -2314,9 +2324,8 @@ export const getClassExpMulti = (character: any, account: any, characters: any) 
                   + (armorSetBonus
                     + (exoticBonusQTY50
                       + (opt421
-                        + (stampClassXP
-                          + (friendBonus1
-                            + (comp47 + comp111 + buttonBonus)))))))))))));
+                        + (friendBonus1
+                          + (comp47 + comp111 + buttonBonus))))))))))));
 
   // Additive bonuses in the main chain (EtcBonuses('4') + ...)
   const forthTalentBonus = getTalentBonus(character?.flatTalents, 'LUCKY_CHARMS');
@@ -2426,6 +2435,7 @@ export const getClassExpMulti = (character: any, account: any, characters: any) 
       multiplier('Celestial Skulls', celestialSkullMulti),
       multiplier('Bubba (RoG)', 1 + bubbaRoGBonus / 100),
       multiplier('Sushi (Tobiko Temaki)', 1 + sushiClassExpBonus / 100),
+      multiplier(getStampLineName(account, { stat: 'classxp' }), 1 + stampClassXP / 100),
       multiplier('Equinox Multi', 1 + equinoxClassExpMulti / 100),
       multiplier('Fountain', 1 + fountainClassExpBonus / 100),
       multiplier('Royal Statue', 1 + royalStatueClassExpBonus / 100),
@@ -2444,6 +2454,7 @@ export const getClassExpMulti = (character: any, account: any, characters: any) 
       percent('Card Set', cardSetBonus),
       percent('Card Set (0)', cardSet0Bonus),
       percent('Spring Event Card', 2 * cardLvSpringEvent),
+      percent('Giftmas Event Card', 2 * cardLvXmasEvent5),
       percent('Passive Card Bonus', passiveCardBonus),
       percent('Merit (Tasks)', isLowestLevel ? meritBonus : 0),
       percent('Upgrade Vault', (isLowestLevel ? upgradeVaultBonus : 0) + upgradeVaultBonus2 + vault35Bonus),
@@ -2480,7 +2491,6 @@ export const getClassExpMulti = (character: any, account: any, characters: any) 
       percent('Iron Set', armorSetBonus),
       percent('Exotic Market', exoticBonusQTY50),
       percent('Account Option (421)', opt421),
-      getStampNode(account, { stat: 'classxp' }, stampClassXP),
       percent('Friend Bonus', friendBonus1),
       percent('The Button', buttonBonus)
     ])
@@ -2497,7 +2507,7 @@ export const getClassExpMulti = (character: any, account: any, characters: any) 
 * companions * researchGrid * sticker * experiencedGamer * zenithMarket * santaSnakeMulti
 * classExpMultiEquip * arcadeClassXPMulti * vialClassExp * slayerAbominator
 * arcaneMapMulti * spelunkBigFish * dancingCoral * coralKidUpg * cardSet12 * bubbaRoG
-* sushiClassExp * equinoxClassExpMulti * fountainClassExp * royalStatueBonus * celestialSkulls * classyDiscoveries
+* sushiClassExp * stampClassXp * equinoxClassExpMulti * fountainClassExp * royalStatueBonus * celestialSkulls * classyDiscoveries
 * (1 + classExpMultiEquip / 100)
 * (
     luckMulti * (1 + luckyCharmTalentBonus / 100) / 1.8
@@ -2530,10 +2540,10 @@ export const getClassExpMulti = (character: any, account: any, characters: any) 
         + msaBonus
         + talentBonus4
         + passiveCardBonus
-        + springEventCard + wispy + santaSnake + shimmerBonus + goldenFood
+        + springEventCard + xmasEventCard + wispy + santaSnake + shimmerBonus + goldenFood
         + owlBonus + voteBonus + monumentBonus + compassBonus + schematicBonus
         + winnerBonus + grimoireBonus + upgradeVault + armorSetBonus
-        + exoticMarket + opt421 + stampClassXP + friendBonus + jigglelord + obolbrine
+        + exoticMarket + opt421 + friendBonus + jigglelord + obolbrine
         + cardSet0Bonus + levelBonus + mealsClexp + meritBonus
     ) / 100 + 1
 )`
@@ -2561,7 +2571,7 @@ export const getDropRate = (character: any, account: any, characters: any) => {
   const robbingHoodTalentBonus = getTalentBonus(character?.flatTalents, 'ROBBINGHOOD');
   const lootyCurseTalentBonus = getTalentBonus(character?.flatTalents, 'CURSE_OF_MR_LOOTY_BOOTY');
   const bossBattleTalentBonus = getTalentBonus(character?.flatStarTalents, 'BOSS_BATTLE_SPILLOVER');
-  const obols = getObolsBonus(character?.obols, bonuses?.etcBonuses?.[2]);
+  const obols = getEtcObolsBonus(character, account, 2);
   const { value: dropRateBonuses, newBreakdown: newDropRateBonusesBreakdown } = getStatsFromGear(character, 2, account);
   const bubbleBonus = getBubbleBonus(account, 'DROPPIN_LOADS', false);
   const cardBonus = getCardBonusByEffect(character?.cards?.equippedCards, 'Total_Drop_Rate');
@@ -2945,6 +2955,7 @@ export const getCashMulti = (character: any, account: any, characters: any, play
   const waveReqs = randomList?.[53];
   const arenaBonusUnlock = +(isArenaBonusActive(arenaWave, waveReqs, 5));
   const secondArenaBonusUnlock = +(isArenaBonusActive(arenaWave, waveReqs, 14));
+  // game: MonsterCash divides the friend bonus by 100 since 2.3.564 (before it added the raw percent to the multi)
   const friendBonus = getFriendBonus(account, 5);
   const statueBonus = getStatueBonus(account, 19, character?.flatTalents);
   const labBonus = getLabBonus(account?.lab?.labBonuses, 9);
@@ -2952,7 +2963,7 @@ export const getCashMulti = (character: any, account: any, characters: any, play
   const divinityMinorBonus = getAccountMinorDivinityBonus(account, characters, GOD_INDEX.Harriep);
   const vialBonus = getVialsBonusByEffect(account?.alchemy?.vials, null, 'MonsterCash');
   const { value: cashFromGear, newBreakdown: cashFromGearBreakdown } = getStatsFromGear(character, 3, account);
-  const cashFromObols = getObolsBonus(character?.obols, bonuses?.etcBonuses?.[3])
+  const cashFromObols = getEtcObolsBonus(character, account, 3)
   const cardBonus = getCardBonusByEffect(character?.cards?.equippedCards, 'Money_from_Monsters');
   // game: 7 * CardLv("w5b1") - Molti's passive, added next to the equipped card bonus.
   const moltiCardBonus = 7 * getCardLevel(account?.cards, 'w5b1');
@@ -3031,7 +3042,7 @@ export const getCashMulti = (character: any, account: any, characters: any, play
     * (1 + (250 * hasCashBundle) / 100)
     * (1 + dustWalkerBonus / 100)
     * (1 + (mealBonus + artifactBonus + kangarooBonus + voteBonus) / 100)
-    * (1 + (0.5 * arenaBonusUnlock + friendBonus + secondArenaBonusUnlock + statueBonus / 100))
+    * (1 + (0.5 * arenaBonusUnlock + friendBonus / 100 + secondArenaBonusUnlock + statueBonus / 100))
     * (1 + (labBonus + vault34 * (vaultKills[8] ?? 0) + vault37 * (account?.alchemy?.totalBubbleLevelsTill100 ?? 0)) / 100)
     * (1 + charmBonus / 100)
     * (1 + prayerBonus / 100)
@@ -3089,7 +3100,7 @@ export const getCashMulti = (character: any, account: any, characters: any, play
       ]),
       additiveGroup(NUMBERED_GROUP, [
         percent('Pet Arena', 100 * (0.5 * arenaBonusUnlock + secondArenaBonusUnlock)),
-        percent('Friend', 100 * friendBonus),
+        percent('Friend', friendBonus),
         percent('Statues', statueBonus)
       ]),
       additiveGroup(NUMBERED_GROUP, [
@@ -3148,7 +3159,7 @@ export const getCashMulti = (character: any, account: any, characters: any, play
 * (1 + (250 * hasCashBundle) / 100)
 * (1 + (Math.max(1, dustWalker) * lavaLog(accountOptions[OPT.compassTotalDustCollected])) / 100)
 * (1 + (mealBonus + artifactBonus + kangarooBonus + voteBonus) / 100)
-* (1 + (0.5 * arenaBonusUnlock + friendBonus + secondArenaBonusUnlock + statueBonus / 100))
+* (1 + (0.5 * arenaBonusUnlock + friendBonus / 100 + secondArenaBonusUnlock + statueBonus / 100))
 * (1 + (labBonus + vault34 * vaultKills[8] + vault37 * totalBubbleLevelsTill100) / 100)
 * (1 + charmBonus / 100)
 * (1 + prayerBonus / 100)
@@ -3465,10 +3476,10 @@ export const getAfkGain = (character: any, characters: any, account: any, afkTyp
   const sleepinOnTheJob = enhancementBonus ? getTalentBonus(character?.flatTalents, 'SLEEPIN\'_ON_THE_JOB') : 0;
   const sigilBonus = getSigilBonus(account?.alchemy?.p2w?.sigils, 'DREAM_CATCHER');
   const chipBonus = getPlayerLabChipBonus(character, account, 8);
-  const obolsAfkBonus = getObolsBonus(character?.obols, bonuses?.etcBonuses?.[59]);
+  const obolsAfkBonus = getEtcObolsBonus(character, account, 59);
   const { value: afkBonuses } = getStatsFromGear(character, 59, account);
   const { value: skillAfkBonuses } = getStatsFromGear(character, 24, account);
-  const skillAfkObols = getObolsBonus(character?.obols, bonuses?.etcBonuses?.[24]);
+  const skillAfkObols = getEtcObolsBonus(character, account, 24);
   const prayerBonus = getPrayerBonusAndCurse(character?.activePrayers, 'Zerg_Rushogen', account)?.bonus;
   const prayerCurse = getPrayerBonusAndCurse(character?.activePrayers, 'Ruck_Sack', account)?.curse;
   const eventBonus = getEventShopBonus(account, 5);
@@ -3590,7 +3601,7 @@ export const getAfkGain = (character: any, characters: any, account: any, afkTyp
     const cardSetBonus = character?.cards?.cardSet?.rawName === 'CardSet8' ? character?.cards?.cardSet?.bonus : 0;
     const equippedCardBonus = getCardBonusByEffect(character?.cards?.equippedCards, cardBonuses[43]);
     const { value: fightBonuses } = getStatsFromGear(character, 20, account);
-    const fightObols = getObolsBonus(character?.obols, bonuses?.etcBonuses?.[20]);
+    const fightObols = getEtcObolsBonus(character, account, 20);
     const starSignBonus = getStarSignBonus(character, account, 'Fight_AFK_Gain');
     let guildBonus = 0;
     if (guild?.guildBonuses?.length > 0) {
@@ -3716,7 +3727,7 @@ export const getAfkGain = (character: any, characters: any, account: any, afkTyp
     const mainStat = mainStatMap?.[character?.class];
     const bubbleBonus = getBubbleBonus(account, 'DREAM_OF_IRONFISH', false, mainStat === 'strength');
     const { value: gearBonus } = getStatsFromGear(character, 64, account);
-    const obolsBonus = getObolsBonus(character?.obols, bonuses?.etcBonuses?.[64]);
+    const obolsBonus = getEtcObolsBonus(character, account, 64);
 
     gains = (0.5 +
       (idleSkillingBonus
@@ -3919,7 +3930,7 @@ export const getPlayerConstructionSpeedParts = (character: any, account: any, ch
   const postOffice = getPostOfficeBoxLevel(character?.postOffice, 'Construction_Container');
   const guildBonus = getGuildBonusBonus(account?.guild?.guildBonuses, 5);
   const { value: equipmentConstructionEffectBonus } = getStatsFromGear(loggedInCharacter, 30, account);
-  const obolsBonus = getObolsBonus(loggedInCharacter?.obols, bonuses?.etcBonuses?.[30]);
+  const obolsBonus = getEtcObolsBonus(loggedInCharacter, account, 30);
   const constructionAchievement = getAchievementStatus(account?.achievements, 153);
   const constructMastery = getConstructionMasteryBonus(account, CONSTRUCT_MASTERY.BUILD_SPEED);
   const vialBonus = getVialsBonusByEffect(account?.alchemy?.vials, null, 'Contspd');

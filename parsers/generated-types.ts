@@ -208,7 +208,7 @@ export interface Account {
   };
   looty: {
     slabItems: {
-        name?: string;
+        name: string;
         rawName: string;
         itemRawName: string;
         obtained: boolean;
@@ -274,6 +274,26 @@ export interface Account {
     unlockPointsOwned: number;
     currentPoints: number;
     pointsReq: number;
+  };
+  toolRecipeLocks: {
+    EquipmentTools17: {
+      recipe: null;
+    };
+    EquipmentToolsHatchet14: {
+      recipe: null;
+    };
+    FishingRod14: {
+      recipe: null;
+    };
+    CatchingNet14: {
+      recipe: null;
+    };
+    TrapBoxSet12: {
+      recipe: null;
+    };
+    WorshipSkull13: {
+      recipe: null;
+    };
   };
   postOfficeShipments: {
       index: number;
@@ -1036,7 +1056,6 @@ export interface Account {
         hasMaterials: boolean;
         hasMoney: boolean;
         minReduction: null;
-        futureCosts: Record<string, any>[];
       }[];
     skills: {
         displayName: string;
@@ -1082,7 +1101,6 @@ export interface Account {
         hasMaterials: boolean;
         hasMoney: boolean;
         minReduction: null;
-        futureCosts: Record<string, any>[];
       }[];
     misc: {
         displayName: string;
@@ -1127,7 +1145,6 @@ export interface Account {
         hasMaterials: boolean;
         hasMoney: boolean;
         minReduction: null;
-        futureCosts: Record<string, any>[];
       }[];
   };
   breeding: {
@@ -2700,6 +2717,7 @@ export interface Account {
     munchers: {
         index: number;
         name: string;
+        icon: string;
         mapIndex: number;
         mapName: string;
         rank: number;
@@ -3179,6 +3197,12 @@ export interface Account {
       orbletMultiDrop: number;
       parchmentDropChance: number;
       marbleDropChance: number[];
+      marbleBaseChance: number[];
+      marbleBonuses: {
+        name: string;
+        combine: string;
+        children: Record<string, any>[];
+      };
       marblesDropped: number;
       marbleEarlyBoost: number;
       marbleDropChanceEffective: number[];
@@ -3249,6 +3273,11 @@ export interface Account {
         passiveUnits: number[];
         supports: number;
         resourceRate: number;
+        resourceRateBreakdown: {
+          statName: string;
+          totalValue: number;
+          tree: Record<string, any>[];
+        };
         range: number;
         rangeUncapped: number;
         rangeWithoutGuards: number;
@@ -3272,6 +3301,13 @@ export interface Account {
     resourcePerHour: Record<string, number>;
     outpostStats: {
       built: number;
+      collectionRate: number;
+      collectionRateBreakdown: {
+        statName: string;
+        totalValue: number;
+        tree: Record<string, any>[];
+        combine: string;
+      };
       savageMulti: number;
       typesUnlocked: number;
       typesAllowed: number[];
@@ -5239,6 +5275,11 @@ export interface Account {
       bucks: number;
       currencyMulti: number;
       currencyPerHR: number;
+      currencyPerHRBreakdown: {
+        statName: string;
+        totalValue: number;
+        tree: Record<string, any>[];
+      };
       overtunedMulti: number;
       combo: {
         best: number;
@@ -6627,6 +6668,7 @@ export interface Character {
       combine: string;
     };
   };
+  doorsLeft: (number[])[];
   kills: number[];
   nextPortal: {
     goal: number;

@@ -13,6 +13,7 @@ import Timer from '@components/common/Timer';
 import Companions from '@components/account/Worlds/World7/Tournament/Companions';
 import Matches from '@components/account/Worlds/World7/Tournament/Matches';
 import Leaderboard from '@components/account/Worlds/World7/Tournament/Leaderboard';
+import Rewards from '@components/account/Worlds/World7/Tournament/Rewards';
 import Notice from '@components/common/Notice';
 import useTabIndex from '@hooks/useTabIndex';
 import { getRegistrationNeeds } from '@parsers/world-7/tournament';
@@ -69,6 +70,7 @@ const Tournament = () => {
       <Companions companions={companions} sectionFailed={companionsFailed}/>
       <Matches tournament={tournament} companions={companions} sectionFailed={tournamentFailed} companionsFailed={companionsFailed}/>
       <Leaderboard tournament={tournament ?? { divisionNames: tournyStuff?.divisionNames ?? [] }}/>
+      <Rewards/>
     </Tabber>
   </>;
 };

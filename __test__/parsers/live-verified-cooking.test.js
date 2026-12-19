@@ -28,7 +28,8 @@ const GAME = {
     talent: 172.5212464589235,
     palette: 8.653846153846153,
     grimoire: 375,
-    sushi: 20,
+    // 20 live on 2.3.562; 2.3.564 halved the Sushi RoG 14 value (research[37][14] 20 -> 10)
+    sushi: 10,
     armory: 60,
     elegantRibbons: 1,
     binGoosey: 0,

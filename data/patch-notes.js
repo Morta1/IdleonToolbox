@@ -5,6 +5,22 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.33',
+    'gameVer': '2.3.564',
+    'date': '19/12/2026',
+    'features': [
+      'Event Shop: the Giftmas Event rotation',
+      'Tournament: new Season Rewards tab with every season\'s reward items and the Major, Division and Raid Champions',
+      'Ore Munchers: the new Research Grid bonus and the Event Shop feed cost bonus are counted',
+      'Event Shop bonuses for Mining efficiency, Golden Vines and nametags are counted',
+      'Arcade: Guppy\'s bigger Omega Ball bonus is counted',
+      'Pets: the third Pet Token from the 10 day Daily Gifts streak is counted'
+    ],
+    'fixes': [
+      'Updated to game version 2.3.564: Shim Lantern, Dreamcatcher and Obsidian at tier 7, Magenta palette, State-Wide Propaganda, Gud EXP Stamp, Silver Jellyfish obols, Coral Kid hat, Cavern 15 golem respawn, Friend bonus in monster cash and Kruk daily bubble levels now match the game'
+    ]
+  },
+  {
     'ver': '4.0.32',
     'gameVer': '2.3.562',
     'date': '18/12/2026',

@@ -1,7 +1,7 @@
 {
   "nodes": {
-    "item": 2532,
-    "monster": 410,
+    "item": 2540,
+    "monster": 411,
     "npc": 120,
     "quest": 349,
     "shop": 12,
@@ -23,7 +23,7 @@
     "superbit": 70,
     "equinox": 13,
     "jade": 48,
-    "bundle": 81,
+    "bundle": 82,
     "pet": 105,
     "talent": 376,
     "class": 23,
@@ -73,7 +73,7 @@
     "sticker": 7,
     "spelunkupgrade": 67,
     "spelunktunnel": 10,
-    "researchsquare": 62,
+    "researchsquare": 63,
     "observation": 43,
     "legendtalent": 42,
     "zenithupgrade": 12,
@@ -104,8 +104,8 @@
     "world": 7
   },
   "edges": {
-    "drops": 4504,
-    "craftedFrom": 1247,
+    "drops": 4513,
+    "craftedFrom": 1249,
     "rewards": 735,
     "requires": 216,
     "gives": 349,
@@ -117,7 +117,7 @@
     "produces": 11,
     "upgradedWith": 1117,
     "locatedIn": 239,
-    "yields": 228,
+    "yields": 230,
     "harvests": 22,
     "about": 81,
     "features": 280,
@@ -134,5 +134,5 @@
     "contains": 160,
     "gathers": 60
   },
-  "unresolved": 2
+  "unresolved": 0
 }

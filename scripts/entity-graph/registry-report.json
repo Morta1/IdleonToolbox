@@ -959,7 +959,7 @@
     ]
   },
   "researchsquare": {
-    "count": 62,
+    "count": 63,
     "skipped": [
       {
         "index": 0,
@@ -1551,10 +1551,6 @@
       },
       {
         "index": 209,
-        "reason": "placeholder: empty square"
-      },
-      {
-        "index": 210,
         "reason": "placeholder: empty square"
       },
       {

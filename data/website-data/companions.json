@@ -2670,7 +2670,7 @@
   {
     "name": "Guppy",
     "rawName": "w7c3",
-    "effect": "Guppy_got_memory_of_goldfish..._Guppy_forgot_what_his_bonus_is,_for_now...",
+    "effect": "Omega_Balls_now_give_7x_Arcade_Bonus,_and_gives_you_{10_Omega_Balls",
     "bonus": 1,
     "x": "-40",
     "y": "0",
@@ -2679,15 +2679,15 @@
     "tourPower": 480,
     "upgradeCost": 7200,
     "upgradedTourPower": 650,
-    "upgradedEffect": "Bonus_still_unknown..._for_now...",
-    "upgradedBonus": 1
+    "upgradedEffect": "Omega_Balls_now_give_8x_Arcade_Bonus,_and_gives_you_{20_Omega_Balls_total",
+    "upgradedBonus": 2
   },
   {
     "name": "Ore_Muncher",
     "rawName": "OM1",
     "effect": "2x_all_Ore_Muncher_EXP_Gain",
     "bonus": 100,
-    "x": "-40",
+    "x": "-38",
     "y": "0",
     "z": "-25",
     "filler": "1",

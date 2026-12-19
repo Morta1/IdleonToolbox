@@ -70,7 +70,7 @@ import { notateNumber } from '@utility/helpers';
 import { getSpelunkingBonus } from './world-7/spelunking';
 import { getRoyalStatueBonus } from './class-specific/royalGuardian';
 import { getCoralKidUpgBonus } from './world-7/coralReef';
-import { getMenagerieObolMulti, getScurgeUpgradeLevel } from './world-7/menagerie';
+import { getMenagerieObolMulti, getScurgeUpgradeLevel, getEtcObolsBonus } from './world-7/menagerie';
 import { getResearchGridBonus } from './world-7/research';
 import {
   additiveGroup,
@@ -390,7 +390,7 @@ const getDamagePercent = (character: Character, characters: Character[], account
   const talentBonus = getTalentBonus(character?.flatTalents, 'GILDED_SWORD');
   const saltLickBonus = getSaltLickBonus(account?.saltLick, 9);
   const { value: equipmentBonus } = getStatsFromGear(character, 45, account);
-  const obolsBonus = getObolsBonus(character?.obols, bonuses?.etcBonuses?.[45]);
+  const obolsBonus = getEtcObolsBonus(character, account, 45);
   const prayerBonus = getPrayerBonusAndCurse(character?.activePrayers, 'Beefy_For_Real', account)?.bonus;
   const labBonus = getLabBonus(account?.lab?.labBonuses, 0);
   const secondLabBonus = getLabBonus(account?.lab?.labBonuses, 11);
@@ -936,7 +936,7 @@ const getBaseDamage = (character: Character, characters: Character[], account: A
   const stampsBonus = getStampsBonusByEffect(account, 'Base_Damage')
   const postOfficeBonus = getPostOfficeBonus(character?.postOffice, 'Civil_War_Memory_Box', 0);
   const { value: equipmentBonus } = getStatsFromGear(character, 16, account);
-  const obolsBonus = getObolsBonus(character?.obols, bonuses?.etcBonuses?.[16]);
+  const obolsBonus = getEtcObolsBonus(character, account, 16);
   const statueBonus = getStatueBonus(account, 0, character?.flatTalents);
   const hpBubbleBonus = getBubbleBonus(account, 'BIG_MEATY_CLAWS', false, mainStat === 'strength'); // above 250 HP
   const speedBubble = getBubbleBonus(account, 'QUICK_SLAP', false, mainStat === 'agility'); // works above 110% speed
@@ -1206,7 +1206,7 @@ const getMaxHpInfo = (character: Character, characters: Character[], account: Ac
   const amplifiedFamilyBonus = getCharacterFamilyBonus(character, CLASSES.Squire);
 
   const { value: equipmentBonus } = getStatsFromGear(character, 15, account);
-  const obolsBonus = getObolsBonus(character?.obols, bonuses?.etcBonuses?.[15]);
+  const obolsBonus = getEtcObolsBonus(character, account, 15);
   const shrineBonus = getShrineBonus(account?.shrines, 1, character?.mapIndex, account?.cards, account?.sailing?.artifacts);
   const goldenFoodMulti = getGoldenFoodMultiplier('Golden_Jam', character, account, characters);
 
@@ -1365,7 +1365,7 @@ const getCritDamage = (character: Character, characters: Character[], account: A
   const cardBonus = getCardBonusByEffect(character?.cards?.equippedCards, 'Critical_Damage');
   const prayerCurse = getPrayerBonusAndCurse(character?.activePrayers, 'Circular_Criticals', account)?.curse;
   const { value: equipmentBonus } = getStatsFromGear(character, 22, account);
-  const obolsBonus = getObolsBonus(character?.obols, bonuses?.etcBonuses?.[22]);
+  const obolsBonus = getEtcObolsBonus(character, account, 22);
   const statueBonus = getStatueBonus(account, 5, character?.flatTalents);
   let critDamage;
   if (1e3 > character?.stats?.strength) {
@@ -1407,7 +1407,7 @@ const getCritChance = (character: Character, characters: Character[], account: A
   const secondStarTalentBonus = getTalentBonus(character?.flatStarTalents, 'OVERACCURATE_CRIT');
   const starSignBonus = getStarSignBonus(character, account, 'Crit_Chance');
   const { value: equipmentBonus } = getStatsFromGear(character, 23, account);
-  const obolsBonus = getObolsBonus(character?.obols, bonuses?.etcBonuses?.[23]);
+  const obolsBonus = getEtcObolsBonus(character, account, 23);
   const arcTalentBonus = getTalentBonus(character?.flatTalents, 'I_SEE_YOU');
   const wisTalentBonus = getTalentBonus(character?.flatTalents, 'FARSIGHT', true);
   const achievementBonus = getAchievementStatus(account?.achievements, 184);
@@ -1481,7 +1481,7 @@ const getKillsPerHour = (character: Character, characters: Character[], account:
   const mainStat = mainStatMap?.[character?.class];
   const charWeapon = character?.equipment?.[1]?.Speed || 0;
   const { value: equipmentBonus } = getStatsFromGear(character, 56, account);
-  const obolsBonus = getObolsBonus(character?.obols, bonuses?.etcBonuses?.[56]);
+  const obolsBonus = getEtcObolsBonus(character, account, 56);
   const mealBonus = getMealsBonusByEffectOrStat(account, null, 'AtkSpd');
   const chipBonus = getPlayerLabChipBonus(character, account, 4);
   const bubbleBonus = getBubbleBonus(account, 'HYPERSWIFT', false, mainStat === 'wisdom');
@@ -1596,9 +1596,9 @@ const getPlayerDefence = (character: Character, characters: Character[], account
   // game: "TotalStats" non-STR/AGI/WIS/LUK obol sum (TotalStatsDN2) * MenagerieStuff("ObolMISCmulti", 0, 0)
   const obolsBonus = getObolsBonus(character?.obols, 'Defence') * getMenagerieObolMulti(account);
   const { value: equipmentBonusEtc } = getStatsFromGear(character, 50, account);
-  const obolsBonusEtc = getObolsBonus(character?.obols, bonuses?.etcBonuses?.[50]);
+  const obolsBonusEtc = getEtcObolsBonus(character, account, 50);
   const { value: secondEquipmentBonusEtc } = getStatsFromGear(character, 7, account);
-  const secondObolsBonus = getObolsBonus(character?.obols, bonuses?.etcBonuses?.[7]);
+  const secondObolsBonus = getEtcObolsBonus(character, account, 7);
   const arcadeBonus = getArcadeBonus(account?.arcade?.shop, 'Base_Defence')?.bonus ?? 0;
   const statueBonus = getStatueBonus(account, 7, character?.flatTalents);
   const mealBonus = getMealsBonusByEffectOrStat(account, null, 'Def');
@@ -1733,7 +1733,7 @@ const getKillPerKill = (character: Character, characters: Character[], account: 
 
   const etcBonus = (index: number) => {
     const { value } = getStatsFromGear(character, index, account);
-    return value + getObolsBonus(character?.obols, bonuses?.etcBonuses?.[index]);
+    return value + getEtcObolsBonus(character, account, index);
   }
   const companionBonus = (index: number) => (isCompanionBonusActive(account, index)
     ? (account as any)?.companions?.list?.at(index)?.bonus ?? 0
@@ -1841,7 +1841,7 @@ export const getMultiKillBase = (character: Character, characters: Character[], 
   const saltLickBonus = getSaltLickBonus(account?.saltLick, 8);
   const stampsBonus = getStampsBonusByStat(account, 'Overkill');
   const { value: equipmentBonus } = getStatsFromGear(character, 29, account);
-  const obolsBonus = getObolsBonus(character?.obols, bonuses?.etcBonuses?.[29]);
+  const obolsBonus = getEtcObolsBonus(character, account, 29);
   const achievement = getAchievementStatus(account?.achievements, 148);
   const achievementTwo = getAchievementStatus(account?.achievements, 122);
   const achievementThree = getAchievementStatus(account?.achievements, 123);
@@ -1886,7 +1886,7 @@ export const getMultiKillPerTier = (character: Character, characters: Character[
   const secondActiveBuff = getTalentBonusIfActive(character?.activeBuffs, 'MANA_IS_LIFE', 'y');
   const chipBonus = getPlayerLabChipBonus(character, account, 14);
   const { value: secondEquipmentBonus } = getStatsFromGear(character, 71, account);
-  const secondObolsBonus = getObolsBonus(character?.obols, bonuses?.etcBonuses?.[71]);
+  const secondObolsBonus = getEtcObolsBonus(character, account, 71);
   const measurementBonus = getMeasurementBonus({ holesObject: account?.hole?.holesObject, accountData: account, t: 9 });
   const cardBonus = getCardBonusByEffect(character?.cards?.equippedCards, 'Multikill_per_tier');
   const starSignBonus = getStarSignBonus(character, account, 'Multikill_Per_Tier');

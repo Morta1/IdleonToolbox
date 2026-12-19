@@ -680,11 +680,12 @@ const calcRatKing = (gamingSproutRaw: any, researchRaw: any, account: any, super
     ], { unit: 'flat', max: 1, formatted: `${formatNum(100 * ratCrownOdds)}%` })
   ], { combine: 'divide' });
 
-  const paletteBonus34 = getPaletteBonus(account, 34) ?? 0;
+  // game: "GamingStatType:RatCurrencyGain" reads Magenta (palette 36) since 2.3.564, palette 34 before
+  const magentaBonus = getPaletteBonus(account, 36) ?? 0;
   const gridBonus108 = getResearchGridBonus(account, 108, 0);
   const ratCurrencyGain = kingRatUnlocked === 0 ? 0
     : (1 + 0.5 * superbit50)
-      * (1 + (paletteBonus34 + gridBonus108) / 100)
+      * (1 + (magentaBonus + gridBonus108) / 100)
       * (1 + crownsCount / 100)
       * (1 + ratShopBonus0 / 100);
 

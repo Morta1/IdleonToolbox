@@ -8,7 +8,8 @@ import { getIsland } from '@parsers/world-2/islands';
 // latest.json is that account's save (OptionsListAccount[340] matches; the shop levels 163..180 are unchanged).
 const GAME = {
   // Dreamstuff("AllShimmerBonuses", 0), The Shim Lantern capped at x4
-  allShimmerBonus: 4,
+  // 4 live on 2.3.562; 2.3.564 raised the cap 4 -> 10
+  allShimmerBonus: 5,
   // DNSM.FracIsBn, one flag per Fractal Island bonus (OptionsListAccount[184] = 374579 hours)
   fractalUnlocked: [1, 1, 1, 1, 1, 1, 1, 1],
   // Shimmer shop prices, 1 + floor(OptionsListAccount[174 + i] / divider)

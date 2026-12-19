@@ -135,7 +135,8 @@ export const getIslands = (account: Account, characters: any[]) => {
     ? 0
     : Math.min(100, Math.round(3 * bonusPerDays * Math.floor(1.01 + (.5 + (Math.min(numberOfDaysAfkForCost, 70) / 100 + trashUpgradeLevel / 5)))))
   const trashPerDay = Math.round(3 * 1.25 * Math.floor(1.01 + (.5 + (Math.min(1, 70) / 100 + trashUpgradeLevel / 5))));
-  const allShimmerBonus = Math.max(1, Math.min(4, 1 + 100 * (isArtifactAcquired((account as any)?.sailing?.artifacts, 'The_Shim_Lantern')?.bonus ?? 0) / 100));
+  // game: "Dreamstuff:AllShimmerBonuses" (cap 4 until 2.3.564 cut the tier-7 Shim Lantern short; now 10)
+  const allShimmerBonus = Math.max(1, Math.min(10, 1 + 100 * (isArtifactAcquired((account as any)?.sailing?.artifacts, 'The_Shim_Lantern')?.bonus ?? 0) / 100));
 
   return {
     islandsUnlocked,

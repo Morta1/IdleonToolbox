@@ -1251,7 +1251,7 @@
     },
     {
       "effect": "}x_Jelly_Bloodcells",
-      "x1": 5,
+      "x1": 25,
       "x2": 100,
       "func": "decay",
       "bonusName": "}x_Bloodcells"
@@ -2783,6 +2783,9 @@
     },
     "ban_q": {
       "message": "Munch_munch_munch..."
+    },
+    "ban_r": {
+      "message": "Merry_Giftmas_gamer!_If_you_wanna_buy_this_cool_stuff,_go_ahead!_BUT..._whether_you_do_or_dont,_make_sure_to_use_code_MERRYXMAS_as_a_special_holidary_reward_from_me_to_you!!"
     },
     "bon_w": {
       "price": 6.99,
@@ -8973,6 +8976,25 @@
         66,
         67
       ]
+    },
+    {
+      "event": "Giftmas Event 2026",
+      "start": "2026-12-19",
+      "staysOpen": true,
+      "ids": [
+        3,
+        25,
+        41,
+        68,
+        38,
+        42,
+        69,
+        70,
+        71,
+        46,
+        47,
+        72
+      ]
     }
   ],
   "exoticMarketInfo": [
@@ -10275,6 +10297,13 @@
       2.3,
       2.5
     ],
+    "galleryNametagMultipliersEventShop": [
+      1,
+      1.6,
+      2,
+      2.3,
+      3
+    ],
     "jellyObstructionCells": [
       43,
       44,
@@ -10633,18 +10662,18 @@
       "root": 13
     },
     "eventShopRotation": [
-      56,
-      59,
-      62,
-      64,
-      57,
-      60,
-      61,
-      65,
-      40,
-      63,
-      66,
-      67
+      3,
+      25,
+      41,
+      68,
+      38,
+      42,
+      69,
+      70,
+      71,
+      46,
+      47,
+      72
     ],
     "taskUnlockColumnThresholds": [
       7,
@@ -16946,6 +16975,10 @@
       "ban_q": {
         "EquipmentNametag45": 1
       },
+      "ban_r": {
+        "EquipmentNametag46": 1,
+        "Quest113": 500
+      },
       "bon_w": {
         "EquipmentCape10": 1
       },
@@ -19790,7 +19823,7 @@
     ],
     [
       [
-        0
+        80
       ],
       [
         15,
@@ -26054,7 +26087,7 @@
       0
     ],
     "32": [
-      0
+      80
     ],
     "33": [
       350
@@ -28429,6 +28462,7 @@
     "luckEvent2": 69,
     "anni5Event1": 69,
     "fallEvent2": 69,
+    "xmasEvent5": 69,
     "Copper": 0,
     "Iron": 0,
     "Gold": 0,
@@ -30197,7 +30231,7 @@
       "175",
       "Glimbo_VIP_Pass_@_Each_Glimbo_Trade_boosts_Vault_Max_LV_by_+2_not_+1",
       "210",
-      "Golden_Registrant_@_Registering_for_Grand_Tournament_gives_1000_Gold_Balls",
+      "Golden_Registrant_@_Registering_for_Tournament_gives_1000_Gold_Balls",
       "15",
       "Glass_Dice_@_+50%_total_Crystal_Mob_Spawn_Chance",
       "35",
@@ -30208,7 +30242,7 @@
       "Sushi_Stackz_@_Earn_2x_more_currency_for_World_7's_Sushi_Station",
       "20",
       "Research_Registrant_@_Registering_for_Tournament_gives_12hrs_Research_gains",
-      "150",
+      "180",
       "Monumental_Reverence_@_+100_LVs_for_all_Monument_bonuses_every_day_forever",
       "175",
       "Noble_Sluggo_@_Roams_your_dock,_giving_1.50x_Artifact_Find_chance",
@@ -30250,7 +30284,17 @@
       "Full_Kitchen_Simmer_@_10x_Max_Fuel_Capacity_for_the_Sushi_Station",
       "190",
       "Slot_of_Friendship_@_Adds_+1_more_slot_for_your_Friend_Bonuses",
-      "200"
+      "200",
+      "Sharp_Pickaxe_@_Boosts_Mining_Efficiency_by_2x",
+      "25",
+      "Golden_Vine_@_+1_Golden_Vine_slot_for_the_Cape_Vine_in_W4",
+      "60",
+      "Lil_Sack_@_All_Ore_Muncher_costs_are_reduced_by_3x",
+      "70",
+      "Omega_Balls_@_Instantly_get_+10_Omega_Balls_for_the_Arcade",
+      "200",
+      "Nametag_Opus_@_Having_5_of_the_same_nametag_now_gives_3.00x_bonus",
+      "300"
     ],
     [
       "ForestBOSS",
@@ -37823,6 +37867,7 @@
     }
   ],
   "royalKillRequirements": {
+    "3": 5000000,
     "6": 8000,
     "7": 15000,
     "10": 25000,
@@ -37835,6 +37880,7 @@
     "18": 200000,
     "19": 2000,
     "24": 7500,
+    "25": 75000000,
     "26": 20000,
     "27": 60000,
     "28": 100000,
@@ -37842,7 +37888,12 @@
     "30": 125000,
     "31": 500000,
     "32": 750000,
+    "33": 350000000,
+    "34": 1500000000,
+    "35": 8000000000,
     "42": 60000,
+    "44": 25000000000,
+    "45": 100000000000,
     "54": 250000,
     "55": 800000,
     "61": 1500000,
@@ -37880,8 +37931,8 @@
     },
     {
       "index": 3,
-      "x": 343,
-      "y": 281,
+      "x": 352,
+      "y": 301,
       "baseMaxQuantity": 50000,
       "resourceIndex": 3
     },
@@ -37894,8 +37945,8 @@
     },
     {
       "index": 5,
-      "x": 395,
-      "y": 198,
+      "x": 415,
+      "y": 193,
       "baseMaxQuantity": 30000,
       "resourceIndex": 0
     },
@@ -49812,7 +49863,71 @@
       4,
       5,
       5
-    ]
+    ],
+    "seasonRewards": [
+      [
+        "EquipmentRingsChat12"
+      ],
+      [
+        "EquipmentHats136",
+        "EquipmentHats137",
+        "EquipmentHats138"
+      ],
+      [
+        "EquipmentNametagReplica38",
+        "EquipmentNametagReplica39",
+        "EquipmentNametagReplica40"
+      ],
+      [
+        "EquipmentRingsChat13",
+        "EquipmentRingsChat14",
+        "EquipmentRingsChat15"
+      ],
+      [
+        "EquipmentHats142",
+        "EquipmentHats143",
+        "EquipmentHats144"
+      ],
+      [
+        "EquipmentHats148",
+        "EquipmentHats149",
+        "EquipmentHats150"
+      ],
+      [
+        "EquipmentHats154",
+        "EquipmentHats155",
+        "EquipmentHats156"
+      ]
+    ],
+    "champions": {
+      "major": [
+        "Manny001",
+        "Crygazm",
+        "TEI0H",
+        "Intimacy",
+        "Aeyns",
+        "StellVick",
+        "DeathsGrip",
+        "shamrockog"
+      ],
+      "division": [
+        "Av1va",
+        "salsissimum",
+        "Adamhg",
+        "AoDCthulhu",
+        "ARKHE",
+        "blue_gud",
+        "Synthmind"
+      ],
+      "raid": [
+        "Opferly",
+        "Idle_Enjoy3r",
+        "Errkal",
+        "NeverWipes",
+        "Sinnol_Damson",
+        "Tyjan"
+      ]
+    }
   },
   "towers": {
     "3D_Printer": {

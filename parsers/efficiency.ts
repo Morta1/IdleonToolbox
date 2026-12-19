@@ -16,6 +16,7 @@ import {
 } from '@parsers/talents';
 import {
   calcTotalQuestCompleted,
+  getEventShopBonus,
   getFriendBonus,
   getGoldenFoodMultiplier,
   getMinigameScore,
@@ -38,7 +39,7 @@ import { TOOLS } from '@utility/consts';
 import { getStatueBonus } from '@parsers/world-1/statues';
 import { getStampLineName, getStampNode, getStampsBonusByEffect, getStampsBonusByStat } from '@parsers/world-1/stamps';
 import { getShinyBonus } from '@parsers/world-4/breeding';
-import { getObolsBonus } from '@parsers/obols';
+import { getEtcObolsBonus } from '@parsers/world-7/menagerie';
 import { isArtifactAcquired } from '@parsers/world-5/sailing';
 import { getAtomBonus } from '@parsers/world-3/atomCollider';
 import { cleanUnderscore, lavaLog, notateNumber, titleCaseName } from '@utility/helpers';
@@ -148,7 +149,7 @@ export const getAllEffBreakdown = (character: any, characters: any, account: any
   const familyEffBonus = getCharacterFamilyBonus(character, CLASSES.Hunter);
   const vialBonus = getVialsBonusByStat(account?.alchemy?.vials, '6SkillEff');
   const { value: effFromEquipment } = getStatsFromGear(character, 48, account);
-  const effFromObols = getObolsBonus(character?.obols, bonuses?.etcBonuses?.[48]);
+  const effFromObols = getEtcObolsBonus(character, account, 48);
   const artifactBonus = isArtifactAcquired(account?.sailing?.artifacts, 'Frost_Relic')?.bonus ?? 0;
   const talentBonus = getTalentBonus(character?.flatStarTalents, 'STUDIOUS_QUESTER');
   // game: ArbitraryCode("TotalQuestsComplete") - unique quests done across the account (TomeQTY[4])
@@ -299,7 +300,7 @@ const getMiningEffParts = (character: any, characters: any, account: any, player
   const goldenFoodMulti = getGoldenFoodMultiplier('Golden_Peanut', character, account, characters);
   const thirdTalentBonus = getTalentBonus(character?.flatTalents, 'BRUTE_EFFICIENCY');
   const { value: etcFromGear } = getStatsFromGear(character, 10, account);
-  const etcFromObols = getObolsBonus(character?.obols, bonuses?.etcBonuses?.[10]);
+  const etcFromObols = getEtcObolsBonus(character, account, 10);
   const masteryBonus = isMasteryBonusUnlocked(account?.rift, account?.totalSkillsLevels?.mining?.rank, 1);
   const cardBonus = getSkillCardBonus(character, account, 'mining', 'Total_Mining_Efficiency');
   const voteBonus = getVoteBonus(account, 7);
@@ -315,6 +316,8 @@ const getMiningEffParts = (character: any, characters: any, account: any, player
   const fundBaseEff = getResourceFundBonus(account, FUND_TAB.mining, FUND_MINING.baseEfficiency);
   const fundEffPct = getResourceFundBonus(account, FUND_TAB.mining, FUND_MINING.efficiencyPct);
   const miningExpansion = getMiningExpansionGroup(character, account);
+  // Summoning("EventShopOwned", 68) since 2.3.564
+  const eventShopMulti = Math.max(1, 1 + getEventShopBonus(account, 68));
 
   const value = 12 + (Math.pow(baseMiningEff, 1.3)
       + (Math.pow(character?.stats?.strength + 1, .6)
@@ -322,6 +325,7 @@ const getMiningEffParts = (character: any, characters: any, account: any, player
         + (stampBonus
           + allBaseSkillEff + fundBaseEff)))
     * (1 + miningLevel / 200)
+    * eventShopMulti
     * (1 + (postOfficeBonus
       + rightHandBonus) / 100)
     * (1 + Math.pow(character?.stats?.strength / 100, .35)
@@ -354,6 +358,7 @@ const getMiningEffParts = (character: any, characters: any, account: any, player
       ]),
       productGroup(names.bonuses, [
         multiplier('Mining level', 1 + miningLevel / 200),
+        multiplier('Event Shop', eventShopMulti),
         multiplier('Strength', 1 + Math.pow(character?.stats?.strength / 100, .35) * (1 + secondTalentBonus / 100)),
         multiplier('Golden food', goldenFoodMulti),
         multiplier('Mining power', 1 + baseMiningEff / 100),
@@ -439,7 +444,7 @@ const getChoppingEffParts = (character: any, characters: any, account: any, play
         additiveGroup(NUMBERED_GROUP, [
           percent('Smart Efficiency talent', getTalentBonus(talents, 'SMART_EFFICIENCY')),
           percent('Gear', gear),
-          percent('Obols', getObolsBonus(character?.obols, bonuses?.etcBonuses?.[11])),
+          percent('Obols', getEtcObolsBonus(character, account, 11)),
           percent('Skill mastery', 10 * isMasteryBonusUnlocked(account?.rift, account?.totalSkillsLevels?.chopping?.rank, 1)),
           percent('Vote', getVoteBonus(account, 9)),
           percent('Copper set', getArmorSetBonus(account, 'COPPER_SET'))
@@ -516,7 +521,7 @@ const getFishingEffParts = (character: any, characters: any, account: any, playe
         percent('Card', getSkillCardBonus(character, account, 'fishing', 'Total_Fishing_Efficiency')),
         percent('Vial', getVialsBonusByStat(account?.alchemy?.vials, 'FishEff')),
         percent('Gear', gear),
-        percent('Obols', getObolsBonus(character?.obols, bonuses?.etcBonuses?.[19])),
+        percent('Obols', getEtcObolsBonus(character, account, 19)),
         percent('Kangaroo', getKangarooBonus(account?.kangaroo?.bonuses, 'Fishing Eff') ?? 0)
       ])
     ])
@@ -572,7 +577,7 @@ const getCatchingEffParts = (character: any, characters: any, account: any, play
         percent('Vote', getVoteBonus(account, 10)),
         percent('Platinum set', getArmorSetBonus(account, 'PLATINUM_SET')),
         percent('Gear', gear),
-        percent('Obols', getObolsBonus(character?.obols, bonuses?.etcBonuses?.[18])),
+        percent('Obols', getEtcObolsBonus(character, account, 18)),
         percent('Achievement', 10 * getAchievementStatus(account?.achievements, 351))
       ]),
       additiveGroup(NUMBERED_GROUP, [

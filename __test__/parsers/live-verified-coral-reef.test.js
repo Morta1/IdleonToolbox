@@ -10,7 +10,8 @@ const GAME = {
   // Thingies("ReefDayGains")
   reefDayGains: 113.3403009583432,
   // 1 + (1 + CoralKidUpgBonus(3) / 100) * Lv0[14] / (60 + Lv0[14])
-  coralHat: 1.9528467153284672
+  // 2.3.564 dropped the hat's leading "1 +" (display fix); the live 1.9528... less 1
+  coralHat: 0.9528467153284672
 };
 
 const { account } = parseFixture(latest);

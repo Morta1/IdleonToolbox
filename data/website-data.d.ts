@@ -125,8 +125,6 @@ declare module '@website-data' {
   export const bundles: Record<string, {
       message?: string;
       price: number | null;
-      image?: string;
-      starterOffer?: boolean;
       name?: string;
       gems?: number;
       petCrystals?: number;
@@ -938,6 +936,7 @@ declare module '@website-data' {
     };
     galleryBonusStats: string[];
     galleryNametagMultipliers: number[];
+    galleryNametagMultipliersEventShop: number[];
     jellyObstructionCells: number[];
     owlBonusPerFeather: number[];
     clamWorkBonusNames: string[];
@@ -3423,6 +3422,10 @@ declare module '@website-data' {
       };
       ban_q: {
         EquipmentNametag45: number;
+      };
+      ban_r: {
+        EquipmentNametag46: number;
+        Quest113: number;
       };
       bon_w: {
         EquipmentCape10: number;
@@ -10583,6 +10586,12 @@ declare module '@website-data' {
     divisionNames: string[];
     divisionScales: number[];
     divisionPointReqs: number[];
+    seasonRewards: (string[])[];
+    champions: {
+      major: string[];
+      division: string[];
+      raid: string[];
+    };
   };
   export const towers: {
     '3D_Printer': {

@@ -1,6 +1,7 @@
 import { getOreMuncherMulti } from '@parsers/world-1/oreMunchers';
 import { gameFill, lavaLog, tryToParse } from '@utility/helpers';
-import { gameTables, legendTalents as legendTalentsData, research as researchData, spelunkingChapters } from '@website-data';
+import { bonuses, gameTables, legendTalents as legendTalentsData, research as researchData, spelunkingChapters } from '@website-data';
+import { getObolsBonus } from '@parsers/obols';
 import { getCompanionBonus, getEventShopBonus, isBundlePurchased, isCompanionBonusActive } from '@parsers/misc';
 import { getResearchGridBonus } from '@parsers/world-7/research';
 import { getJadeEmporiumBonus } from '@parsers/world-6/sneaking';
@@ -160,10 +161,13 @@ export const getMenagerieConstBuildBonus = (account: any, type: number): number 
 
 // game: "MenagerieStuff:ObolMISCmulti"
 export const getMenagerieObolMulti = (account: any): number => 1 + getScalar(account, 9) / 100;
-// game: TotalStats multiplies the obol sum of every stat but STR/AGI/WIS/LUK by "ObolMISCmulti"; the
-// %_ / _ ETC stats (calcEtcBonuses) never reach that branch
+// game: TotalStats("calcEtcBonuses") - an ETC stat's obol sum (EtcBonuses(index)), times "ObolMISCmulti" since 2.3.564
+// (the Silver Jellyfish fix; before, only the non-ETC stats but STR/AGI/WIS/LUK got it)
+export const getEtcObolsBonus = (character: any, account: any, index: number): number =>
+  getObolsBonus(character?.obols, (bonuses as any)?.etcBonuses?.[index]) * getMenagerieObolMulti(account);
+// The multiplier on one obol stat: every stat but STR/AGI/WIS/LUK
 export const getObolStatMulti = (account: any, stat: string): number =>
-  ['STR', 'AGI', 'WIS', 'LUK'].includes(stat) || /^[%_]/.test(stat) ? 1 : getMenagerieObolMulti(account);
+  ['STR', 'AGI', 'WIS', 'LUK'].includes(stat) ? 1 : getMenagerieObolMulti(account);
 
 // Orion uses boost 16, Poppy 18 and Bubba 20; only the first upgrade (t < 1) gets cheaper.
 // game: "MenagerieStuff:OrionCheapener"

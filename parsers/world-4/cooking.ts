@@ -16,7 +16,7 @@ import { getSushiBonus } from '@parsers/world-7/sushiStation';
 import { getAchievementStatus } from '@parsers/achievements';
 import { isArtifactAcquired } from '@parsers/world-5/sailing';
 import { getPetArenaCrucBonus, getShinyBonus } from '@parsers/world-4/breeding';
-import { getMenagerieBoost, isMenagerieUnlockOwned } from '@parsers/world-7/menagerie';
+import { getMenagerieBoost, isMenagerieUnlockOwned, getEtcObolsBonus } from '@parsers/world-7/menagerie';
 import { getClamWorkBonus } from '@parsers/world-7/clamWork';
 import { isSuperbitUnlocked } from '@parsers/world-5/gaming';
 import { getTalentBonus, getVoidWalkerTalentEnhancements, getBestActiveCharacter, getHighestTalentAcrossCharacters, getOwnOrHighestTalent, checkCharClass, CLASSES, getApocalypseCount } from '@parsers/talents';
@@ -51,7 +51,6 @@ import { getUpgradeVaultBonus } from '@parsers/misc/upgradeVault';
 import { getJellyBonus } from '@parsers/world-7/jellyOperator';
 import { getGrimoireBonus } from '@parsers/class-specific/grimoire';
 import { getArmorSetBonus } from '@parsers/world-3/armorSmithy';
-import { getObolsBonus } from '@parsers/obols';
 import { getButtonBonus } from '@parsers/world-7/button';
 import { OPT } from '@parsers/accountOptions';
 import { saveField } from '@parsers/saveField';
@@ -159,7 +158,7 @@ export const getCookingEffParts = (character: any, characters: any, account: any
       flat('Strength', Math.pow(character?.stats?.strength, .6) * (1 + getTalentBonus(talents, 'SKILL_STRENGTHEN') / 100)),
       getStampNode(account, { stat: 'CookingEff' }, getStampsBonusByStat(account, 'CookingEff', character), character, 'flat'),
       flat('Gear', baseGear),
-      flat('Obols', getObolsBonus(character?.obols, bonuses?.etcBonuses?.[62])),
+      flat('Obols', getEtcObolsBonus(character, account, 62)),
       // game: RiftStuff("RiftSkillBonus,9", 1) - the efficiency bonus, not the EXP one
       flat('Skill mastery', 10 * isMasteryBonusUnlocked(account?.rift, account?.totalSkillsLevels?.cooking?.rank, 1)),
       flat('Post office', getPostOfficeBonus(character?.postOffice, 'Chefs_Essentials', 0)),
@@ -171,7 +170,7 @@ export const getCookingEffParts = (character: any, characters: any, account: any
         percent('Apocalypse Chow talent', getTalentBonus(talents, 'APOCALYPSE_CHOW') * chows),
         percent('Brute Efficiency talent', getTalentBonus(talents, 'BRUTE_EFFICIENCY')),
         percent('Gear', multiplierGear),
-        percent('Obols', getObolsBonus(character?.obols, bonuses?.etcBonuses?.[67]))
+        percent('Obols', getEtcObolsBonus(character, account, 67))
       ])
     ])
   ];

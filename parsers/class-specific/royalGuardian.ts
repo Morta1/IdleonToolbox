@@ -775,14 +775,16 @@ export const getRoyalGuardian = (idleonData: IdleonData, account: Account, chara
 
   // game: "BarExpRate_Base" - the per-Rank-Type EXP/hr rate behind Peacetime Militia (17) and the
   // five specialist Rank-unit tooltips (20 Trade, 22 Intel, 24 Command, 25 Military, 26 Purity).
-  // The live game's own "chosen Rank Type" propaganda multiplier reads CustomLists.SpelunkUpg[77],
-  // past the end of that catalog's 68 rows in 2.3.525 (verified live via the debug server), so it
-  // can never actually trigger and is omitted here as permanently dead code.
+  // State-Wide Propaganda (ArmoryUpgBonus 77) multiplies the Rank Type the player chose (RoyalG[3][7]); before
+  // 2.3.564 the game read Spelunk ShopUpgBonus(77), past the end of that catalog, so it did nothing.
   const RANK_TYPE_ARMORY_ID = [20, 22, 24, 25, 26]; // Trade, Intel, Command, Military, Purity
+  const STATEWIDE_PROPAGANDA = 77;
   const getBarExpRateBase = (rankType: number): number => {
     const stronkRank = 1 + orbletBonus(6) / 100; // game: OrbletMarketBonus(6), orblet "STRONK_RANK"
     const purityHardhat = rankType === 4 ? 1 + getSpelunkingBonus(account, 65) / 100 : 1; // ShopUpgBonus(65)
-    return (1 + armoryBonus(RANK_TYPE_ARMORY_ID[rankType]) / 100) * stronkRank * purityHardhat;
+    const propaganda = armoryBonus(STATEWIDE_PROPAGANDA);
+    const propagandaMulti = propaganda >= 1 && rankType === toNum(progression?.[7]) ? 1 + propaganda / 100 : 1;
+    return (1 + armoryBonus(RANK_TYPE_ARMORY_ID[rankType]) / 100) * stronkRank * purityHardhat * propagandaMulti;
   };
 
   // game: "XtraClearKillz" / "UnitSpecEffect"(4) - the militia/active-kill clear rate behind Mighty

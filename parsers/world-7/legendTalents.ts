@@ -208,7 +208,8 @@ export const getLegendPointsOwned = (accountData: Account = {} as Account, chara
   totalOwned += gemItem42;
 
   const artifactBonus = isArtifactAcquired((accountData as any)?.sailing?.artifacts, 'Obsidian')?.bonus ?? 0;
-  const artifactPoints = Math.min(6, Math.round(artifactBonus));
+  // game: "Thingies:LegendPTS_owned" caps the Obsidian artifact at 8 (6 until 2.3.564 left tier 7 out)
+  const artifactPoints = Math.min(8, Math.round(artifactBonus));
   totalOwned += artifactPoints;
 
   const eventShopBonus = getEventShopBonus(accountData, 32);

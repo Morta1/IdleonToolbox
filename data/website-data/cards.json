@@ -2888,5 +2888,15 @@
     "bonus": 1,
     "perTier": 5,
     "category": "Events"
+  },
+  "xmasEvent5": {
+    "rawName": "xmasEvent5",
+    "displayName": "Giftmas_Snowman_Friend",
+    "cardIndex": "Y26",
+    "visualIndex": 26,
+    "effect": "+{%_Class_EXP_(Passive)",
+    "bonus": 2,
+    "perTier": 6,
+    "category": "Events"
   }
 }

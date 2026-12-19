@@ -43,7 +43,7 @@ import { getMeritocracyBonus, getVoteBonus } from '@parsers/world-2/voteBallot';
 import { getUpgradeVaultBonus } from '@parsers/misc/upgradeVault';
 import { getArmorSetBonus } from '@parsers/world-3/armorSmithy';
 import { hasClearedMap } from '@parsers/portals';
-import { getObolsBonus } from '@parsers/obols';
+import { getEtcObolsBonus } from '@parsers/world-7/menagerie';
 import { getLegendTalentBonus } from '@parsers/world-7/legendTalents';
 import { calcCardBonus, getCardBonusByEffect, getCardLevel } from '@parsers/cards';
 import { getTesseractBonus } from '@parsers/class-specific/tesseract';
@@ -987,7 +987,7 @@ export const getGoldenFoodMulti = (character: any, account: any, characters: any
   const theFamilyGuy = getTalentBonus(character?.flatTalents, 'THE_FAMILY_GUY');
   // FamBonusQTYs[66], the Shaman family bonus, as the played character sees it.
   const familyBonus = getCharacterFamilyBonus(character, CLASSES.Shaman);
-  const obolsBonus = getObolsBonus(character?.obols, bonuses?.etcBonuses?.[8]);
+  const obolsBonus = getEtcObolsBonus(character, account, 8);
   const { value: gearGoldFoodBonus, newBreakdown: equipmentBonusBreakdown } = getStatsFromGear(character, 8, account);
   const hungryForGoldTalentBonus = getTalentBonus(character?.flatTalents, 'HAUNGRY_FOR_GOLD');
   const goldenAppleStamp = getStampsBonusByEffect(account, 'Effect_from_Golden_Food._Sparkle_sparkle!');
@@ -1531,15 +1531,16 @@ export const getCompanions = (companionObject: any = {}, accountOptions: any = [
 
   // Pet Bonus Token: opt[606] is a comma-list of companion indices the player spent a token on.
   // The game grants each such companion's full bonus (CompanionDB[i][2]) as if owned, even
-  // without owning the pet. Tokens owned live in opt[605] and opt[615] (see tokensOwned below).
+  // without owning the pet. Tokens owned live in opt[605], opt[615] and opt[674] (see tokensOwned below).
   // The game gates the list on `"" != opt[606]`, a LOOSE compare: a numeric 0 (untouched slot)
   // is empty, but the string "0" is a token spent on companion index 0. Test before stringifying,
   // since `${0}` and `${'0'}` are indistinguishable afterwards.
-  // Two separate token grants, each a 0/1 flag: opt[605] and opt[615] (the Quest119 drop).
-  // Game: Math.round(Math.min(1, opt[605]) + Math.min(1, opt[615])), so the max owned is 2.
+  // Three separate token grants, each a 0/1 flag: opt[605], opt[615] (the Quest119 drop) and opt[674] (the 10 day
+  // Daily Gifts streak, 2.3.564). Game: Math.round(sum of Math.min(1, flag)), so the max owned is 3.
   // game: "Stuff2:PetBonusTokensOwned"
   const tokensOwned = Math.min(1, Number(accountOptions?.[OPT.petBonusToken1Owned]) || 0)
-    + Math.min(1, Number(accountOptions?.[OPT.petBonusToken2Owned]) || 0);
+    + Math.min(1, Number(accountOptions?.[OPT.petBonusToken2Owned]) || 0)
+    + Math.min(1, Number(accountOptions?.[OPT.petBonusToken3Owned]) || 0);
   const rawTokensValue = accountOptions?.[OPT.petBonusTokenCompanions] ?? '';
   // Since 2.3.540 the game wipes opt[606] every 5 seconds when it lists more companions than tokens owned
   // (String(opt[606]).split(",").length > 0.5 + tokensOwned), so such a list grants nothing.

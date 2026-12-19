@@ -2126,12 +2126,34 @@
     {
       "v": "2.3.492",
       "t": "added"
+    },
+    {
+      "v": "2.3.564",
+      "t": "changed",
+      "fields": [
+        {
+          "field": "MonsterHPTotal",
+          "from": 6e+27,
+          "to": 1e+27
+        }
+      ]
     }
   ],
   "monsters/w7b6": [
     {
       "v": "2.3.492",
       "t": "added"
+    },
+    {
+      "v": "2.3.564",
+      "t": "changed",
+      "fields": [
+        {
+          "field": "MonsterHPTotal",
+          "from": 1e+29,
+          "to": 2e+28
+        }
+      ]
     }
   ],
   "monsters/w7b7": [
@@ -2175,6 +2197,17 @@
           "to": 6000000000000
         }
       ]
+    },
+    {
+      "v": "2.3.564",
+      "t": "changed",
+      "fields": [
+        {
+          "field": "MonsterHPTotal",
+          "from": 1e+31,
+          "to": 5e+29
+        }
+      ]
     }
   ],
   "monsters/w7b8": [
@@ -2195,6 +2228,17 @@
           "field": "ExpGiven",
           "from": 1,
           "to": 22000000000000
+        }
+      ]
+    },
+    {
+      "v": "2.3.564",
+      "t": "changed",
+      "fields": [
+        {
+          "field": "MonsterHPTotal",
+          "from": 5e+33,
+          "to": 1e+31
         }
       ]
     }
@@ -2219,6 +2263,17 @@
           "to": 28000000000000
         }
       ]
+    },
+    {
+      "v": "2.3.564",
+      "t": "changed",
+      "fields": [
+        {
+          "field": "MonsterHPTotal",
+          "from": 3e+35,
+          "to": 5e+32
+        }
+      ]
     }
   ],
   "monsters/w7b10": [
@@ -2239,6 +2294,17 @@
           "field": "ExpGiven",
           "from": 1,
           "to": 35000000000000
+        }
+      ]
+    },
+    {
+      "v": "2.3.564",
+      "t": "changed",
+      "fields": [
+        {
+          "field": "MonsterHPTotal",
+          "from": 2e+36,
+          "to": 2e+33
         }
       ]
     }
@@ -9171,6 +9237,27 @@
     {
       "v": "2.3.550",
       "t": "added"
+    },
+    {
+      "v": "2.3.564",
+      "t": "changed",
+      "fields": [
+        {
+          "field": "effect",
+          "from": "Guppy_got_memory_of_goldfish..._Guppy_forgot_what_his_bonus_is,_for_now...",
+          "to": "Omega_Balls_now_give_7x_Arcade_Bonus,_and_gives_you_{10_Omega_Balls"
+        },
+        {
+          "field": "upgradedEffect",
+          "from": "Bonus_still_unknown..._for_now...",
+          "to": "Omega_Balls_now_give_8x_Arcade_Bonus,_and_gives_you_{20_Omega_Balls_total"
+        },
+        {
+          "field": "upgradedBonus",
+          "from": 1,
+          "to": 2
+        }
+      ]
     }
   ],
   "cards/fallEvent1": [
@@ -9433,6 +9520,57 @@
           "field": "UQ2val",
           "from": 30,
           "to": 50
+        }
+      ]
+    },
+    {
+      "v": "2.3.564",
+      "t": "changed",
+      "fields": [
+        {
+          "field": "Weapon_Power",
+          "from": 50,
+          "to": 32
+        },
+        {
+          "field": "STR",
+          "from": 210,
+          "to": 140
+        },
+        {
+          "field": "AGI",
+          "from": 210,
+          "to": 140
+        },
+        {
+          "field": "WIS",
+          "from": 210,
+          "to": 140
+        },
+        {
+          "field": "LUK",
+          "from": 210,
+          "to": 140
+        },
+        {
+          "field": "Defence",
+          "from": 600,
+          "to": 450
+        },
+        {
+          "field": "UQ1txt",
+          "from": "%_DROP_RATE",
+          "to": "%_ALL_AFK_GAIN"
+        },
+        {
+          "field": "UQ1val",
+          "from": 70,
+          "to": 25
+        },
+        {
+          "field": "UQ2val",
+          "from": 50,
+          "to": 30
         }
       ]
     }
@@ -9735,6 +9873,40 @@
     {
       "v": "2.3.562",
       "t": "added"
+    },
+    {
+      "v": "2.3.564",
+      "t": "changed",
+      "fields": [
+        {
+          "field": "materials",
+          "from": [
+            {
+              "itemName": "Emperor_Kabuto",
+              "type": "Equip",
+              "subType": "HELMET",
+              "rawName": "EquipmentHats119",
+              "itemQuantity": 1
+            },
+            {
+              "itemName": "Prehistrium_Bar",
+              "type": "Item",
+              "subType": "BAR",
+              "rawName": "PrehistriumBar",
+              "itemQuantity": 150000
+            }
+          ],
+          "to": [
+            {
+              "itemName": "Prehistrium_Ore",
+              "type": "Consumable",
+              "subType": "ORE",
+              "rawName": "Prehistrium",
+              "itemQuantity": 50000000
+            }
+          ]
+        }
+      ]
     }
   ],
   "crafts/Brimstone_Armament": [
@@ -9914,6 +10086,143 @@
   "bundles/ban_q": [
     {
       "v": "2.3.562",
+      "t": "added"
+    }
+  ],
+  "items/EquipmentHats151": [
+    {
+      "v": "2.3.564",
+      "t": "added"
+    }
+  ],
+  "items/DungWeaponPunchF1": [
+    {
+      "v": "2.3.564",
+      "t": "changed",
+      "fields": [
+        {
+          "field": "displayName",
+          "from": "Eclectic_Ordeal_I_(Dungeon)",
+          "to": "Knuckle_Sabres_I_(Dungeon)"
+        }
+      ]
+    }
+  ],
+  "items/DungWeaponPunchF2": [
+    {
+      "v": "2.3.564",
+      "t": "changed",
+      "fields": [
+        {
+          "field": "displayName",
+          "from": "Eclectic_Ordeal_II_(Dungeon)",
+          "to": "Knuckle_Sabres_II_(Dungeon)"
+        }
+      ]
+    }
+  ],
+  "items/DungWeaponPunchF3": [
+    {
+      "v": "2.3.564",
+      "t": "changed",
+      "fields": [
+        {
+          "field": "displayName",
+          "from": "Eclectic_Ordeal_III_(Dungeon)",
+          "to": "Knuckle_Sabres_III_(Dungeon)"
+        }
+      ]
+    }
+  ],
+  "items/DungWeaponPunchF4": [
+    {
+      "v": "2.3.564",
+      "t": "changed",
+      "fields": [
+        {
+          "field": "displayName",
+          "from": "Eclectic_Ordeal_IV_(Dungeon)",
+          "to": "Knuckle_Sabres_IV_(Dungeon)"
+        }
+      ]
+    }
+  ],
+  "items/DungWeaponPunchF5": [
+    {
+      "v": "2.3.564",
+      "t": "changed",
+      "fields": [
+        {
+          "field": "displayName",
+          "from": "Eclectic_Ordeal_V_(Dungeon)",
+          "to": "Knuckle_Sabres_V_(Dungeon)"
+        }
+      ]
+    }
+  ],
+  "items/EquipmentNametag46": [
+    {
+      "v": "2.3.564",
+      "t": "added"
+    }
+  ],
+  "items/EquipmentNametagReplica46": [
+    {
+      "v": "2.3.564",
+      "t": "added"
+    }
+  ],
+  "items/EquipmentHats153": [
+    {
+      "v": "2.3.564",
+      "t": "added"
+    }
+  ],
+  "items/EquipmentHats154": [
+    {
+      "v": "2.3.564",
+      "t": "added"
+    }
+  ],
+  "items/EquipmentHats155": [
+    {
+      "v": "2.3.564",
+      "t": "added"
+    }
+  ],
+  "items/EquipmentHats156": [
+    {
+      "v": "2.3.564",
+      "t": "added"
+    }
+  ],
+  "items/CardsY26": [
+    {
+      "v": "2.3.564",
+      "t": "added"
+    }
+  ],
+  "monsters/xmasEvent5": [
+    {
+      "v": "2.3.564",
+      "t": "added"
+    }
+  ],
+  "crafts/Brimstone_Fullhelm": [
+    {
+      "v": "2.3.564",
+      "t": "added"
+    }
+  ],
+  "cards/xmasEvent5": [
+    {
+      "v": "2.3.564",
+      "t": "added"
+    }
+  ],
+  "bundles/ban_r": [
+    {
+      "v": "2.3.564",
       "t": "added"
     }
   ]

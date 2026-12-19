@@ -30,8 +30,10 @@ const GAME = {
   // 1 + min(100, Labb("TotalGreenSigils") x Grid_Bonus(127)) / 100 = x1.07632 on this save
   // (377060223871.6039 and 3.8134902132212144e+24 before)
   // 2.3.562 also multiplies them by the crit damage past 5x, critDamage / 5
-  percentDamage: 405837460157.4847 * 20.550566756908903 / 5,
-  maxDamage: 4.104535786294257e+24 * 20.550566756908903 / 5,
+  // Live on 2.3.562 (405837460157.4847 and 4.104535786294257e+24, times 20.55.../5); 2.3.564 multiplies the ETC obol
+  // stats by the Silver Jellyfish too, recomputed on the same save
+  percentDamage: 1668054571898.324,
+  maxDamage: 1.6870275309705546e+25,
   nonConsumeChance: 99,
   // CalcAwayKills("Killing") rebuilt from live game values for the saved AFK target (w7b3 on map 317):
   // respawn bound 23 / (9.409 + 0.1)

@@ -860,7 +860,7 @@
     "25",
     "50",
     "1",
-    "20",
+    "10",
     "25",
     "50",
     "1",
@@ -1660,7 +1660,8 @@
     "Summoning_Boss_Kills",
     "Deathnote_Boss_PTS",
     "Sigil_LVs",
-    "total_Killroy_Prime_kills"
+    "total_Killroy_Prime_kills",
+    "total_Celestial_Skulls"
   ],
   [
     "You_can_now_find_the_Verisimilitude_Artifacts_膛",

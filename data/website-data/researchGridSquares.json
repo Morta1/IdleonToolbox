@@ -1680,12 +1680,12 @@
     "description": "desc"
   },
   {
-    "name": "Name",
-    "maxLv": 1,
-    "baseBonus": 1,
+    "name": "Oresome_Munchers",
+    "maxLv": 4,
+    "baseBonus": 25,
     "x4": 0,
     "x5": 0,
-    "description": "desc"
+    "description": "All_of_Mining's_Ore_Munchers_now_earn_}x_more_EXP_for_Rank_up!_More_ranks,_lower_costs,_bigger_bonuses,_better_pizza_papa_jon"
   },
   {
     "name": "Name",

@@ -2644,6 +2644,13 @@
         "static"
       ]
     },
+    "xmasEvent5": {
+      "name": "Giftmas_Snowman_Friend",
+      "face": 4,
+      "variants": [
+        "static"
+      ]
+    },
     "ghost": {
       "name": "Ghost",
       "face": 6,
@@ -3809,6 +3816,7 @@
     "Potluck": "PotG",
     "IdleOn_5th_Anniversary": "anni5Event1",
     "Halloween_Grave": "fallEvent2",
+    "Giftmas_Snowman_Friend": "xmasEvent5",
     "Ghost": "pghost",
     "Valenslime": "slimeR",
     "Floofie": "sheepB",
