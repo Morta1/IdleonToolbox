@@ -15,20 +15,21 @@ import { cleanUnderscore, formatDuration, formatNum, notateNumber } from '@utili
 
 const MUNCHERS_TOOLBAR = { search: '', affordable: false };
 
-// The game's marks: "{" and "$" are the bonus, "}" the same bonus as a multiplier
-const describe = (description, bonus) => cleanUnderscore(description)
+// The game's marks: "{" is the bonus, "}" the same bonus as a multiplier, "$" the value the parser hands over
+const describe = (description, bonus, shownValue) => cleanUnderscore(description)
   .replace('}x', `${notateNumber(1 + bonus / 100, 'MultiplierInfo')}x`)
-  .replace(/[{$]/, () => formatNum(bonus));
+  .replace('{', () => formatNum(bonus))
+  .replace('$', () => formatNum(shownValue));
 
-const upgradeCard = ({ index, name, level, ore, cost, owned, unlocked, rankRequired, hoursToUnlock, hasBonus, totalBonus, bonus, description }, failed) => {
+const upgradeCard = ({ index, name, level, ore, cost, owned, unlocked, rankRequired, hoursToUnlock, hasBonus, totalBonus, shownValue, bonus, description }, failed) => {
   const status = !failed && !unlocked ? 'locked' : undefined;
   const unlockRow = status ? [['AFK to unlock', formatDuration(hoursToUnlock * 3600)]] : [];
   return <ItemCard key={index} icon={`data/${ore}.png`} title={cleanUnderscore(name)} level={failed ? undefined : { value: level }}
                    status={status} statusLabel={status ? `Unlocks at rank ${rankRequired}` : undefined}
                    footer={<ItemCard.Cost icon={`data/${ore}.png`} need={cost} have={failed ? undefined : owned}/>}>
     {hasBonus ? <>
-      <ItemCard.Desc text={describe(description, totalBonus)}/>
-      <ItemCard.Facts rows={[['Per level', `+${formatNum(bonus)}${/}x|{%/.test(description) ? '%' : ''}`], ...unlockRow]}/>
+      <ItemCard.Desc text={describe(description, totalBonus, shownValue)}/>
+      <ItemCard.Facts rows={[['Per level', `+${formatNum(bonus)}${/}x|{%|\$/.test(description) ? '%' : ''}`], ...unlockRow]}/>
     </> : <>
       <ItemCard.Desc text={'The game has not given this one a bonus yet.'}/>
       {unlockRow.length ? <ItemCard.Facts rows={unlockRow}/> : null}

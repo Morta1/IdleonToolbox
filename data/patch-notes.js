@@ -5,6 +5,15 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.34',
+    'gameVer': '2.3.564',
+    'date': '20/12/2026',
+    'features': [],
+    'fixes': [
+      'Ore Munchers: Sizzling Sparkie Skewers now shows the real EXP per AFK hour, and Toasted Lunarite Dumplings shows the right cost reduction'
+    ]
+  },
+  {
     'ver': '4.0.33',
     'gameVer': '2.3.564',
     'date': '19/12/2026',

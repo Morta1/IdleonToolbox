@@ -122,6 +122,7 @@ export const getOreMunchers = (account: Account) => {
         const unlocked = rank >= rankRequired;
         // The slots the game has not given a bonus yet ("Munch munch munch... hmmm?")
         const hasBonus = upgrade.bonus > 0;
+        const totalBonus = getOreMuncherBonus(account, muncher, index);
         return {
           ...upgrade,
           index,
@@ -133,7 +134,9 @@ export const getOreMunchers = (account: Account) => {
           unlocked,
           hoursToUnlock: unlocked ? 0 : getExpToRank(rank, exp, rankRequired) / expPerHour.value,
           hasBonus,
-          totalBonus: getOreMuncherBonus(account, muncher, index),
+          totalBonus,
+          // game: the upgrade panel fills "$" with the result the bonus feeds, not the bonus
+          shownValue: muncher === 0 && index === 1 ? expPerHour.value : muncher === 1 && index === 1 ? 1 + totalBonus : totalBonus,
           // game: "CanWeAfford"
           affordable: unlocked && owned >= cost
         };
