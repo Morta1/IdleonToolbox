@@ -35,6 +35,7 @@ const Bribes = () => {
     return <ItemCard key={name} title={cleanUnderscore(name)}
                      status={purchased ? 'done' : locked ? 'locked' : undefined}
                      statusLabel={purchased ? 'Purchased' : locked ? 'Locked' : undefined}
+                     statusOwnLine
                      dimmed={locked}
                      footer={purchased || bribesFailed ? null : <ItemCard.Facts rows={facts}/>}>
       <ItemCard.Desc text={description}/>

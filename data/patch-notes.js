@@ -13,7 +13,8 @@ export const patchNotes = [
     ],
     'fixes': [
       'Ore Munchers: Sizzling Sparkie Skewers now shows the real EXP per AFK hour, and Toasted Lunarite Dumplings shows the right cost reduction',
-      'Dashboard: the timers "By world" switch is now "By group", since General, Bosses and Clickers are not worlds'
+      'Dashboard: the timers "By world" switch is now "By group", since General, Bosses and Clickers are not worlds',
+      'Bribes: Purchased marker now sits under the title on every card'
     ]
   },
   {
