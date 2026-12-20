@@ -642,7 +642,7 @@ export const useTimerRows = ({ characters, account, lastUpdated, trackers, bookA
 // ends the resets' row rather than a sticky bar of its own: alone on two rows, the resets and the switch floated in space,
 // and nobody needs the switch to follow them down the page.
 const TIMERS_VIEW = { group: 'soonest' };
-const GROUP_OPTIONS = [['soonest', 'By time'], ['world', 'By world']];
+const GROUP_OPTIONS = [['soonest', 'By time'], ['world', 'By group']];
 const HEAD_SX = { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.5 };
 const Etc = ({ characters, account, lastUpdated, trackers, bookAlert, bossAlert }) => {
   const rows = useTimerRows({ characters, account, lastUpdated, trackers, bookAlert, bossAlert });
