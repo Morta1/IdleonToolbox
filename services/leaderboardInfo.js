@@ -80,6 +80,7 @@ const safe = (valueOf) => {
 const aboveBase = (multi) => (multi > 1 ? multi : 0);
 const hasExaltedStamp = (account) => Object.values(account?.compass?.exaltedStamps ?? {})
   .some((tree) => Object.values(tree ?? {}).some(Boolean));
+const unlockedBubbles = (account) => Object.values(account?.alchemy?.cauldrons ?? {}).map((cauldron) => cauldron?.unlockedBubbles ?? 0);
 // A "fastest" board stores runs per hour so the fastest ranks first; the site shows it as seconds again.
 const perHour = (seconds) => (seconds > 0 ? 3600 / seconds : 0);
 
@@ -102,6 +103,9 @@ const moreBoards = (account, characters) => {
     // Group 1 of the evolution chance, on the first plot
     cropEvolutionMulti: () => aboveBase(maxOf(characters, (character) => evaluateBreakdownNode(
       getCropEvolution(account, character, account?.farming?.plot?.[0], false, characters)?.breakdown?.tree?.[1]))),
+    // NumBubblesUnlocked per cauldron; it keeps counting past the last real bubble
+    furthestBubbleUnlocked: () => Math.max(0, ...unlockedBubbles(account)),
+    totalBubblesUnlocked: () => sum(unlockedBubbles(account), (count) => count),
     galleryMulti: () => aboveBase(maxOf(characters, (character) => getGalleryBonusMulti(account?.gallery?.rawSpelunk, account, character))),
   };
   return Object.fromEntries(Object.entries(boards).map(([key, valueOf]) => [key, safe(valueOf)]));
