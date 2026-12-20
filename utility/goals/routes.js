@@ -17,6 +17,7 @@ export const GOAL_ROUTES = {
   forge: '/account/world-1/forge',
   owl: '/account/clickers/owl',
   bribe: '/account/world-1/bribes',
+  resourceFund: '/account/world-1/resource-fund',
   arcade: '/account/world-2/arcade-shop',
   vial: '/account/world-2/vials',
   sigil: '/account/world-2/sigils',

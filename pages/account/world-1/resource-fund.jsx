@@ -16,6 +16,7 @@ import usePageTop from '@hooks/usePageTop';
 import { PAGES } from '@components/constants';
 import { getResourceFund } from '@parsers/world-1/resourceFund';
 import { cleanUnderscore, formatNum, getTabs, notateNumber } from '@utility/helpers';
+import { bonusLabel, effectName, effectValue } from '@utility/resourceFund';
 import { items } from '@website-data';
 
 const FUND_TOOLBAR = { search: '', bonus: 'all', states: [] };
@@ -25,15 +26,6 @@ const STATES = [
   ['bought', 'Bought']
 ];
 const stateOf = ({ bought, affordable }) => bought ? 'bought' : affordable ? 'affordable' : 'short';
-
-// "+{%_Mining_EXP_Gain" and "+}x_Mining_Efficiency": "{" is the bonus, "}" the same bonus as a multiplier
-const isMulti = (effect) => effect.includes('}');
-// The tab already says the skill: "Mining EXP Gain" is "EXP Gain", "Carry Capacity for Ores" is "Carry Capacity"
-const effectName = (effect, tabName) => cleanUnderscore(effect).replace(/^\+?[{}][%x]? /, '')
-  .replace(`${tabName} `, '').replace(/ for \w+$| Rate$/, '');
-const effectValue = (effect, value) => isMulti(effect) ? `${notateNumber(1 + value / 100, 'MultiplierInfo')}x`
-  : `+${formatNum(value)}${effect.includes('%') ? '%' : ''}`;
-const bonusLabel = (effect, tabName) => `${effectName(effect, tabName)}${isMulti(effect) ? ' multi' : effect.includes('%') ? ' %' : ''}`;
 
 // The column already says Ore
 const itemName = (rawName) => cleanUnderscore(items?.[rawName]?.displayName ?? rawName).replace(/ Ore$/, '');

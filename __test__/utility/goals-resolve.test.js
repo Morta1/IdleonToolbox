@@ -144,6 +144,13 @@ describe('entry goals', () => {
     expect(all.materials.list.map(({ key, need, have }) => [key, need, have]))
       .toEqual(marbleTotals.filter(({ tiers }) => tiers[tier] > 0).map(({ costItem, tiers, owned }) => [costItem, tiers[tier], owned]));
   });
+
+  it('a Resource Fund goal over an ore adds up the costs its unbought upgrades share', () => {
+    const fund = { tabs: parsed.account.resourceFund.tabs.map((tab) => ({ ...tab, upgrades: tab.upgrades.map((upgrade) => ({ ...upgrade, bought: upgrade.cost <= 1e6, owned: 50 })) })) };
+    const view = resolveGoal(createGoal({ kind: 'all', system: 'resourceFund', metric: 'bought', group: 'Copper', target: 1 }), { ...ctx, account: { ...parsed.account, resourceFund: fund } });
+    expect([view.met, view.total, view.materials.list.map(({ key, have, need }) => [key, have, need])])
+      .toEqual([10, 13, [['Copper', 50, 25e6 + 1e9 + 25e6]]]);
+  });
 });
 
 describe('all and group goals', () => {

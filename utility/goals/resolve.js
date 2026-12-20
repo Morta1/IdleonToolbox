@@ -82,6 +82,13 @@ const costOf = (metric, row, ctx) => {
   return { label, ...(display ? { display } : {}), ...(icon ? { icon } : {}), ...(format ? { format } : {}), have: Number.isFinite(have) ? have : 0, price };
 };
 
+// A price paid in a currency other entries share reads as a material too, so a goal over several can add them up
+const costMaterials = (metric, row, cost) => {
+  const total = metric.cost?.total;
+  if (!total || !cost) return null;
+  return { label: total.label, game: total.game, list: [{ key: total.key(row), name: total.name(row), icon: cost.icon(cost.price), have: cost.have, need: cost.price }] };
+};
+
 // The number a row is compared against: the live cap (a percent goal has none), the entry's own next threshold (which
 // moves after each claim or level) or the stored number
 const targetValueOf = (goal, metric, row, ctx, max) => {
@@ -108,15 +115,16 @@ const materialsOf = (goal, metric, row, ctx, targetValue, reached) => {
 };
 
 // Entries paid in the same material share what is owned of it, so only their needs add up
-const sumMaterials = (entries) => {
-  const priced = entries.filter(({ materials }) => materials);
+const sumMaterials = (lists, keepOrder = false) => {
+  const priced = lists.filter(Boolean);
   if (!priced.length) return null;
   const byKey = new Map();
-  for (const item of priced.flatMap(({ materials }) => materials.list)) {
+  for (const item of priced.flatMap(({ list }) => list)) {
     byKey.set(item.key, { ...item, need: item.need + (byKey.get(item.key)?.need ?? 0) });
   }
-  const list = [...byKey.values()].sort((a, b) => String(a.key).localeCompare(String(b.key), undefined, { numeric: true }));
-  return { ...priced[0].materials, list };
+  const summed = [...byKey.values()];
+  const list = keepOrder ? summed : summed.sort((a, b) => String(a.key).localeCompare(String(b.key), undefined, { numeric: true }));
+  return { ...priced[0], list };
 };
 
 // Compares one row with the goal. null = the comparison is impossible (no percent / no max / bad value).
@@ -130,6 +138,7 @@ const evaluateRow = (goal, descriptor, metric, row, ctx) => {
   const cost = costOf(metric, row, ctx);
   const tierAmount = tierAmountOf(goal, metric, row, ctx, targetValue);
   const materials = materialsOf(goal, metric, row, ctx, targetValue, reached);
+  const costTotal = reached || goal.watch ? null : costMaterials(metric, row, cost);
   // A percent goal keeps the plain amount too ("Lv 1,234"), so entries the same percent apart still read apart
   const amount = goal.unit === 'percentOfMax' ? metric.value(row, ctx) : null;
   // and the level its target percent needs ("Lv 1,234 of 2,000"), on metrics that can work it out
@@ -156,6 +165,7 @@ const evaluateRow = (goal, descriptor, metric, row, ctx) => {
     ...(Number.isFinite(amountTarget) ? { amountTarget } : {}),
     ...(tierAmount ? { tierAmount } : {}),
     ...(materials ? { materials } : {}),
+    ...(costTotal ? { costTotal } : {}),
     ...(metric.tiers ? { valueTierName: metric.tiers[value] } : {})
   };
 };
@@ -163,12 +173,14 @@ const evaluateRow = (goal, descriptor, metric, row, ctx) => {
 // What an all goal shows for its entries: how many meet the target, the ones still short (nearest first) and its status.
 // rowCount: the rows there before measuring, so rows none of which can be measured read as invalid, not missing
 const summarize = (goal, entries, rowCount) => {
-  const short = entries.filter((e) => !e.reached)
+  const open = entries.filter((e) => !e.reached);
+  const short = [...open]
     .sort((a, b) => b.progress - a.progress || String(a.name).localeCompare(String(b.name)))
-    .map(({ reached, ...entry }) => entry);
+    .map(({ reached, costTotal, ...entry }) => entry);
   const total = entries.length;
   const met = total - short.length;
-  const materials = sumMaterials(short);
+  // open is still in the page's order, which the shared currencies of a price keep
+  const materials = sumMaterials(open.map(({ materials }) => materials)) ?? sumMaterials(open.map(({ costTotal }) => costTotal), true);
   let status = 'ok';
   // Rows there but none measurable: the target no longer applies to them
   if (total === 0) status = rowCount ? 'invalid' : 'missing';
@@ -265,7 +277,7 @@ const entryView = (goal, descriptor, metric, row, rowCtx, base) => {
   }
   const result = evaluateRow(goal, descriptor, metric, row, rowCtx);
   if (!result) return { ...invalidView(goal, descriptor, metric, row, rowCtx), scope: base.scope };
-  const { reached, ...entry } = result;
+  const { reached, costTotal, ...entry } = result;
   return {
     ...base,
     ...entry,

@@ -15,6 +15,7 @@ import statue from './statue';
 import forge from './forge';
 import owl from './owl';
 import bribe from './bribe';
+import resourceFund from './resourceFund';
 import arcade from './arcade';
 import vial from './vial';
 import sigil from './sigil';
@@ -167,7 +168,7 @@ import { PAGE_TOTALS } from './totals/pages';
 
 export const DESCRIPTORS = [bubble, stamp, grimoire, compass, tesseract, armory, item, greenstack, skill, talent, starTalent,
   postOffice, charLevel,
-  statue, forge, owl, bribe, arcade, vial, sigil, cauldronUpgrade, killroyKills, killroyUpgrade, killroyShop, kangaroo, island,
+  statue, forge, owl, bribe, resourceFund, arcade, vial, sigil, cauldronUpgrade, killroyKills, killroyUpgrade, killroyShop, kangaroo, island,
   shrine, prayer, salt, saltLick, building, atom, equinoxUpgrade, equinoxChallenge, totem, deathNote, hatRack, armorSet,
   pet, petUpgrade, capeVine, meal, kitchen, chip, jewel, tome, tomeRank, card, achievement, task, merit, taskUnlock, rift,
   god, fertilizer, gamingImport, superbit, logBook, palette, villager, majik, measurement, study, schematic, artifact, captain, boat, lootPile, slab,
