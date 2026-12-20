@@ -82,6 +82,7 @@ const METRIC_ICONS = {
   lumiPerHour: 'data/LumiJel',
   menagerieRank: 'data/LumiJel',
   meritocracyMulti: 'etc/VoteBallot',
+  ballotMulti: 'etc/VoteBallot',
   mineheadOpponentsDefeated: 'data/MineHead0',
   monstersKilled: 'data/ObolPinkKill',
   monumentAfkGain: 'data/Bravery_Monument_x1',

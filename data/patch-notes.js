@@ -13,7 +13,8 @@ export const patchNotes = [
       'Leaderboards: new World 2 boards for the furthest bubble unlocked in one cauldron and total bubbles unlocked',
       'Dashboard: alert for when event plays can be bought with gems (off by default)',
       'Active Stuff Calculator: set a target multiplier for the Arcane Cultist map bonuses and see the time left to reach it',
-      'Goals: Resource Fund upgrades can be tracked as goals, by tab, ore or bonus, with the total ores still needed'
+      'Goals: Resource Fund upgrades can be tracked as goals, by tab, ore or bonus, with the total ores still needed',
+      'New leaderboard: Ballot Multi (World 2)'
     ],
     'fixes': [
       'Ore Munchers: Sizzling Sparkie Skewers now shows the real EXP per AFK hour, and Toasted Lunarite Dumplings shows the right cost reduction',

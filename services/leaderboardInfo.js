@@ -94,6 +94,7 @@ const moreBoards = (account, characters) => {
     // getPrismaMulti reads 2x with no prisma bubble at all
     prismaBubbleMulti: () => (account?.accountOptions?.[OPT.prismaBubbles] ? getPrismaMulti(account)?.value : 0),
     meritocracyMulti: () => account?.voteBallot?.meritocracyMult,
+    ballotMulti: () => account?.voteBallot?.voteMulti,
     hatRackMulti: () => (account?.hatRack?.totalHats > 0 ? account?.hatRack?.bonusMulti : 0),
     fastestEggTime: () => (account?.totalSkillsLevels?.breeding?.level > 0 ? perHour(calcTimePerEgg(account) / 1000) : 0),
     totalPetPower: () => sum(account?.companions?.list?.filter((companion) => companion?.copies > 0), (companion) => companion?.tourPower),
