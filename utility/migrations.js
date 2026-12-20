@@ -2173,6 +2173,17 @@ const migration82 = (dashboardConfig) => {
   return dashboardConfig;
 };
 
+const migration83 = (dashboardConfig) => {
+  // Bubba Frozen Dice price reset joins the Clickers timers, off by default (it resets every hour).
+  const clickers = dashboardConfig?.timers?.Clickers;
+  if (clickers && !clickers.dicePriceReset) {
+    clickers.dicePriceReset = { checked: false, options: [] };
+  }
+
+  dashboardConfig.version = 83;
+  return dashboardConfig;
+};
+
 const migrations = {
   2: migrateToVersion2,
   3: migrateToVersion3,
@@ -2255,6 +2266,7 @@ const migrations = {
   80: migration80,
   81: migration81,
   82: migration82,
+  83: migration83,
 };
 
 export const migrateConfig = (baseTrackers, userConfig) => {

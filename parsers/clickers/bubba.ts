@@ -140,6 +140,7 @@ export const SMOKER_MAX_QUALITY_SECONDS = 0.89 * 7200 / 0.11;
 // The upgrade each of the run's features waits on (game: "T_FeatureUnlocked")
 const FEATURE_UPGRADE = { happiness: 1, charisma: 6, gifts: 9, dice: 12, smokedMeat: SMOKER_UPGRADE, coins: 21 };
 // The words on the game's BubbaHappyIcon art
+const DICE_PRICE_RESET_SECONDS = 3600;
 const MOODS = ['Amused', 'Beaming', 'Contented', 'Delighted', 'Ecstatic'];
 const CHARISMA_MAX_LEVEL = 120;
 const COIN_NAMES = ['Pennies', 'Nickels', 'Quarters', 'Dollars'];
@@ -187,7 +188,11 @@ const getRun = (rawBubba: any) => {
       ...feature(FEATURE_UPGRADE.dice),
       multi: getDiceMulti(rawBubba),
       maxSides: getDiceMaxSides(rawBubba),
-      rolls: (rawBubba?.[4] ?? []).filter((roll: any) => roll > 0)
+      rolls: (rawBubba?.[4] ?? []).filter((roll: any) => roll > 0),
+      // game: [0][13] counts seconds, idle time included; at 3600 the Bubba window puts the
+      // Dice Roll level [1][12] back to 1, its starting price
+      priceResetSeconds: Math.max(0, DICE_PRICE_RESET_SECONDS - (rawBubba?.[0]?.[13] || 0)),
+      priceAtStart: (rawBubba?.[1]?.[FEATURE_UPGRADE.dice] || 0) <= 1
     },
     smokedMeat: {
       ...feature(FEATURE_UPGRADE.smokedMeat),

@@ -5751,6 +5751,8 @@ export interface Account {
         multi: number;
         maxSides: number;
         rolls: number[];
+        priceResetSeconds: number;
+        priceAtStart: boolean;
       };
       smokedMeat: {
         unlocked: boolean;

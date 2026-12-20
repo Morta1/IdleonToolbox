@@ -8,7 +8,9 @@ export const patchNotes = [
     'ver': '4.0.34',
     'gameVer': '2.3.564',
     'date': '20/12/2026',
-    'features': [],
+    'features': [
+      'Dashboard: new Bubba timer for when the Frozen Dice price resets (off by default, turn it on in Configure alerts)'
+    ],
     'fixes': [
       'Ore Munchers: Sizzling Sparkie Skewers now shows the real EXP per AFK hour, and Toasted Lunarite Dumplings shows the right cost reduction',
       'Dashboard: the timers "By world" switch is now "By group", since General, Bosses and Clickers are not worlds'
