@@ -156,6 +156,8 @@ export const OPT = {
   summoningHighestEndless: 319,
   printerEventShopDays: 323,
   arcadeCosmicBalls: 324,
+  eventPlays: 325,
+  eventPlaysBoughtToday: 326,
   grimoireBonesCollected: 329,
   grimoireFemurs: 330,
   grimoireRibcages: 331,

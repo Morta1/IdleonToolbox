@@ -10712,6 +10712,28 @@
         134
       ]
     },
+    "eventStatus": {
+      "code": "Snowgoog",
+      "endTime": 1799654400000,
+      "packs": [
+        {
+          "gems": 600,
+          "plays": 2
+        },
+        {
+          "gems": 1200,
+          "plays": 5
+        },
+        {
+          "gems": 1800,
+          "plays": 10
+        },
+        {
+          "gems": 3500,
+          "plays": 20
+        }
+      ]
+    },
     "worshipMapType": [
       26,
       63,

@@ -10,7 +10,8 @@ export const patchNotes = [
     'date': '20/12/2026',
     'features': [
       'Dashboard: new Bubba timer for when the Frozen Dice price resets (off by default, turn it on in Configure alerts)',
-      'Leaderboards: new World 2 boards for the furthest bubble unlocked in one cauldron and total bubbles unlocked'
+      'Leaderboards: new World 2 boards for the furthest bubble unlocked in one cauldron and total bubbles unlocked',
+      'Dashboard: alert for when event plays can be bought with gems (off by default)'
     ],
     'fixes': [
       'Ore Munchers: Sizzling Sparkie Skewers now shows the real EXP per AFK hour, and Toasted Lunarite Dumplings shows the right cost reduction',

@@ -1012,6 +1012,14 @@ declare module '@website-data' {
       daily: number[];
       weekly: number[];
     };
+    eventStatus: {
+      code: string;
+      endTime: number;
+      packs: {
+          gems: number;
+          plays: number;
+        }[];
+    };
     worshipMapType: number[];
     worshipExpRewards: {
       base: number;

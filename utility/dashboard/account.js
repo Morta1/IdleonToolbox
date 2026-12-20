@@ -19,7 +19,7 @@ import { isGiftUnclaimed } from '@parsers/dailyGifts';
 import { LAYER_BREAKS_PER_DAY } from '@parsers/world-5/caverns/motherlode';
 import { getChestsFromSailingTime, getUnspentSailingSeconds } from '@parsers/world-5/sailing';
 import { FAMILIAR_EXP_MIN_CLAIM_SECONDS, getFamiliarLevelGains, getPendingFamiliarExp } from '@parsers/world-6/summoning';
-import { items, liquidsShop, ninjaExtraInfo } from '@website-data';
+import { gameTables, items, liquidsShop, ninjaExtraInfo } from '@website-data';
 import {
   getPowerPerCycle,
   getPrinterCoveredMats,
@@ -140,6 +140,18 @@ const getGreenstackAlert = (view) => {
   }];
 };
 
+// game: eventStatus is "On" while EventActive holds this build's event code, until its end time plus EventTimerBypass
+// days. The event panel sells plays for gems once a day (OptLacc[326]), only with no plays left (OptLacc[325]).
+const canBuyEventPlays = (account) => {
+  const { code, endTime, packs } = gameTables?.eventStatus ?? {};
+  const serverVars = account?.serverVars;
+  if (!code || serverVars?.EventActive !== code) return false;
+  if (Date.now() >= endTime + 864e5 * Math.max(0, Number(serverVars?.EventTimerBypass) || 0)) return false;
+  const cheapest = Math.min(...(packs ?? []).map(({ gems }) => gems));
+  return account?.accountOptions?.[OPT.eventPlays] === 0 && account?.accountOptions?.[OPT.eventPlaysBoughtToday] === 0
+    && (account?.currencies?.gems ?? 0) >= cheapest;
+};
+
 export const getGeneralAlerts = (account, fields, options, characters, lastUpdated, context = {}) => {
   const { bossesUp } = context ?? {};
   const alerts = {};
@@ -252,6 +264,9 @@ export const getGeneralAlerts = (account, fields, options, characters, lastUpdat
     }
     if (options?.etc?.darts?.checked && isMinigameReady(OPT.dartsHighscore, OPT.dartsPlayed, OPT.dartsCooldown)) {
       etc.darts = true;
+    }
+    if (options?.etc?.eventPlays?.checked && canBuyEventPlays(account)) {
+      etc.eventPlays = true;
     }
     if (options?.etc?.keys?.checked) {
       const overdue = areKeysOverdue(account);

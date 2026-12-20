@@ -90,6 +90,11 @@ export const alertMeta = {
         help: 'Alerts when the Darts minigame can be played again. Shows once you have played it at least once.',
         group: 'Account'
       },
+      eventPlays: {
+        label: 'Event plays for sale',
+        help: 'Alerts while an event is on, you have no event plays left and have not bought plays with gems today. Shows only when you have the gems for the cheapest pack.',
+        group: 'Daily'
+      },
       keys: {
         label: 'Keys and tickets ready',
         help: 'Alerts when keys or colosseum tickets have not been picked up for 3 days or more.',
