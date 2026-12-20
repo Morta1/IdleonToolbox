@@ -8,6 +8,7 @@ import CoinDisplay from '@components/common/CoinDisplay';
 import { cardSurface } from '@components/common/cards/tokens';
 import { formatDuration, formatNum, getCoinsArray } from '@utility/helpers';
 import { getExpForLevel, GROUPS } from '@parsers/misc/activeRun';
+import { getKillsForMapMulti } from '@parsers/class-specific/tesseract';
 
 export const TRACKER_TOOLBAR = { search: '', group: 'all', beforeNow: false };
 const SUBS = {
@@ -21,6 +22,8 @@ const finite = (value) => value !== null && value !== undefined && Number.isFini
 const coins = (value) => (finite(value) ? <Box component={'span'} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, whiteSpace: 'nowrap' }}>
   {value < 0 ? '-' : null}<CoinDisplay dense maxCoins={2} money={getCoinsArray(Math.abs(value))}/>
 </Box> : null);
+
+const multiText = (value) => formatNum(value, 'mult', { precise: true });
 
 const amount = (row, value) => (!finite(value) ? '-' : row.coins ? coins(value) : formatNum(value, row.kind));
 const signed = (row, value) => {
@@ -61,7 +64,7 @@ const etaOf = (left, perHour, measured, etaHours, pending) => {
 };
 
 // Opens with the field focused; Escape leaves it as it was
-const GoalForm = ({ label, placeholder, value, onSave, onCancel, extra }) => {
+const GoalForm = ({ label, placeholder, value, onSave, onCancel, extra, integer = true, min = 0, max }) => {
   const [draft, setDraft] = useState(value ?? null);
   const formRef = useRef(null);
   useEffect(() => {
@@ -75,7 +78,7 @@ const GoalForm = ({ label, placeholder, value, onSave, onCancel, extra }) => {
                   event.preventDefault();
                   onSave(draft);
                 }}>
-    <NumberField ariaLabel={label} placeholder={placeholder} value={draft} onChange={setDraft} integer min={0} help={false} sx={{ width: 120 }}/>
+    <NumberField ariaLabel={label} placeholder={placeholder} value={draft} onChange={setDraft} integer={integer} min={min} max={max} help={false} sx={{ width: 120 }}/>
     <Stack direction={'row'} gap={0.5}>
       <Button type={'submit'} size={'small'} variant={'contained'}>Save</Button>
       {extra}
@@ -127,8 +130,16 @@ const GoalCell = ({ row, measured, pending, hours, goals, setGoal, editing, setE
     </>;
   }
   let target = goal.target;
-  if (goal.kind === 'item') {
+  const multi = goal.kind === 'multi' ? goals?.[row.id] : null;
+  if (goal.kind === 'item' || goal.kind === 'multi') {
     target = goals?.[row.id];
+    if (editing === row.id && goal.kind === 'multi') {
+      return <GoalForm label={`Target multiplier for ${row.name}`} placeholder={'1.5x'} value={multi} integer={false} min={1} max={goal.max}
+                       onCancel={() => setEditing(null)} onSave={(next) => {
+                         setGoal(row.id, next > 1 ? next : null);
+                         setEditing(null);
+                       }}/>;
+    }
     if (editing === row.id) {
       return <GoalForm label={`Own how many ${row.name}?`} placeholder={'How many?'} value={target} onCancel={() => setEditing(null)} onSave={(next) => {
         setGoal(row.id, next > 0 ? next : null);
@@ -142,12 +153,19 @@ const GoalCell = ({ row, measured, pending, hours, goals, setGoal, editing, setE
     }
   }
   if (!target || !finite(row.now)) return tail;
+  // A goal saved before the cap was lower, or by a character with a higher one: no number of kills reaches it
+  if (multi > goal.max) {
+    return <>{top(<TextButton onClick={() => setEditing(row.id)}>{multiText(multi)}</TextButton>,
+      <span className={'eta slow'}>Your cap is {multiText(goal.max)}</span>)}{tail}</>;
+  }
+  if (multi) target = getKillsForMapMulti(100 * (multi - 1));
   const left = target - row.now;
   const before = Math.min(1, Math.max(0, (row.before ?? 0) / target));
   const gained = measured ? Math.min(1 - before, Math.max(0, (row.gained ?? 0) / target)) : 0;
-  const words = <>{goal.label ? `${goal.label}: ` : ''}{row.coins ? coins(target) : `${formatNum(row.now, 'whole')} of ${formatNum(target, 'whole')}`}</>;
+  const label = multi ? multiText(multi) : goal.label;
+  const words = <>{label ? `${label}: ` : ''}{row.coins ? coins(target) : `${formatNum(row.now, 'whole')} of ${formatNum(target, 'whole')}`}</>;
   return <>
-    {top(goal.kind === 'item' ? <TextButton onClick={() => setEditing(row.id)}>{words}</TextButton> : words,
+    {top(goal.kind !== 'auto' ? <TextButton onClick={() => setEditing(row.id)}>{words}</TextButton> : words,
       etaOf(left, perHour, measured, row.etaHours, pending))}
     <Bar before={before} gained={gained} label={`${row.name} goal`}/>
     {tail}
@@ -158,6 +176,7 @@ const GoalCell = ({ row, measured, pending, hours, goals, setGoal, editing, setE
 const factOf = (row) => {
   if (row.found) return `Not gained this run, ${formatNum(row.now, 'whole')} owned`;
   if (row.bag !== undefined) return row.now ? `${formatNum(row.now, 'whole')} owned` : 'None left';
+  if (finite(row.multi)) return `${multiText(row.multi)} now, ${row.fact}`;
   return row.fact;
 };
 
@@ -327,7 +346,7 @@ const Tracker = ({
   const groupPick = groups.includes(toolbar.group) ? toolbar.group : 'all';
   const matches = (row) => (groupPick === 'all' || row.group === groupPick) && (!query || row.name.toLowerCase().includes(query));
   const listed = waiting
-    ? rows.filter((row) => row.found || pins.includes(row.id) || row.goal?.kind === 'auto' || goals?.[row.id] || row.id === 'exp')
+    ? rows.filter((row) => row.found || pins.includes(row.id) || row.goal?.kind === 'auto' || row.goal?.kind === 'multi' || goals?.[row.id] || row.id === 'exp')
     : rows;
   const visible = listed.filter(matches);
   const moved = (row) => row.found || !measured || row.gained === null || (finite(row.gained) && row.gained !== 0);

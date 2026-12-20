@@ -248,11 +248,15 @@ export const getTesseractMapBonus = (account: any, characters: any, character: a
   const bonus = charMap?.mapBonuses?.[bonusIndex]?.value;
   return bonus! > 0 ? bonus : 0;
 }
-export const getMaps = (account: any, characters: any, character: any) => {
-  const { unlockedPortals, upgrades, mapBonusRaw } = account?.tesseract ?? {};
+// game: ArcaneType("ArcaneMapMulti_bonMAX"), in percent
+export const getMaxMapBonus = (account: any, characters: any, character: any): number => {
   const highestOverwhelmingEnergy = getHighestTalentAcrossCharacters(characters, 'OVERWHELMING_ENERGY', character);
+  return 100 * (highestOverwhelmingEnergy - 1) + Math.min(10, calcTesseractBonus(account?.tesseract?.upgrades, 58, 0));
+};
 
-  const maxMapBonus = 100 * (highestOverwhelmingEnergy - 1) + Math.min(10, calcTesseractBonus(upgrades, 58, 0))
+export const getMaps = (account: any, characters: any, character: any) => {
+  const { unlockedPortals, mapBonusRaw } = account?.tesseract ?? {};
+  const maxMapBonus = getMaxMapBonus(account, characters, character);
   return getFilteredPortals()?.map(({ mapIndex, mapName }) => {
     const availablePortals = mapPortals?.[mapIndex];
     // A bought door 0 still stays shut until enough characters have cleared the map (Portal0 checks both)
@@ -328,12 +332,26 @@ const getMapMultiBonus = (mapBonuses: any, maxMapBonus: any) => {
   return multiBonuses;
 };
 
-const getMapMulti = (index: any) => {
+// game: ArcaneType("ArcaneMapMulti"), a map bonus in percent from its Arcanist Form kills
+export const getMapMulti = (index: any) => {
   return (2 * Math.max(0, lavaLog(index) - 3.5)
     + Math.max(0, lavaLog2(index) - 12))
     * (lavaLog(index) / 2.5)
     + (Math.min(2, index / 1e3) + Math.max(5 * (lavaLog(index) - 5), 0));
 }
+
+// The kills a map bonus (in percent) takes: getMapMulti only climbs, so halve the range until one kill is left
+export const getKillsForMapMulti = (bonus: number) => {
+  let low = 0;
+  let high = 1;
+  while (getMapMulti(high) < bonus && high < Number.MAX_SAFE_INTEGER / 2) high *= 2;
+  while (high - low > 1) {
+    const middle = Math.floor((low + high) / 2);
+    if (getMapMulti(middle) < bonus) low = middle;
+    else high = middle;
+  }
+  return high;
+};
 
 export const getTachyonQuantityBase = (index: any) => {
   const type = getTachyonType(index);

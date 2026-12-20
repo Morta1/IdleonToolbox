@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import latest from '../fixtures/latest.json';
 import { parseFixture } from '../helpers/parsed-fixtures';
 import { fitRuns, getRunRows, takeRunSnapshot } from '@parsers/misc/activeRun';
+import { getKillsForMapMulti, getMapMulti } from '@parsers/class-specific/tesseract';
 
 const { account, characters } = parseFixture(latest);
 const character = characters[0];
@@ -23,6 +24,14 @@ describe('active run', () => {
     const storage = { ...account.storage, list: [...account.storage.list, { ...item, amount: 1 }] };
     const rows = getRunRows(snapshot, { ...account, storage }, { ...holder, inventory });
     expect(rows.find((row) => row.id === `item:${item.rawName}`)).toBeUndefined();
+  });
+
+  it('a map multiplier goal asks for the first kill that reaches it', () => {
+    [10, 50, 100].forEach((bonus) => {
+      const kills = getKillsForMapMulti(bonus);
+      expect(getMapMulti(kills)).toBeGreaterThanOrEqual(bonus);
+      expect(getMapMulti(kills - 1)).toBeLessThan(bonus);
+    });
   });
 
   it('the runs list drops the oldest runs but keeps each map\'s best', () => {

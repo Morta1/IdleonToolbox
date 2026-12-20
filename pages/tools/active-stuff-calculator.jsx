@@ -100,7 +100,7 @@ const ActiveStuffCalculator = () => {
   const hours = ownRun ? runHours(ownRun, account) : null;
   // Pinned rows and rows with a goal stay listed in every run, changed or not
   const keepIds = [...(Array.isArray(pins) ? pins : []), ...Object.keys(goals ?? {}).filter((id) => id !== 'expLevel')];
-  const rows = ownRun ? getRunRows(ownRun, account, character, keepIds) : [];
+  const rows = ownRun ? getRunRows(ownRun, account, character, keepIds, characters) : [];
   const kills = totalKills(rows);
   const live = ownRun && hours ? summarizeRun(ownRun, rows, hours) : null;
   const pastRuns = Array.isArray(runs) ? runs : [];
@@ -115,7 +115,7 @@ const ActiveStuffCalculator = () => {
   // Before a run: the tracker as a run would start it now, so pins and goals can be set first
   const preview = mode === 'start' || mode === 'other';
   const previewSnapshot = preview && character ? takeRunSnapshot(account, character) : null;
-  const previewRows = previewSnapshot ? getRunRows(previewSnapshot, account, character, keepIds) : [];
+  const previewRows = previewSnapshot ? getRunRows(previewSnapshot, account, character, keepIds, characters) : [];
   // Find also lists items the player owns that haven't dropped, so they can be pinned or given a goal before they do
   const baseRows = preview ? previewRows : rows;
   const foundRows = !viewed && (ownRun || preview) ? ownedMatches(account, character, toolbar.search ?? '',

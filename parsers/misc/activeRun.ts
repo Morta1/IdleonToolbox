@@ -3,6 +3,7 @@
 import { items, mapEnemiesArray, mapNames, mapPortals, monsters } from '@website-data';
 import { checkCharClass, CLASSES } from '@parsers/talents';
 import { LIQUID_INFO } from '@parsers/world-2/alchemy';
+import { getMapMulti, getMaxMapBonus } from '@parsers/class-specific/tesseract';
 
 // The class EXP a level takes, the game's formula
 export const getExpForLevel = (level: number) => (15 + Math.pow(level, 1.9) + 11 * level)
@@ -12,8 +13,11 @@ export const RUN_SNAPSHOT_VERSION = 2;
 
 export type RunGroup = string;
 export type RunGoal = {
-  kind: 'auto' | 'item' | 'exp';
+  // multi: the player sets a map multiplier, reached by kills
+  kind: 'auto' | 'item' | 'exp' | 'multi';
   target?: number;
+  // The highest multiplier this account can reach
+  max?: number;
   label?: string;
 };
 export type RunRow = {
@@ -29,6 +33,8 @@ export type RunRow = {
   kills?: boolean;
   coins?: boolean;
   goal?: RunGoal;
+  // What the row's count gives now, as a multiplier
+  multi?: number | null;
   detail?: [string, string | number | null][];
   // The Territory clear's own time left: militia kills land on top of yours
   etaHours?: number | null;
@@ -212,8 +218,9 @@ const territoryRows = (snapshot: any, account: any, hours: number | null, group:
 };
 
 // Every row the run tracks, before and now. Rows that can't be read (a failed section) carry null numbers. keep: row ids
-// shown even when nothing changed (pinned rows, rows with a goal), so they never drop out of a new run.
-export const getRunRows = (snapshot: any, account: any, character: any, keep: string[] = []): RunRow[] => {
+// shown even when nothing changed (pinned rows, rows with a goal), so they never drop out of a new run. characters: the
+// account's, for the cap on an Arcane Cultist's map multipliers.
+export const getRunRows = (snapshot: any, account: any, character: any, keep: string[] = [], characters: any[] = [character]): RunRow[] => {
   if (!snapshot || !account || !character) return [];
   const kept = new Set(keep);
   const start = snapshot.start;
@@ -312,12 +319,17 @@ export const getRunRows = (snapshot: any, account: any, character: any, keep: st
     const group = GROUPS.kills;
     TACHYONS.forEach(([label, key], index) => rows.push(option(group, `${label} tachyons`, key, `Tach${index}_x1`, 'From kills in Arcanist Form')));
     const arcaneFailed = failedOf(account, 'tesseract');
-    ARCANE_KILLS.forEach((label, index) => rows.push(row({
-      id: `arcane:${index}`, group, name: `${label} arcane kills`, icon: 'ClassIcons40', kind: 'whole', always: true,
-      fact: `Arcanist Form kills on ${mapNameOf(snapshot.mapIndex)} for this bonus`,
-      before: snapshot.arcane?.[index] ?? null,
-      now: arcaneFailed ? null : num(account?.tesseract?.mapBonusRaw?.[snapshot.mapIndex]?.[index]) ?? 0
-    })));
+    const maxBonus = arcaneFailed ? 0 : getMaxMapBonus(account, characters, character);
+    ARCANE_KILLS.forEach((label, index) => {
+      const now = arcaneFailed ? null : num(account?.tesseract?.mapBonusRaw?.[snapshot.mapIndex]?.[index]) ?? 0;
+      rows.push(row({
+        id: `arcane:${index}`, group, name: `${label} arcane kills`, icon: 'ClassIcons40', kind: 'whole', always: true,
+        fact: `Arcanist Form kills on ${mapNameOf(snapshot.mapIndex)} for this bonus`,
+        before: snapshot.arcane?.[index] ?? null, now,
+        multi: now === null ? null : 1 + Math.min(maxBonus, getMapMulti(now)) / 100,
+        goal: now === null ? undefined : { kind: 'multi', max: 1 + maxBonus / 100 }
+      }));
+    });
   }
   if (lines.windWalker) {
     DUSTS.forEach(([label, key], index) => rows.push(option(GROUPS.kills, label, key, `Dust${index}`, 'From kills in Tempest Form')));
