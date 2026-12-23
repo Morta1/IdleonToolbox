@@ -33,7 +33,6 @@ export const LOGIN_ERRORS = {
     hint: 'Your save may be on another sign-in: another Steam account, email, Google or Apple.'
   },
   SAVE_LOAD_FAILED: { message: 'Couldn\'t load your save', hint: 'Refresh the page.' },
-  SESSION_RESTORE_FAILED: { message: 'You were logged out', hint: 'Sign in again.' },
   UNKNOWN: { message: 'Sign-in failed ({code})', hint: 'Try again, and report it on Discord if it keeps happening.' }
 };
 

@@ -13,11 +13,14 @@ const parseData = vi.hoisted(() => vi.fn(() => ({ account: { empty: true }, char
 vi.mock('@parsers/index', () => ({ parseData }));
 
 // A session firebase finds, whose save never lands here. The anonymous tests never ask: their hint skips firebase.
+const subscribe = vi.hoisted(() => vi.fn(async () => () => {}));
+const userSignOut = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock('../../firebase/lazy', () => ({
-  firebaseRequested: () => false,
-  loadFirebase: async () => ({ checkUserStatus: async () => ({ uid: 'a', accessToken: 'b' }), subscribe: async () => () => {} })
+  firebaseRequested: () => true,
+  loadFirebase: async () => ({ checkUserStatus: async () => ({ uid: 'a', accessToken: 'b' }), subscribe, userSignOut })
 }));
 
+const { LoginError } = await import('@utility/loginErrors');
 const { BAND_SLOT_ATTR } = await import('@utility/band-slot');
 const { routeNeedsAccount } = await import('@utility/account-routes');
 const { default: AppProvider, AppContext } = await import('@components/common/context/AppProvider');
@@ -106,4 +109,26 @@ describe('AppProvider anonymous visitor', () => {
     expect(document.documentElement.hasAttribute(BAND_SLOT_ATTR)).toBe(false);
     expect(seen.current.isLoading).toBe(true);
   });
+
+  // One dropped connection on arrival used to sign the visitor out for good.
+  it.each([['SAVE_LOAD_FAILED', 3, 0, 'yes'], ['NO_CHARACTERS', 1, 1, 'no']])(
+    'a session whose restore ends in %s: asked %i times, signed out %i times', async (code, asked, signedOut, hint) => {
+      localStorage.removeItem('authHint');
+      subscribe.mockClear();
+      userSignOut.mockClear();
+      subscribe.mockImplementation(async () => { throw new LoginError(code); });
+      vi.useFakeTimers();
+      try {
+        render(<AppProvider><Probe/></AppProvider>);
+        await act(() => vi.advanceTimersByTimeAsync(10000));
+      } finally {
+        vi.useRealTimers();
+        subscribe.mockImplementation(async () => () => {});
+      }
+      await waitFor(() => expect(seen.current.loginNotice?.code).toBe(code));
+      expect(seen.current).toMatchObject({ signedIn: false, emptyAccount: true, isLoading: false });
+      expect(subscribe).toHaveBeenCalledTimes(asked);
+      expect(userSignOut).toHaveBeenCalledTimes(signedOut);
+      expect(localStorage.getItem('authHint')).toBe(hint);
+    });
 });

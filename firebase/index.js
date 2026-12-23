@@ -142,12 +142,13 @@ const subscribe = async (uid, accessToken, callback) => {
         getSnapshot(dbRef, `_comp/${uid}`),
         getSnapshot(dbRef, `_usgu/${uid}/g`),
         getSnapshot(dbRef, `_tournament/${uid}`),
-        getDoc(doc(firestore, '_T_RES_UID', uid)).then((d) => (d?.exists() ? d.data() : null)),
+        // A failed side read costs its own part, never the whole save update
+        getDoc(doc(firestore, '_T_RES_UID', uid)).then((d) => (d?.exists() ? d.data() : null)).catch(() => null),
         // Re-fetch the global tournament doc on every snapshot. It holds the server's
         // shop-day (S) counter, which advances daily. Reusing the value cached at subscribe
         // time made the shop-day go stale across a daily reset, so the Pet Mart gems alert
         // silently stopped triggering even when gems were claimable.
-        getDoc(doc(firestore, '_TOURNAMENT', '_TOURNAMENT')).then((d) => (d?.exists() ? d.data() : null)),
+        getDoc(doc(firestore, '_TOURNAMENT', '_TOURNAMENT')).then((d) => (d?.exists() ? d.data() : null)).catch(() => null),
         // Same for the server vars: the weekly ballot, Pet Mart pack and other rotating values change at reset,
         // and a tab left open kept last week's ballot.
         getDoc(doc(firestore, '_vars', '_vars')).then((d) => (d?.exists() ? d.data() : null)).catch(() => null),

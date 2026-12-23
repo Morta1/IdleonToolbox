@@ -150,6 +150,9 @@ const getOwnAccountParseOptions = () => ({
   simulatedCompanions: readLocalStorageValue({ key: simulatedCompanionsKey, defaultValue: [] })
 });
 
+// Waits before asking again for a save that failed to load on arrival: one dropped connection fails the reads at once.
+const RESTORE_RETRY_DELAYS = [2000, 5000];
+
 const AppProvider = ({ children }) => {
   const [state, dispatch] = useReducer(appReducer, DEFAULT_STATE);
   const router = useRouter();
@@ -271,9 +274,7 @@ const AppProvider = ({ children }) => {
     }
   };
 
-  // clearAuthHint is opt-out for the one caller that is not an actual sign-out: the init effect's
-  // error path, which cannot tell a transient firebase failure from an anonymous visitor.
-  const logout = async (manualImport, data, { clearAuthHint = true } = {}) => {
+  const logout = async (manualImport, data) => {
     if (unsubscribeRef.current) {
       unsubscribeRef.current();
     }
@@ -303,9 +304,7 @@ const AppProvider = ({ children }) => {
     removeStored('rawJson', 'session');
     // The save a player pasted stays: only the session goes.
     dispatch(manualImport ? { type: ACTION_TYPES.DATA, data } : { type: ACTION_TYPES.LOGOUT });
-    if (clearAuthHint) {
-      writeAuthHint('no');
-    }
+    writeAuthHint('no');
     setWaitingForAuth(false);
 
     if (manualImport) return;
@@ -434,6 +433,19 @@ const AppProvider = ({ children }) => {
       }
     };
 
+    const restoreSession = async (subscribe, user, attempt = 0) => {
+      try {
+        return await subscribe(user?.uid, user?.accessToken, handleCloudUpdate);
+      } catch (error) {
+        const delay = RESTORE_RETRY_DELAYS[attempt];
+        if (error?.code !== 'SAVE_LOAD_FAILED' || delay === undefined) throw error;
+        await new Promise((resolve) => setTimeout(resolve, delay));
+        // The visitor signed in from the dialog meanwhile
+        if (unsubscribeRef.current) return unsubscribeRef.current;
+        return restoreSession(subscribe, user, attempt + 1);
+      }
+    };
+
     const handleUnauthenticatedUser = async () => {
       let hadSession = false;
       try {
@@ -454,8 +466,7 @@ const AppProvider = ({ children }) => {
         // No guest's band is coming. Closed now, over the loader: in the save's commit it would move with the whole page.
         if (user) releaseBandSlot();
         if (!state?.account && user) {
-          const unsub = await subscribe(user?.uid, user?.accessToken, handleCloudUpdate);
-          unsubscribeRef.current = unsub;
+          unsubscribeRef.current = await restoreSession(subscribe, user);
         } else if (!user) {
           markAnonymous();
         } else {
@@ -464,17 +475,22 @@ const AppProvider = ({ children }) => {
       } catch (error) {
         console.error(error);
         dispatch({ type: ACTION_TYPES.SET_LOADING, data: false });
-        // The hint survives this on purpose: anything can land here (blocked SDK download, offline
-        // first paint, firebase outage), and 'no' written from a failure would permanently mark a
-        // signed-in visitor anonymous.
-        await logout(undefined, undefined, { clearAuthHint: false });
+        const loginError = toLoginError(error);
+        const noCharacters = loginError.code === 'NO_CHARACTERS';
+        if (noCharacters) {
+          await logout();
+        } else {
+          // Neither the session nor the hint is touched: anything can land here (blocked SDK download, offline
+          // first paint, firebase outage), and signing out would cost the visitor a valid session.
+          removeStored('rawJson', 'session');
+          await loadEmptyAccount();
+        }
         // Only a visitor who had a session hears about it: a failed SDK download says nothing
         // about whether anyone was signed in.
         if (hadSession) {
-          const loginError = toLoginError(error);
           dispatch({
             type: ACTION_TYPES.DATA,
-            data: { loginNotice: loginError.code === 'NO_CHARACTERS' ? loginError : describeLoginError('SESSION_RESTORE_FAILED') }
+            data: { loginNotice: noCharacters ? loginError : describeLoginError('SAVE_LOAD_FAILED') }
           });
         }
       }

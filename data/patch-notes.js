@@ -5,6 +5,15 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.35',
+    'gameVer': '2.3.564',
+    'date': '23/12/2026',
+    'features': [],
+    'fixes': [
+      'A failed save load no longer signs you out'
+    ]
+  },
+  {
     'ver': '4.0.34',
     'gameVer': '2.3.564',
     'date': '20/12/2026',
