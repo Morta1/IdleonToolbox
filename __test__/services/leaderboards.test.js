@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const base = 'https://profiles.test/api';
-// The service reads the env at module load, so the stub has to land before the import.
+// The service reads the env at module load, so the stub has to land before the import. The query gives this file its
+// own copy: node test files share loaded modules, and one that got there first loaded it without the stub.
 vi.stubEnv('NEXT_PUBLIC_PROFILES_URL', base);
-const { fetchBoard, fetchMeta, fetchPlayer, fetchTab, searchNames } = await import('../../services/leaderboards');
+const { fetchBoard, fetchMeta, fetchPlayer, fetchTab, searchNames } = await import('../../services/leaderboards?stubbed-env');
 
 const respond = (status, body) => vi.fn(async () => ({ status, ok: status < 400, json: async () => body }));
 
