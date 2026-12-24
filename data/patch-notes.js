@@ -5,6 +5,15 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.36',
+    'gameVer': '2.3.564',
+    'date': '24/12/2026',
+    'features': [
+      'General: statue details now show which marble the next Statue Flair takes, how many it needs and how many you own'
+    ],
+    'fixes': []
+  },
+  {
     'ver': '4.0.35',
     'gameVer': '2.3.564',
     'date': '23/12/2026',

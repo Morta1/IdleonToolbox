@@ -4,6 +4,7 @@ import { formatGame } from '@utility/gameNotation';
 import CardGrid from '@components/common/cards/CardGrid';
 import IconTile from '@components/common/cards/IconTile';
 import ItemCard from '@components/common/cards/ItemCard';
+import StatusText from '@components/common/StatusText';
 import { getStatueBonus } from '@parsers/world-1/statues';
 import { getStatueFlairExpMulti, getStatueFlairLevel } from '@parsers/class-specific/royalGuardian';
 import { isSectionFailed } from '@components/common/styles';
@@ -15,7 +16,29 @@ const statueSentence = (effect, bonus) => cleanUnderscore(pascalCase(`${effect ?
 // The sentence without its number: "Fishing Power"
 const statueBonusName = (effect) => cleanUnderscore(pascalCase(`${effect ?? ''}`.replace(/%?@/, '')));
 
-const statueDetails = ({ statue, index, account, characters, nextLv, flairLevel, flairMulti }) => {
+// The statue's flair and the marble its next level takes, as Royal Armory's flair card prices it. Nothing before the armory
+// upgrade that unlocks flair, or on a statue without one
+const FlairSection = ({ account, index }) => {
+  if (isSectionFailed(account, 'royalGuardian')) return <ItemCard.Section label={'Statue Flair'}><ItemCard.Facts rows={[['Level', '-']]}/></ItemCard.Section>;
+  const { unlocked, statues, marbleTotals } = account?.royalGuardian?.statueFlair ?? {};
+  const flair = statues?.find((statue) => statue?.index === index);
+  if (!flair || (!unlocked && !flair.level)) return null;
+  const { level, maxLevel, cost, costItem } = flair;
+  const marble = marbleTotals?.find((total) => total.costItem === costItem);
+  const marbleName = cleanUnderscore(marble?.name ?? '');
+  const maxed = level >= maxLevel;
+  return <ItemCard.Section label={'Statue Flair'}>
+    <ItemCard.Facts rows={[
+      ['Level', maxed ? <StatusText key={'level'} status={'maxed'}>{`${level} / ${maxLevel}`}</StatusText> : `${level} / ${maxLevel}`],
+      ['Statue EXP', formatNum(getStatueFlairExpMulti(account, index), 'mult')],
+      maxed ? null : ['Next flair', marbleName]
+    ]}/>
+    {maxed ? null : <ItemCard.Cost icon={`data/${costItem}.png`} iconAlt={marbleName} game={'RoyalG.SF_costo'} need={cost}
+                                   have={marble?.owned}/>}
+  </ItemCard.Section>;
+};
+
+const statueDetails = ({ statue, index, account, characters, nextLv }) => {
   const { name, level = 0, bonus = 0, talentMulti = 1, progress = 0, effect } = statue ?? {};
   return <Stack gap={1}>
     <Box>
@@ -37,11 +60,8 @@ const statueDetails = ({ statue, index, account, characters, nextLv, flairLevel,
     <ItemCard.Section label={'Next level'}>
       <ItemCard.Progress label={'EXP'} value={formatGame(progress, 'Big', { whole: true })} max={formatGame(nextLv, 'Big', { whole: true })}
                          percent={Math.min(100, (progress / nextLv) * 100 || 0)}/>
-      <ItemCard.Facts rows={[
-        isSectionFailed(account, 'royalGuardian') ? ['Statue Flair', '-']
-          : flairMulti > 1 ? [`Statue Flair ${flairLevel}`, `${formatNum(flairMulti, 'mult')} statue EXP`] : null
-      ]}/>
     </ItemCard.Section>
+    <FlairSection account={account} index={index}/>
   </Stack>;
 };
 
@@ -60,10 +80,7 @@ const Statues = ({ characters, account }) => <Box sx={{ p: 1.5 }}>
                        value={formatNum(level)} status={level ? undefined : 'missing'}
                        progress={level ? (statue?.progress ?? 0) / nextLv : undefined}
                        mark={flairLevel ? `etc/StatueFlair${flairLevel}.png` : undefined} markAlt={`Statue Flair ${flairLevel}`} markSize={20}
-                       details={statueDetails({
-                         statue, index, account, characters, nextLv, flairLevel,
-                         flairMulti: getStatueFlairExpMulti(account, index)
-                       })}/>;
+                       details={statueDetails({ statue, index, account, characters, nextLv })}/>;
     })}
   </CardGrid>
 </Box>;
