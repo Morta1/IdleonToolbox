@@ -9,7 +9,7 @@ import { getPostOfficeBonus } from '@parsers/world-3/postoffice';
 import {
   CLASSES,
   getCharacterByHighestTalent,
-  getHighestTalentByClass, getMaestroHand,
+  getHighestTalentByClass, getMaestroHand, ownTalentLine,
   getTalentBonus,
   getTalentBonusIfActive,
   mainStatMap
@@ -363,7 +363,7 @@ const getMiningEffParts = (character: any, characters: any, account: any, player
         multiplier('Golden food', goldenFoodMulti),
         multiplier('Mining power', 1 + baseMiningEff / 100),
         multiplier('Hearty Diggy bubble', 1 + thirdBubbleBonus * lavaLog(playerInfo?.maxHp) / 100),
-        multiplier('Copper Collector talent', 1 + fourthTalentBonus * (atomBonus + lavaLog(copperOwned)) / 100),
+        ownTalentLine(character, 'COPPER_COLLECTOR', multiplier('Copper Collector talent', 1 + fourthTalentBonus * (atomBonus + lavaLog(copperOwned)) / 100)),
         miningExpansion,
         getAllEffBreakdown(character, characters, account),
         additiveGroup(NUMBERED_GROUP, [
@@ -371,7 +371,7 @@ const getMiningEffParts = (character: any, characters: any, account: any, player
           percent('Right Hand of Action', rightHandBonus)
         ]),
         additiveGroup(NUMBERED_GROUP, [
-          percent('Brute Efficiency talent', thirdTalentBonus),
+          ownTalentLine(character, 'BRUTE_EFFICIENCY', percent('Brute Efficiency talent', thirdTalentBonus)),
           percent('Resource fund', fundEffPct),
           percent('Gear', etcFromGear),
           percent('Obols', etcFromObols),
@@ -430,7 +430,7 @@ const getChoppingEffParts = (character: any, characters: any, account: any, play
         multiplier('Choppin level', 1 + level / 200),
         multiplier('Wisdom', 1 + Math.pow(wisdom * (1 + deforesting / 100) / 100, 0.35) * (1 + skillWiz / 100)),
         multiplier('Choppin power', 1 + power / 100),
-        multiplier('Leaf Thief talent', 1 + getTalentBonus(talents, 'LEAF_THIEF') * lavaLog(leaves) / 100),
+        ownTalentLine(character, 'LEAF_THIEF', multiplier('Leaf Thief talent', 1 + getTalentBonus(talents, 'LEAF_THIEF') * lavaLog(leaves) / 100)),
         getAllEffBreakdown(character, characters, account),
         additiveGroup(NUMBERED_GROUP, [
           percent('Post office', getPostOfficeBonus(character?.postOffice, 'Taped_Up_Timber', 0)),
@@ -442,7 +442,7 @@ const getChoppingEffParts = (character: any, characters: any, account: any, play
           percent('Monument', getMonumentBonus({ holesObject: account?.hole?.holesObject, t: 2, i: 0 }))
         ]),
         additiveGroup(NUMBERED_GROUP, [
-          percent('Smart Efficiency talent', getTalentBonus(talents, 'SMART_EFFICIENCY')),
+          ownTalentLine(character, 'SMART_EFFICIENCY', percent('Smart Efficiency talent', getTalentBonus(talents, 'SMART_EFFICIENCY'))),
           percent('Gear', gear),
           percent('Obols', getEtcObolsBonus(character, account, 11)),
           percent('Skill mastery', 10 * isMasteryBonusUnlocked(account?.rift, account?.totalSkillsLevels?.chopping?.rank, 1)),
@@ -478,7 +478,7 @@ const getFishingEffParts = (character: any, characters: any, account: any, playe
     extraLines: [
       flat('Fishing toolkit', (character?.fishingKit?.bait?.pow ?? 0) + (character?.fishingKit?.line?.pow ?? 0)),
       // game: min(fishing minigame highscore, getbonus2(2, 116))
-      flat("Bobbin' Bobbers talent", Math.min(getMinigameScore(account, 'fishing'), getTalentBonus(talents, "BOBBIN'_BOBBERS", true)))
+      ownTalentLine(character, "BOBBIN'_BOBBERS", flat("Bobbin' Bobbers talent", Math.min(getMinigameScore(account, 'fishing'), getTalentBonus(talents, "BOBBIN'_BOBBERS", true))))
     ]
   });
   const names = efficiencyGroupNames('fishing');
@@ -501,7 +501,7 @@ const getFishingEffParts = (character: any, characters: any, account: any, playe
       multiplier('Fishing level', 1 + level / 200),
       additiveGroup('Strength', [
         percent('Strength', 100 * strengthPower),
-        strengthShare('Skill Strengthen talent', skillStrengthen),
+        ownTalentLine(character, 'SKILL_STRENGTHEN', strengthShare('Skill Strengthen talent', skillStrengthen)),
         strengthShare('Skill mastery', 10 * isMasteryBonusUnlocked(account?.rift, account?.totalSkillsLevels?.fishing?.rank, 1)),
         strengthShare('Vote', getVoteBonus(account, 8)),
         strengthShare('Platinum set', getArmorSetBonus(account, 'PLATINUM_SET')),
@@ -510,7 +510,7 @@ const getFishingEffParts = (character: any, characters: any, account: any, playe
       ]),
       multiplier('Fishing power', 1 + power / 100),
       multiplier('Golden food', getGoldenFoodMultiplier('Golden_Ribs', character, account, characters)),
-      multiplier('Brute Efficiency talent', 1 + getTalentBonus(talents, 'BRUTE_EFFICIENCY') / 100),
+      ownTalentLine(character, 'BRUTE_EFFICIENCY', multiplier('Brute Efficiency talent', 1 + getTalentBonus(talents, 'BRUTE_EFFICIENCY') / 100)),
       multiplier('Star sign', 1 + getStarSignBonus(character, account, 'Fishin_Efficency') / 100),
       getAllEffBreakdown(character, characters, account),
       additiveGroup(NUMBERED_GROUP, [
@@ -565,9 +565,9 @@ const getCatchingEffParts = (character: any, characters: any, account: any, play
       multiplier('Catching power', 1 + (power + Math.min(5, 5 * getAchievementStatus(account?.achievements, 74))) / 100, {
         note: 'Includes up to +5 from an achievement'
       }),
-      multiplier("Teleki'net'ic Logs talent", 1 + getTalentBonus(talents, "TELEKI'NET'IC_LOGS")
-        * (getAtomBonus(account, 'Helium_-_Talent_Power_Stacker') + lavaLog(oakLogs)) / 100),
-      multiplier('Elusive Efficiency talent', 1 + getTalentBonus(talents, 'ELUSIVE_EFFICIENCY') / 100),
+      ownTalentLine(character, "TELEKI'NET'IC_LOGS", multiplier("Teleki'net'ic Logs talent", 1 + getTalentBonus(talents, "TELEKI'NET'IC_LOGS")
+        * (getAtomBonus(account, 'Helium_-_Talent_Power_Stacker') + lavaLog(oakLogs)) / 100)),
+      ownTalentLine(character, 'ELUSIVE_EFFICIENCY', multiplier('Elusive Efficiency talent', 1 + getTalentBonus(talents, 'ELUSIVE_EFFICIENCY') / 100)),
       getAllEffBreakdown(character, characters, account),
       additiveGroup(NUMBERED_GROUP, [
         percent('Card', getSkillCardBonus(character, account, 'catching', 'Total_Catching_Efficiency')),
@@ -628,10 +628,10 @@ const getTrappingEffParts = (character: any, characters: any, account: any, play
         percent('Call Me Ash bubble', getActiveBubbleBonus(character?.equippedBubbles, 'CALL_ME_ASH', account)),
         percent('Skill mastery', 10 * isMasteryBonusUnlocked(account?.rift, account?.totalSkillsLevels?.trapping?.rank, 1))
       ]),
-      multiplier('Invasive Species talent', 1 + getTalentBonus(talents, 'INVASIVE_SPECIES')
-        * (getAtomBonus(account, 'Helium_-_Talent_Power_Stacker') + lavaLog(critters)) / 100),
+      ownTalentLine(character, 'INVASIVE_SPECIES', multiplier('Invasive Species talent', 1 + getTalentBonus(talents, 'INVASIVE_SPECIES')
+        * (getAtomBonus(account, 'Helium_-_Talent_Power_Stacker') + lavaLog(critters)) / 100)),
       additiveGroup(NUMBERED_GROUP, [
-        percent('Elusive Efficiency talent', getTalentBonus(talents, 'ELUSIVE_EFFICIENCY')),
+        ownTalentLine(character, 'ELUSIVE_EFFICIENCY', percent('Elusive Efficiency talent', getTalentBonus(talents, 'ELUSIVE_EFFICIENCY'))),
         percent('Card', getSkillCardBonus(character, account, 'trapping', 'Trapping_Efficiency')),
         percent('Star sign', getStarSignBonus(character, account, 'Trap_Efficiency')),
         percent('Post office', getPostOfficeBonus(character?.postOffice, 'Trapping_Lockbox', 0)),
@@ -671,12 +671,12 @@ const getWorshipEffParts = (character: any, characters: any, account: any, playe
       productGroup(names.bonuses, [
         multiplier('Worship level', 1 + level / 200),
         getAllEffBreakdown(character, characters, account),
-        multiplier('Sooouls talent', 1 + getTalentBonus(talents, 'SOOOULS')
-          * (getAtomBonus(account, 'Helium_-_Talent_Power_Stacker') + lavaLog(souls)) / 100),
+        ownTalentLine(character, 'SOOOULS', multiplier('Sooouls talent', 1 + getTalentBonus(talents, 'SOOOULS')
+          * (getAtomBonus(account, 'Helium_-_Talent_Power_Stacker') + lavaLog(souls)) / 100)),
         additiveGroup(NUMBERED_GROUP, [
           // game: 10 * getbonus2(1, 445) * RiftStuff("RiftSkillBonus,8", 1) - the talent only counts with the mastery
-          percent('Smart Efficiency with skill mastery', 10 * getTalentBonus(talents, 'SMART_EFFICIENCY')
-            * isMasteryBonusUnlocked(account?.rift, account?.totalSkillsLevels?.worship?.rank, 1)),
+          ownTalentLine(character, 'SMART_EFFICIENCY', percent('Smart Efficiency with skill mastery', 10 * getTalentBonus(talents, 'SMART_EFFICIENCY')
+            * isMasteryBonusUnlocked(account?.rift, account?.totalSkillsLevels?.worship?.rank, 1))),
           percent('Post office', getPostOfficeBonus(character?.postOffice, 'Crate_of_the_Creator', 0)),
           percent('Right Hand of Action', getMaestroHand(character, 'worship', characters, account, 'RIGHT_HAND_OF_ACTION')),
           percent('Star sign', getStarSignBonus(character, account, 'Worship_Efficiency'))

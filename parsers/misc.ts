@@ -23,7 +23,7 @@ import {
   slab,
   slabItemNames
 } from '@website-data';
-import { checkCharClass, CLASSES, getTalentBonus, mainStatMap, talentPagesMap, getHighestTalentAcrossCharacters, getBestActiveCharacter, getLastBloodBerserkerLine } from './talents';
+import { checkCharClass, CLASSES, getTalentBonus, mainStatMap, talentPagesMap, getHighestTalentAcrossCharacters, getBestActiveCharacter, getLastBloodBerserkerLine, ownTalentLine } from './talents';
 import { getMealsBonusByEffectOrStat } from './world-4/cooking';
 import { bubbleLineName, getBubbleBonus, getSigilBonus, getVialsBonusByEffect, getVialsBonusByStat } from './world-2/alchemy';
 import { getStampNode, getStampsBonusByEffect } from './world-1/stamps';
@@ -1041,7 +1041,7 @@ export const getGoldenFoodMulti = (character: any, account: any, characters: any
       }),
       gearGroup(equipmentBonusBreakdown),
       percent('Obols', obolsBonus),
-      percent('Talent', hungryForGoldTalentBonus),
+      ownTalentLine(character, 'HAUNGRY_FOR_GOLD', percent('Talent', hungryForGoldTalentBonus)),
       getStampNode(account, { effect: 'Effect_from_Golden_Food._Sparkle_sparkle!' }, goldenAppleStamp),
       percent('Achievement', goldenFoodAchievement),
       percent(bubbleLineName('SHIMMERON'), goldenFoodBubbleBonus),

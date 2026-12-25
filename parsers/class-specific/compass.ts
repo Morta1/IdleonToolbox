@@ -19,7 +19,7 @@ import {
   randomList
 } from '@website-data';
 import { getCharmBonus } from '@parsers/world-6/sneaking';
-import { getTalentBonus } from '@parsers/talents';
+import { getTalentBonus, ownTalentLine } from '@parsers/talents';
 import { getStatsFromGear } from '@parsers/items';
 import { getArcadeBonus } from '@parsers/world-2/arcade';
 import { getEmperorBonus } from '@parsers/world-6/emperor';
@@ -710,7 +710,7 @@ export const getExtraDust = (character: any, account: any) => {
       ]),
       additiveGroup(NUMBERED_GROUP, [
         percent('Path upgrades', pathUpgrades),
-        percent('Talent (Compass)', compassTalent),
+        ownTalentLine(character, 'COMPASS', percent('Talent (Compass)', compassTalent)),
         percent('Arcade', arcadeBonus),
         percent('Lab', mainframeBonus),
         percent('Palette', paletteBonus)

@@ -2,7 +2,7 @@ import { commaNotation, gameFill, lavaLog, lavaLog2, notateNumber, tryToParse } 
 import { getFilteredPortals, getMultiCharDoorLock } from '@parsers/portals';
 import { liveEntries } from '@parsers/catalog';
 import { mapEnemiesArray, mapPortals, monsterCoinQuantity, monsters, tesseract, items, gameTables } from '@website-data';
-import { CLASSES, getCharacterByHighestTalent, getTalentBonus, getHighestTalentAcrossCharacters } from '@parsers/talents';
+import { CLASSES, getCharacterByHighestTalent, getTalentBonus, getHighestTalentAcrossCharacters, ownTalentLine } from '@parsers/talents';
 import { getStatsFromGear } from '@parsers/items';
 import { getArcadeBonus } from '@parsers/world-2/arcade';
 import { getJewelBonus } from '@parsers/world-4/lab';
@@ -442,7 +442,7 @@ export const getExtraTachyon = (character: any, account: any) => {
     breakdown: createBreakdown('Extra Tachyon', notateNumber(value, 'MultiplierInfo') + 'x', [
       additiveGroup(NUMBERED_GROUP, [
         percent('Upgrade (Ripple in Spacetime)', upgrade17),
-        percent('Talent (Tesseract)', tesseract),
+        ownTalentLine(character, 'TESSERACT', percent('Talent (Tesseract)', tesseract)),
         percent('Upgrade (Verdon Hoarding)', upgrade34),
         percent('Upgrade (Aurion Hoarding)', upgrade56),
         percent('Gear', equipBonus),
@@ -459,7 +459,7 @@ export const getExtraTachyon = (character: any, account: any) => {
       multiplier('Meritocracy', 1 + meritocracyBonus / 100),
       multiplier('Tome Epilogue', 1 + loreBonus / 100),
       multiplier('Charm (Mystery Fizz)', 1 + charmBonus / 100),
-      multiplier('Backup Energy', Math.max(1, backupEnergy)),
+      ownTalentLine(character, 'BACKUP_ENERGY', multiplier('Backup Energy', Math.max(1, backupEnergy))),
       multiplier('Bundle', bundleBonus)
     ])
   };

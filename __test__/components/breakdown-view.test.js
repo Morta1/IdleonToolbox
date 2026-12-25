@@ -132,6 +132,20 @@ describe('buildView', () => {
       .toEqual(['Group 1', 'Group 1.2', 'Stamp']);
   });
 
+  it('leaves out talents of other classes, with the pin keys of the lines that stay', () => {
+    const otherClass = (line) => ({ ...line, otherClass: true });
+    const nodes = [
+      additiveGroup('Mixed', [otherClass(percent('Theirs', 0)), percent('Mine', 0), percent('Bubble', 5)]),
+      additiveGroup('Only theirs', [otherClass(percent('Theirs', 0))]),
+      sumGroup('Has a value', [otherClass(percent('Kept', 3)), percent('Card', 1)])
+    ];
+    const shown = { ...options, showInactive: true, fixedOrder: true };
+    const views = flattenView(buildView(toBreakdownTree(createBreakdown('Stat', 1, nodes), 'MultiplierInfo'), shown));
+    expect(views.map(({ name }) => name)).toEqual(['Mixed', 'Mine', 'Bubble', 'Has a value', 'Kept', 'Card']);
+    const before = flattenView(buildView(nodes, shown));
+    expect(views.find(({ name }) => name === 'Bubble').pinKey).toBe(before.find(({ name }) => name === 'Bubble').pinKey);
+  });
+
   it('lists every group key for expand all', () => {
     expect(collectGroupKeys(buildView(tree, options))).toHaveLength(2);
   });

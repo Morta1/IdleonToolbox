@@ -8,7 +8,7 @@ import { getMeritocracyBonus } from '@parsers/world-2/voteBallot';
 import { getTrappingStuff } from '@parsers/character';
 import { getFoodBonus, getSkillCardBonus } from '@parsers/misc';
 import { cleanUnderscore, gameFill } from '@utility/helpers';
-import { checkCharClass, CLASSES, getCharacterByHighestTalent, getTalentBonus, unownedTalentBonus } from '@parsers/talents';
+import { checkCharClass, CLASSES, getCharacterByHighestTalent, getTalentBonus, unownedTalentBonus, ownTalentLine } from '@parsers/talents';
 import { getCompassBonus } from '@parsers/class-specific/compass';
 import { getAtomBonus } from '@parsers/world-3/atomCollider';
 import { getArmorSetBonus } from '@parsers/world-3/armorSmithy';
@@ -300,18 +300,20 @@ export const getShinyChanceInfo = (account: any, characters: any, selectedCharac
     ?? getShinyChance(null, account);
   const { multiplier: shinyMulti, openMulti, bundleSize, critters, sources } = selected;
 
+  const owner = characters?.find(({ name }: any) => name === selected?.name) ?? selectedCharacter;
+
   // The two list groups are reference values, not factors of the total
   const breakdown = createBreakdown('Shiny Critter Chance', formatMulti(shinyMulti), [
     productGroup('On placement', [
       additiveGroup(NUMBERED_GROUP, [
-        getStampNode(account, { stat: 'ShinyChance' }, sources?.stampBonus, characters?.find(({ name }: any) => name === selected?.name) ?? selectedCharacter),
+        getStampNode(account, { stat: 'ShinyChance' }, sources?.stampBonus, owner),
         percent(`Task - Come 'ere Critters!`, sources?.taskBonus)
       ]),
       multiplier('Bubble - Cuz I Catch Em All', sources?.bubbleMulti),
       multiplier('Vials - Fur Refresher + Orange Malt', 1 + sources?.vialsBonus / 100),
-      multiplier('Talent - Reflective Eyesight', sources?.talentMulti, {
+      ownTalentLine(owner, 'REFLECTIVE_EYESIGHT', multiplier('Talent - Reflective Eyesight', sources?.talentMulti, {
         note: `${formatMulti(sources?.talentBonus)} every 10 trapping levels`
-      })
+      }))
     ]),
     productGroup('On collection', [
       additiveGroup(NUMBERED_GROUP, [

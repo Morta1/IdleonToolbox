@@ -1,7 +1,7 @@
 import { FUND_CLASS, FUND_TAB, getResourceFundBonus } from './world-1/resourceFund';
 import { getMaxOverkillTiers } from './world-3/celestialSkulls';
 import type { Account, Character } from './types';
-import { CLASSES, getTalentBonus, getTalentBonusIfActive, mainStatMap, getHighestTalentAcrossCharacters, getApocalypseCount } from './talents';
+import { CLASSES, getTalentBonus, getTalentBonusIfActive, mainStatMap, getHighestTalentAcrossCharacters, getApocalypseCount, ownTalentLine } from './talents';
 import { getPostOfficeBonus } from './world-3/postoffice';
 import { getDungeonFlurboStatBonus } from './dungeons';
 import { getCardBonusByEffect, getCardLevel } from './cards';
@@ -586,7 +586,7 @@ const getDamagePercent = (character: Character, characters: Character[], account
       multiplier('Summoning Upgrade', summoningMulti),
       multiplier('Crystal Glunko Cove', glunkoDmgMulti),
       additiveGroup(NUMBERED_GROUP, [
-        percent('No Pain No Gain', activeBuff),
+        ownTalentLine(character, 'NO_PAIN_NO_GAIN', percent('No Pain No Gain', activeBuff)),
         percent('Friend Bonus', friendBonus),
         percent('Star Sign', starSignBonus),
         percent('Gods Chosen Children', Math.max(0, unlockedGods - 10) * godTalent),
@@ -814,21 +814,21 @@ const getDamageFromPerX = (character: Character, characters: Character[], accoun
 
   const node = productGroup(NUMBERED_GROUP, [
     hpMpNode,
-    multiplier('Smithing Talent', dmgPerSmithingMultiplier),
+    ownTalentLine(character, 'VEINS_OF_THE_INFERNAL', multiplier('Smithing Talent', dmgPerSmithingMultiplier)),
     multiplier('Winner Bonus', 1 + winnerBonus / 100),
     additiveGroup(NUMBERED_GROUP, [
-      percent('Minigame (Choppin)', dmgPerMinigameBonus),
+      ownTalentLine(character, 'CHOPPIN_IT_UP_EZ', percent('Minigame (Choppin)', dmgPerMinigameBonus)),
       percent(bubbleLineName('DMG_OF_THE_SUN'), bubbleW12),
       percent(bubbleLineName('DMG_OF_THE_MOON'), bubbleA12),
       percent(bubbleLineName('DMG_OF_THE_SOUL'), bubbleM12),
-      percent('Lowest Skill', lowestSkillBonus),
-      percent('Apocalypse Zow', dmgPerApocBonus),
-      percent('Refinery', dmgPerRefineryBonus),
-      percent('Vials', dmgPerVialBonus),
-      percent('Looty McShooty', dmgPerItemsBonus),
-      percent('Paperwork, Great... talent', dmgPerStampsBonus),
+      ownTalentLine(character, 'SKILLAGE_DAMAGE', percent('Lowest Skill', lowestSkillBonus)),
+      ownTalentLine(character, 'APOCALYPSE_ZOW', percent('Apocalypse Zow', dmgPerApocBonus)),
+      ownTalentLine(character, 'PRECISION_POWER', percent('Refinery', dmgPerRefineryBonus)),
+      ownTalentLine(character, 'VIRILE_VIALS', percent('Vials', dmgPerVialBonus)),
+      ownTalentLine(character, 'LOOTY_MC_SHOOTY', percent('Looty McShooty', dmgPerItemsBonus)),
+      ownTalentLine(character, 'PAPERWORK,_GREAT...', percent('Paperwork, Great... talent', dmgPerStampsBonus)),
       percent('Schematic (Well Sediment)', holeUpgrade57Bonus),
-      percent('Speed', dmgPerSpeedBonus),
+      ownTalentLine(character, 'SPEEDNA', percent('Speed', dmgPerSpeedBonus)),
       percent('Dreams', dmgPerDreamBonus),
       percent('Garbage', dmgPerGarbageBonus),
       percent('Dungeon Credits', dmgPerDungeonCreditsBonus),
@@ -890,8 +890,8 @@ const getDamageFromHpMp = (character: Character, characters: Character[], accoun
     getStampNode(account, { effect: 'Total_Damage' }, stampBonus, character),
     percent('Land Rank', landRankBonus),
     percent('Statue', secondStatueBonus),
-    percent('HP Talent (Meat Shank)', lavaLog(playerInfo.maxHp) * hpTalentBonus),
-    percent('MP Talent (Overclocked Energy)', lavaLog(playerInfo.maxMp) * mpTalentBonus),
+    ownTalentLine(character, 'MEAT_SHANK', percent('HP Talent (Meat Shank)', lavaLog(playerInfo.maxHp) * hpTalentBonus)),
+    ownTalentLine(character, 'OVERCLOCKED_ENERGY', percent('MP Talent (Overclocked Energy)', lavaLog(playerInfo.maxMp) * mpTalentBonus)),
     percent('Owl', owlBonus),
     percent('Kangaroo', kangarooBonus),
     percent('Bubba', bubbaRoGBonus),
@@ -1096,10 +1096,10 @@ const getAccuracy = (character: Character, characters: Character[], account: Acc
         flat(statName, (character?.stats as any)?.[accuracyStat]),
         multiplier(bubbleLineName('SHAQURACY'), 1 + bubbleBonus / 100),
         additiveGroup(NUMBERED_GROUP, [
-          percent(sourceName('Talent', 'EXTENDO_RANGEO'), activeBuff),
+          ownTalentLine(character, 'EXTENDO_RANGEO', percent(sourceName('Talent', 'EXTENDO_RANGEO'), activeBuff)),
           percent('Cards', cardBonus),
           percent('Star Sign', starSignBonus),
-          percent(sourceName('Talent', 'BALANCED_SPIRIT'), secondActiveBuff),
+          ownTalentLine(character, 'BALANCED_SPIRIT', percent(sourceName('Talent', 'BALANCED_SPIRIT'), secondActiveBuff)),
           percent(statueLineName(account, 14), statueBonus),
           percent('Arcade', arcadeBonus),
           percent('Dungeons', flurboBonus),
@@ -1168,8 +1168,8 @@ const getMaxMpInfo = (character: Character, characters: Character[], account: Ac
       flat(sourceName('Post Office', 'Magician_Starterpack'), postOfficeBonus)
     ]),
     additiveGroup(NUMBERED_GROUP, [
-      percent(sourceName('Talent', 'MANA_OVERDRIVE'), maxHpTalentBonus),
-      percent(sourceName('Talent', 'HEMA_OVERDRIVE'), agiMaxHpTalentBonus)
+      ownTalentLine(character, 'MANA_OVERDRIVE', percent(sourceName('Talent', 'MANA_OVERDRIVE'), maxHpTalentBonus)),
+      ownTalentLine(character, 'HEMA_OVERDRIVE', percent(sourceName('Talent', 'HEMA_OVERDRIVE'), agiMaxHpTalentBonus))
     ]),
     additiveGroup(NUMBERED_GROUP, [
       percent(sourceName('Post Office', 'Magician_Starterpack'), postOfficePercentBonus),
@@ -1243,15 +1243,15 @@ const getMaxHpInfo = (character: Character, characters: Character[], account: Ac
         { note: `Raised by ${sourceName('Talent', 'STRENGTH_IN_NUMBERS')}` })
     ]),
     additiveGroup(NUMBERED_GROUP, [
-      percent(sourceName('Talent', 'HEALTH_OVERDRIVE'), maxHpTalentBonus),
-      percent(sourceName('Talent', 'HEMA_OVERDRIVE'), agiMaxHpTalentBonus),
+      ownTalentLine(character, 'HEALTH_OVERDRIVE', percent(sourceName('Talent', 'HEALTH_OVERDRIVE'), maxHpTalentBonus)),
+      ownTalentLine(character, 'HEMA_OVERDRIVE', percent(sourceName('Talent', 'HEMA_OVERDRIVE'), agiMaxHpTalentBonus)),
       percent('Equipment', equipmentBonus),
       percent('Obols', obolsBonus)
     ]),
     multiplier(shrineLineName(account, 1), 1 + shrineBonus / 100),
     multiplier(sourceName('Golden Food', 'Golden_Jam'), goldenFoodMulti),
     multiplier(sourceName('Post Office', 'Locally_Sourced_Organs'), 1 + postOfficePercentBonus / 100),
-    multiplier(sourceName('Talent', 'NO_PAIN_NO_GAIN'), 1 - activeBuff / 100),
+    ownTalentLine(character, 'NO_PAIN_NO_GAIN', multiplier(sourceName('Talent', 'NO_PAIN_NO_GAIN'), 1 - activeBuff / 100)),
     additiveGroup(NUMBERED_GROUP, [
       percent('Family', amplifiedFamilyBonus),
       percent('Cards', cardPercentBonus)
@@ -1316,8 +1316,8 @@ const getWeaponPower = (character: Character, characters: Character[], account: 
                 wpPerLabTalentBonus * Math.floor(character?.skillsInfo?.laboratory?.level / 10))))))));
 
   const perTenLevels = (talent: string, bonus: number, skill: string) =>
-    flat(sourceName('Talent', talent), bonus * Math.floor((character?.skillsInfo as any)?.[skill]?.level / 10),
-      { note: `Per 10 ${skill.charAt(0).toUpperCase()}${skill.slice(1)} levels` });
+    ownTalentLine(character, talent, flat(sourceName('Talent', talent), bonus * Math.floor((character?.skillsInfo as any)?.[skill]?.level / 10),
+      { note: `Per 10 ${skill.charAt(0).toUpperCase()}${skill.slice(1)} levels` }));
   const breakdown = createBreakdown('Weapon power', notateNumber(value), [
     flat('Base', 5),
     flat(sourceName('Post Office', 'Deaths_Storage_Unit'), postOfficeBonus),
@@ -1347,8 +1347,8 @@ const getWeaponPower = (character: Character, characters: Character[], account: 
     perTenLevels('GAMER_STRENGTH', wpPerGamingTalentBonus, 'gaming'),
     perTenLevels('CREW_ROWING_STRENGTH', wpPerSailingTalentBonus, 'sailing'),
     perTenLevels('BELIEVER_STRENGTH', wpPerDivinityTalentBonus, 'divinity'),
-    flat(sourceName('Talent', 'ANIMALISTIC_FEROCITY'), wpPerPetTalentBonus * lavaLog(firstStoredPet),
-      { note: 'Grows with the first stored pet' }),
+    ownTalentLine(character, 'ANIMALISTIC_FEROCITY', flat(sourceName('Talent', 'ANIMALISTIC_FEROCITY'), wpPerPetTalentBonus * lavaLog(firstStoredPet),
+      { note: 'Grows with the first stored pet' })),
     perTenLevels('WIRED_IN_POWER', wpPerLabTalentBonus, 'laboratory')
   ], { combine: 'sum' });
   return { value, breakdown };
@@ -1380,10 +1380,10 @@ const getCritDamage = (character: Character, characters: Character[], account: A
   const breakdown = createBreakdown('Crit damage', notateNumber(value), [
     percent('Base', 20),
     percent('STR', (100 * critDamage) / 1.8),
-    percent(sourceName('Talent', 'CRITIKILL'), warTalentBonus),
-    percent(sourceName('Talent', 'FARSIGHT'), wisTalentBonus),
-    percent(sourceName('Talent', 'KNUCKLEBUSTER'), begTalentBonus),
-    percent(sourceName('Talent', 'DIVINE_INTERVENTION'), activeBuff),
+    ownTalentLine(character, 'CRITIKILL', percent(sourceName('Talent', 'CRITIKILL'), warTalentBonus)),
+    ownTalentLine(character, 'FARSIGHT', percent(sourceName('Talent', 'FARSIGHT'), wisTalentBonus)),
+    ownTalentLine(character, 'KNUCKLEBUSTER', percent(sourceName('Talent', 'KNUCKLEBUSTER'), begTalentBonus)),
+    ownTalentLine(character, 'DIVINE_INTERVENTION', percent(sourceName('Talent', 'DIVINE_INTERVENTION'), activeBuff)),
     percent(statueLineName(account, 5), statueBonus),
     getStampNode(account, { effect: 'Critical_Damage' }, stampBonus),
     percent(bubbleLineName('BAPPITY_BOOPITY'), bubbleBonus),
@@ -1448,8 +1448,8 @@ const getCritChance = (character: Character, characters: Character[], account: A
     percent('Cards (passive)', Math.min(cardBonusPassive, 50), { note: 'Max +50%' }),
     percent(sourceName('Talent', 'MEGA_CRIT'), starTalentBonus),
     percent(sourceName('Talent', 'OVERACCURATE_CRIT'), perAccuracyBonus, { note: 'Grows with accuracy past the target monster defence' }),
-    percent(sourceName('Talent', 'I_SEE_YOU'), arcTalentBonus),
-    percent(sourceName('Talent', 'FARSIGHT'), wisTalentBonus),
+    ownTalentLine(character, 'I_SEE_YOU', percent(sourceName('Talent', 'I_SEE_YOU'), arcTalentBonus)),
+    ownTalentLine(character, 'FARSIGHT', percent(sourceName('Talent', 'FARSIGHT'), wisTalentBonus)),
     percent('Equipment', equipmentBonus),
     percent('Obols', obolsBonus),
     percent(sourceName('Prayer', 'Circular_Criticals'), prayerBonus),
@@ -1671,7 +1671,7 @@ const getPlayerDefence = (character: Character, characters: Character[], account
           ])
         ], { unit: 'flat' }),
         flat('Meal Bonus', mealBonus),
-        flat('Talents Bonus', talentBonus)
+        ownTalentLine(character, 'BRICKY_SKIN', flat('Talents Bonus', talentBonus))
       ], { round: 'floor', note: 'Rounded down' }),
       productGroup(NUMBERED_GROUP, [
         additiveGroup(NUMBERED_GROUP, [
@@ -1684,7 +1684,7 @@ const getPlayerDefence = (character: Character, characters: Character[], account
           percent('Talents Bonus', secondTalentBonus),
           percent('Equip % Defence', secondEquipmentBonusEtc + secondObolsBonus),
           percent('Star Sign', starSignBonus),
-          percent('Active Talents Bonus', activeBuff),
+          ownTalentLine(character, 'BALANCED_SPIRIT', percent('Active Talents Bonus', activeBuff)),
           percent('Cardset Bonus', cardSetBonus),
           percent('Flurbo Bonus', flurboBonus),
           percent('Chip Bonus', chipBonus),
@@ -1816,10 +1816,10 @@ const getKillPerKill = (character: Character, characters: Character[], account: 
     ]),
     multiplier('Major Divinity (Nobisect)', majorMulti),
     additiveGroup(NUMBERED_GROUP, [
-      percent('Strength Talent (Charred Skulls)', strContribution),
-      percent('Agility Talent (Stacked Skulls)', agiContribution),
-      percent('Wisdom Talent (Memorial Skulls)', wisContribution),
-      percent('Warrior Talent (Monster Decimator)', warTalentBonus),
+      ownTalentLine(character, 'CHARRED_SKULLS', percent('Strength Talent (Charred Skulls)', strContribution)),
+      ownTalentLine(character, 'STACKED_SKULLS', percent('Agility Talent (Stacked Skulls)', agiContribution)),
+      ownTalentLine(character, 'MEMORIAL_SKULLS', percent('Wisdom Talent (Memorial Skulls)', wisContribution)),
+      ownTalentLine(character, 'MONSTER_DECIMATOR', percent('Warrior Talent (Monster Decimator)', warTalentBonus)),
       percent('Multi-kill', multiKillContribution, { note: 'Only while overkilling' }),
       percent(bubbleLineName('KILL_PER_KILL'), activeBubbleBonus),
       percent('Prayer (Fibers of Absence)', prayerBonus),

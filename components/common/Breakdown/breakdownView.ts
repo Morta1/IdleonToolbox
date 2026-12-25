@@ -33,7 +33,8 @@ export interface LegacyBreakdown {
 
 export type AnyBreakdown = StatBreakdown | LegacyBreakdown;
 
-// Legacy lines keep the pin keys they were saved under before trees existed
+// Legacy lines keep the pin keys they were saved under before trees existed, and a tree's lines the ones they have with
+// other classes' talents in place
 type PinnedLine = BreakdownLine & { pinKey?: string };
 
 export interface ViewNode {
@@ -75,8 +76,28 @@ interface ViewOptions {
 
 export const isLegacyBreakdown = (data: AnyBreakdown): data is LegacyBreakdown => !('tree' in data);
 
+const isOtherClassNode = (node: BreakdownNode): boolean => isBreakdownGroup(node)
+  ? node.children.length > 0 && node.children.every(isOtherClassNode)
+  : !!node.otherClass && isInactiveBreakdownNode(node);
+
+const hasOtherClassNodes = (nodes: BreakdownNode[]): boolean =>
+  nodes.some((node) => isOtherClassNode(node) || (isBreakdownGroup(node) && hasOtherClassNodes(node.children)));
+
+// Talents the character's class can never learn go, and a group of nothing else goes with them. Pin keys count a line's
+// place among its siblings, so the lines that stay carry the key they had before.
+const dropOtherClassNodes = (nodes: BreakdownNode[], parentKey = ''): BreakdownNode[] =>
+  nodes.flatMap((node, index): BreakdownNode[] => {
+    if (isOtherClassNode(node)) return [];
+    const key = `${parentKey}/${index}:${node.name}`;
+    if (isBreakdownGroup(node)) return [{ ...node, children: dropOtherClassNodes(node.children, key) }];
+    return [{ pinKey: key, ...node } as PinnedLine];
+  });
+
 export const toBreakdownTree = (data: AnyBreakdown, valueNotation: string, skipNotation?: boolean): BreakdownNode[] => {
-  if (!isLegacyBreakdown(data)) return data.tree.filter(Boolean);
+  if (!isLegacyBreakdown(data)) {
+    const tree = data.tree.filter(Boolean);
+    return hasOtherClassNodes(tree) ? dropOtherClassNodes(tree) : tree;
+  }
   const line = (source: LegacySource, pinKey: string): PinnedLine => ({
     name: source.name,
     value: source.value,

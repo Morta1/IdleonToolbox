@@ -1,7 +1,7 @@
 import { anvilProducts, anvilUpgradeCost, items } from '@website-data';
 import { getSpeedBonusFromAgility, isMasteryBonusUnlocked } from '@parsers/misc';
 import { getActiveBubbleBonus, getBubbleBonus } from '@parsers/world-2/alchemy';
-import { checkCharClass, CLASSES, getMaestroHand, getTalentBonus } from '@parsers/talents';
+import { checkCharClass, CLASSES, getMaestroHand, getTalentBonus, ownTalentLine } from '@parsers/talents';
 import { getStarSignBonus } from '@parsers/starSigns';
 import { getCardBonusByEffect } from '@parsers/cards';
 import { getStampBonus, getStampsBonusByEffect } from '@parsers/world-1/stamps';
@@ -215,7 +215,7 @@ export const getPlayerAnvil = (character: any, characters: any, account: any) =>
       percent('Upgrade Vault', upgradeVaultBonus)]),
     multiplier('Hammer Hammer (Bubble)', 1 + hammerHammerBonus / 100),
     multiplier('Agility', getSpeedBonusFromAgility(character?.stats?.agility)),
-    additiveGroup(NUMBERED_GROUP, [percent('Star Signs', bobBuildGuyStarSign), percent('Broken Time (Talent)', talentTownSpeedBonus)])
+    additiveGroup(NUMBERED_GROUP, [percent('Star Signs', bobBuildGuyStarSign), ownTalentLine(character, 'BROKEN_TIME', percent('Broken Time (Talent)', talentTownSpeedBonus))])
   ]);
   // game: ProdExpBonus, what each craft's EXP is multiplied by
   stats.expMulti = 1 + calcAnvilExp(character, characters, account, stats.baseAnvilExp, xpPoints) / 100;

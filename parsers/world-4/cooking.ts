@@ -19,7 +19,7 @@ import { getPetArenaCrucBonus, getShinyBonus } from '@parsers/world-4/breeding';
 import { getMenagerieBoost, isMenagerieUnlockOwned, getEtcObolsBonus } from '@parsers/world-7/menagerie';
 import { getClamWorkBonus } from '@parsers/world-7/clamWork';
 import { isSuperbitUnlocked } from '@parsers/world-5/gaming';
-import { getTalentBonus, getVoidWalkerTalentEnhancements, getBestActiveCharacter, getHighestTalentAcrossCharacters, getOwnOrHighestTalent, checkCharClass, CLASSES, getApocalypseCount } from '@parsers/talents';
+import { getTalentBonus, getVoidWalkerTalentEnhancements, getBestActiveCharacter, getHighestTalentAcrossCharacters, getOwnOrHighestTalent, checkCharClass, CLASSES, getApocalypseCount, ownTalentLine } from '@parsers/talents';
 import { EQUINOX_CLOUD, getCloudBonus, getEquinoxBonus } from '@parsers/world-3/equinox';
 import LavaRand from '@utility/lavaRand';
 import { allProwess, efficiencyGroupNames, getAllBaseSkillEffBreakdown, getAllEffBreakdown } from '@parsers/efficiency';
@@ -167,8 +167,8 @@ export const getCookingEffParts = (character: any, characters: any, account: any
     productGroup(names.bonuses, [
       getAllEffBreakdown(character, characters, account),
       additiveGroup(NUMBERED_GROUP, [
-        percent('Apocalypse Chow talent', getTalentBonus(talents, 'APOCALYPSE_CHOW') * chows),
-        percent('Brute Efficiency talent', getTalentBonus(talents, 'BRUTE_EFFICIENCY')),
+        ownTalentLine(character, 'APOCALYPSE_CHOW', percent('Apocalypse Chow talent', getTalentBonus(talents, 'APOCALYPSE_CHOW') * chows)),
+        ownTalentLine(character, 'BRUTE_EFFICIENCY', percent('Brute Efficiency talent', getTalentBonus(talents, 'BRUTE_EFFICIENCY'))),
         percent('Gear', multiplierGear),
         percent('Obols', getEtcObolsBonus(character, account, 67))
       ])

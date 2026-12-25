@@ -1,7 +1,7 @@
 import { getStampNode, getStampsBonusByEffect } from '@parsers/world-1/stamps';
 import { round } from '@utility/helpers';
 import { getCardBonusByEffect } from '@parsers/cards';
-import { getCharacterByHighestTalent, getTalentBonus, getTalentBonusIfActive, mainStatMap, getBestActiveCharacter, getHighestTalentAcrossCharacters } from '@parsers/talents';
+import { getCharacterByHighestTalent, getTalentBonus, getTalentBonusIfActive, mainStatMap, getBestActiveCharacter, getHighestTalentAcrossCharacters, ownTalentLine } from '@parsers/talents';
 import { getPostOfficeBonus } from '@parsers/world-3/postoffice';
 import { getActiveBubbleBonus, getBubbleBonus } from '@parsers/world-2/alchemy';
 import { gameTables, mapNames, randomList, totems } from '@website-data';
@@ -183,7 +183,7 @@ export const getMaxChargeBreakdown = (character: any, account: any) => {
     getStampNode(account, { effect: 'Max_Charge' }, stampBonus, character, 'flat'),
     flat('Cards', cardBonus),
     flat('Crate of the Creator (Post Office)', postOfficeBonus),
-    flat('Charge Syphon (Talent)', wizardTalentBonus)
+    ownTalentLine(character, 'CHARGE_SYPHON', flat('Charge Syphon (Talent)', wizardTalentBonus))
   ], { combine: 'sum' });
 };
 
@@ -226,7 +226,7 @@ export const getChargeRateBreakdown = (character: any, account: any) => {
         percent('Cards', cardBonus),
         getStampNode(account, { effect: 'Charge_Rate_per_Hour' }, stampBonus, character)
       ]),
-      multiplier('Nearby Outlet (Talent)', Math.max(wizardTalentBonus, 1))
+      ownTalentLine(character, 'NEARBY_OUTLET', multiplier('Nearby Outlet (Talent)', Math.max(wizardTalentBonus, 1)))
     ])
   ]);
 };

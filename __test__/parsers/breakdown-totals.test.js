@@ -5,7 +5,8 @@ import { parseEmpty } from '../helpers/parsed-fixtures';
 import { allFixtures } from '../helpers/save-fixtures';
 import { expectNoBreaks } from '../helpers/sweep';
 import { breakdownLines } from '../helpers/breakdown-tree';
-import { DEFAULT_ROOT_COMBINE, evaluateBreakdown, isDisplayOnlyBreakdown } from '@parsers/breakdown';
+import { DEFAULT_ROOT_COMBINE, evaluateBreakdown, isDisplayOnlyBreakdown, isInactiveBreakdownNode } from '@parsers/breakdown';
+import { canLearnTalent } from '@parsers/talents';
 import { computeGains, computeShares } from '@components/common/Breakdown/breakdownInsights';
 import { breakdownLinkFor, sourceKey } from '@utility/breakdownSourceLinks';
 
@@ -53,6 +54,24 @@ describe('breakdown totals, on every save', () => {
     everySave(({ valued }) => valued.filter(({ emptySlot }) => !emptySlot).flatMap(({ where, breakdown }) => breakdownLines(breakdown.tree)
       .filter(({ value }) => typeof value !== 'number' || !Number.isFinite(value))
       .map(({ name, value }) => `${where} > ${name} = ${value}`)));
+  });
+
+  // A talent flagged as another class's own (ownTalentLine) that still gives a bonus reaches every character: its flag is wrong
+  it('flags no other-class talent line that gives a bonus', () => {
+    everySave(({ checked }) => checked.flatMap(({ where, breakdown }) => breakdownLines(breakdown.tree)
+      .filter((line) => line.otherClass && !isInactiveBreakdownNode(line))
+      .map(({ name, value }) => `${where} > ${name} = ${value}`)));
+  });
+
+  it('knows which talents a class has or can still get', () => {
+    const cases = [
+      ['Death_Bringer', 'TOUGH_STEAKS', true], ['Death_Bringer', 'GAMER_STRENGTH', false],
+      ['Warrior', 'MONSTER_DECIMATOR', true], ['Warrior', 'FARSIGHT', false],
+      ['Beginner', 'LUCKY_CHARMS', true], ['Beginner', 'FARSIGHT', true],
+      ['Voidwalker', 'LUCKY_CHARMS', true], ['Voidwalker', 'CRITIKILL', false],
+      [undefined, 'FARSIGHT', true], ['Warrior', 'NOT_A_TALENT', true]
+    ];
+    expect(cases.map(([className, talent]) => [className, talent, canLearnTalent(className, talent)])).toEqual(cases);
   });
 
   // Every line without a page to open, by source: a new or renamed line changes the list, so it gets an entry in

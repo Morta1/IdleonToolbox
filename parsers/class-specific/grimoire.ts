@@ -1,7 +1,7 @@
 import { gameFill, lavaLog, notateNumber, tryToParse } from '@utility/helpers';
 import { grimoire, mapEnemiesArray, mapNames, monsterCoinQuantity, monsters, randomList } from '@website-data';
 import { liveEntries } from '@parsers/catalog';
-import { getTalentBonus } from '@parsers/talents';
+import { getTalentBonus, ownTalentLine } from '@parsers/talents';
 import { getStatsFromGear } from '@parsers/items';
 import { getGambitBonus } from '@parsers/world-5/caverns/gambit';
 import { getEmperorBonus } from '@parsers/world-6/emperor';
@@ -301,8 +301,8 @@ export const getExtraBonesBonus = (character: any, account: any) => {
   return {
     value,
     breakdown: createBreakdown('Extra Bones', notateNumber(value, 'MultiplierInfo') + 'x', [
-      multiplier('Talent (Grimoire)', 1 + grimoire / 100),
-      multiplier('Talent (Graveyard Shift)', 1 + graveyardShift / 100),
+      ownTalentLine(character, 'GRIMOIRE', multiplier('Talent (Grimoire)', 1 + grimoire / 100)),
+      ownTalentLine(character, 'GRAVEYARD_SHIFT', multiplier('Talent (Graveyard Shift)', 1 + graveyardShift / 100)),
       multiplier('Charm (Glimmerchain)', 1 + charmBonus / 100),
       multiplier('Tome Epilogue', 1 + loreBonus / 100),
       multiplier('Meritocracy', 1 + meritocracyBonus / 100),

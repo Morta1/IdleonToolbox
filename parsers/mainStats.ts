@@ -4,7 +4,7 @@ import type { BreakdownNode, StatBreakdown } from '@parsers/breakdown';
 import { getStatsFromGear } from '@parsers/items';
 import { getObolsBonus } from '@parsers/obols';
 import { getEtcObolsBonus } from '@parsers/world-7/menagerie';
-import { getHighestTalentAcrossCharacters, getTalentBonus, getTalentBonusIfActive, mainStatMap } from '@parsers/talents';
+import { getHighestTalentAcrossCharacters, getTalentBonus, getTalentBonusIfActive, mainStatMap, ownTalentLine } from '@parsers/talents';
 import { getStampNode, getStampsBonusByStat } from '@parsers/world-1/stamps';
 import { bubbleLineName, getBubbleBonus, getSigilBonus, getVialsBonusByStat } from '@parsers/world-2/alchemy';
 import { getArcadeBonus } from '@parsers/world-2/arcade';
@@ -73,7 +73,7 @@ const STATS: Record<MainStat, any> = {
 };
 
 const talentLine = (character: any, name: string, list = character?.flatTalents) =>
-  flat(sourceName('Talent', name), getTalentBonus(list, name));
+  ownTalentLine(character, name, flat(sourceName('Talent', name), getTalentBonus(list, name)));
 
 // Talents past id 600 sit on the star talent pages
 const anyTalent = (character: any, name: string) =>
@@ -119,14 +119,14 @@ export const getMainStatInfo = (character: any, account: any, characters: any[],
   const gearGroup = productGroup('Equipment', [
     sumGroup(NUMBERED_GROUP, gear.map(({ name, value: v }: any) => flat(name, v))),
     additiveGroup(NUMBERED_GROUP, [
-      percent(sourceName('Talent', cfg.gearTalent), getTalentBonus(character?.flatTalents, cfg.gearTalent)),
+      ownTalentLine(character, cfg.gearTalent, percent(sourceName('Talent', cfg.gearTalent), getTalentBonus(character?.flatTalents, cfg.gearTalent))),
       getStampNode(account, { stat: `Pct${cfg.key}` }, getStampsBonusByStat(account, `Pct${cfg.key}`, character), character)
     ])
   ], { unit: 'flat' });
   const obolsGroup = productGroup('Obols', [
     flat('Obols', getObolsBonus(character?.obols, cfg.key)),
     additiveGroup(NUMBERED_GROUP, [
-      percent(sourceName('Talent', cfg.obolTalent), getTalentBonus(character?.flatTalents, cfg.obolTalent)),
+      ownTalentLine(character, cfg.obolTalent, percent(sourceName('Talent', cfg.obolTalent), getTalentBonus(character?.flatTalents, cfg.obolTalent))),
       percent('Superbit', isSuperbitUnlocked(account, 'obol_stat_booster') ? 40 : 0)
     ])
   ], { unit: 'flat' });
@@ -144,8 +144,8 @@ export const getMainStatInfo = (character: any, account: any, characters: any[],
   const flatGroup = sumGroup('Base bonuses', [
     ...cfg.baseTalents.map((name: string) => talentLine(character, name)),
     flat(sourceName('Star Talent', cfg.starTalent), getHighestTalentAcrossCharacters(characters, cfg.starTalent, character)),
-    ...(cfg.skillTalent ? [flat(sourceName('Talent', cfg.skillTalent), getTalentBonus(character?.flatTalents, cfg.skillTalent, true))] : []),
-    ...(cfg.buffTalent ? [flat(sourceName('Talent', cfg.buffTalent), getTalentBonusIfActive(character?.activeBuffs, cfg.buffTalent))] : []),
+    ...(cfg.skillTalent ? [ownTalentLine(character, cfg.skillTalent, flat(sourceName('Talent', cfg.skillTalent), getTalentBonus(character?.flatTalents, cfg.skillTalent, true)))] : []),
+    ...(cfg.buffTalent ? [ownTalentLine(character, cfg.buffTalent, flat(sourceName('Talent', cfg.buffTalent), getTalentBonusIfActive(character?.activeBuffs, cfg.buffTalent)))] : []),
     ...(cfg.questTalent ? [flat(sourceName('Talent', cfg.questTalent),
       Math.min(Number(calcTotalQuestCompleted(characters)) || 0, anyTalent(character, cfg.questTalent)))] : []),
     getStampNode(account, { stat: `Base${cfg.key}` }, getStampsBonusByStat(account, `Base${cfg.key}`, character), character, 'flat'),
@@ -165,7 +165,7 @@ export const getMainStatInfo = (character: any, account: any, characters: any[],
   const tomeMulti = getTomeBubbleMulti(account?.tome?.totalPoints ?? 0)
     * (1 + (getGrimoireBonus(account?.grimoire?.upgrades, 17) + getArmorSetBonus(account, 'TROLL_SET')) / 100);
   const percentGroup = additiveGroup('% bonus', [
-    ...(cfg.pctTalent ? [percent(sourceName('Talent', cfg.pctTalent), getTalentBonus(character?.flatTalents, cfg.pctTalent))] : []),
+    ...(cfg.pctTalent ? [ownTalentLine(character, cfg.pctTalent, percent(sourceName('Talent', cfg.pctTalent), getTalentBonus(character?.flatTalents, cfg.pctTalent)))] : []),
     percent('Equipment bonus', etcBonus(character, account, cfg.etcPct)),
     percent('Equipment bonus (All stats)', etcBonus(character, account, 46)),
     getAllStatPercentNode(character, account, characters),

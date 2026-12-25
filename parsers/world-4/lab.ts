@@ -5,7 +5,7 @@ import { getMealsBonusByEffectOrStat } from '@parsers/world-4/cooking';
 import { getCardBonusByEffect } from '@parsers/cards';
 import { calculateAfkTime, isArenaBonusActive, isMasteryBonusUnlocked } from '@parsers/misc';
 import { getShinyBonus } from '@parsers/world-4/breeding';
-import { checkCharClass, CLASSES, getTalentBonus, getBestActiveCharacter, getHighestTalentAcrossCharacters } from '@parsers/talents';
+import { checkCharClass, CLASSES, getTalentBonus, getBestActiveCharacter, getHighestTalentAcrossCharacters, ownTalentLine } from '@parsers/talents';
 import { getEquinoxBonus } from '@parsers/world-3/equinox';
 import { getWinnerBonus } from '@parsers/world-6/summoning';
 import { calculateItemTotalAmount, getStatsFromGear } from '@parsers/items';
@@ -445,12 +445,12 @@ export const getLabEfficiencyParts = (character: any, characters: any, account: 
     productGroup(names.bonuses, [
       getAllEffBreakdown(character, characters, account),
       additiveGroup(NUMBERED_GROUP, [
-        percent('Upload Squared talent', getTalentBonus(talents, 'UPLOAD_SQUARED')),
+        ownTalentLine(character, 'UPLOAD_SQUARED', percent('Upload Squared talent', getTalentBonus(talents, 'UPLOAD_SQUARED'))),
         percent('Gear', multiplierGear),
         // game: RiftStuff("RiftSkillBonus,11", 1) - the lab's second mastery bonus
         percent('Skill mastery', 10 * isMasteryBonusUnlocked(account?.rift, account?.totalSkillsLevels?.laboratory?.rank, 1))
       ]),
-      multiplier('Smart Efficiency talent', 1 + getTalentBonus(talents, 'SMART_EFFICIENCY') / 100)
+      ownTalentLine(character, 'SMART_EFFICIENCY', multiplier('Smart Efficiency talent', 1 + getTalentBonus(talents, 'SMART_EFFICIENCY') / 100))
     ])
   ];
   return { value: evaluateBreakdownNode(tree[0]) * evaluateBreakdownNode(tree[1]), tree };

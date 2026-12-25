@@ -41,6 +41,8 @@ export interface BreakdownLine {
   // Where the bonus comes from when its name alone does not say (utility/breakdownSourceLinks.js reads the name
   // otherwise); false for a line whose name matches a page that is not its source
   link?: BreakdownLink | false;
+  // A talent of the character's own that its class can never learn (ownTalentLine): the drawer leaves it out at zero
+  otherClass?: boolean;
 }
 
 export interface BreakdownGroup extends BreakdownBounds {

@@ -1,6 +1,6 @@
 import { growth } from '@utility/helpers';
 import { isTalentBannedForAllLevels } from '@utility/talentBans';
-import { classes, talents } from '@website-data';
+import { classes, classPromotions, talents } from '@website-data';
 import { getAchievementStatus } from './achievements';
 import { companionLineName, isCompanionBonusActive } from './misc';
 import { getCharacterMinorDivinityBonus, GOD_INDEX } from './world-5/divinity';
@@ -23,6 +23,7 @@ import { isSuperbitUnlocked } from '@parsers/world-5/gaming';
 import { getLegendTalentBonus } from './world-7/legendTalents';
 import { getZenithBonus } from './world-1/statues';
 import { createBreakdown, flat, listGroup } from '@parsers/breakdown';
+import type { BreakdownLine } from '@parsers/breakdown';
 
 
 export const getTalentBonus = (talents: any = [], talentName?: any, yBonus?: any, useMaxLevel?: any, addedLevels?: any, useMaxAndAddedLevels?: any, forceTalent = false) => {
@@ -533,6 +534,44 @@ export const getVoidWalkerTalentEnhancements = (characters: any, account: any, p
 export const checkCharClass = (charClass: any, className: any) => {
   return talentPagesMap[charClass]?.includes(className);
 }
+
+// The talent tabs of a class and of every class it can still become. A Beginner's promotions don't list Journeyman,
+// whose tabs include the Beginner's
+const getReachableTabs = (className: string, seen = new Set<string>()): Set<string> => {
+  if (seen.has(className)) return new Set();
+  seen.add(className);
+  const later = [
+    ...((classPromotions as Record<string, any>)[className]?.promotesTo ?? []),
+    ...Object.keys(talentPagesMap).filter((name) => talentPagesMap[name].includes(className))
+  ];
+  return new Set([
+    ...(talentPagesMap[className] ?? []),
+    ...later.flatMap((name: string) => [...getReachableTabs(name, seen)])
+  ]);
+};
+
+const reachableTabs: Record<string, Set<string>> = Object.fromEntries(
+  Object.keys(talentPagesMap).map((className) => [className, getReachableTabs(className)]));
+
+const tabsByTalent = Object.entries(talents as Record<string, any>)
+  .reduce((map: Record<string, string[]>, [tab, page]) => {
+    Object.values(page as Record<string, any>).forEach(({ name }: any) => {
+      if (name) (map[name] ??= []).push(tab);
+    });
+    return map;
+  }, {});
+
+// False only when no class this character is or can become has the talent; an unknown class or talent counts as reachable
+export const canLearnTalent = (className: any, talentName: string): boolean => {
+  const tabs = tabsByTalent[talentName];
+  const reachable = reachableTabs[className];
+  return !tabs || !reachable || tabs.some((tab) => reachable.has(tab));
+};
+
+// Only for a line the game reads with GetTalentNumber or GetBuffBonuses, the character's own levels. One it reads with
+// getbonus2(1, id, -1) (or through a Maestro hand) reaches every character, so it stays listed at zero.
+export const ownTalentLine = (character: any, talentName: string, line: BreakdownLine): BreakdownLine =>
+  canLearnTalent(character?.class, talentName) ? line : { ...line, otherClass: true };
 
 // game CalcTalentMAP[110]/[146]: the monster types a character's Zow (100K kills) or Chow (1M) counts, capped at the
 // talent's second number (its level). TalentCalc multiplies the first number by this, with no +1

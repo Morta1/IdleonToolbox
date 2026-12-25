@@ -8,7 +8,9 @@ export const patchNotes = [
     'ver': '4.0.37',
     'gameVer': '2.3.564',
     'date': '25/12/2026',
-    'features': [],
+    'features': [
+      'Character stat breakdowns no longer list talents from classes the character cannot have'
+    ],
     'fixes': [
       'Spelunking: the Power and Efficiency breakdowns list each Chapter bonus on its own line'
     ]

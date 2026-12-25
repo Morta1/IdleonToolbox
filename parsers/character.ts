@@ -46,7 +46,7 @@ import {
 import { calculateItemTotalAmount, createItemsWithUpgrades, getStatsFromGear } from './items';
 import { getInventoryList } from './storage';
 import { skillIndexMap, skillsMaps } from './parseMaps';
-import { applyTalentAddedLevels, checkCharClass, CLASSES, createTalentPage, getActiveBuffs, getBubonicGreenTube, getMaestroHand, getTalentAddedLevels, getTalentBonus, getTalentBonusIfActive, getVoidWalkerTalentEnhancements, mainStatMap, starTalentsPages, talentPagesMap, getHighestTalentAcrossCharacters, getBestActiveCharacter, getBaseTalentBonus, isActiveCharacter, getApocalypseCount } from './talents';
+import { applyTalentAddedLevels, checkCharClass, CLASSES, createTalentPage, getActiveBuffs, getBubonicGreenTube, getMaestroHand, getTalentAddedLevels, getTalentBonus, getTalentBonusIfActive, getVoidWalkerTalentEnhancements, mainStatMap, starTalentsPages, talentPagesMap, getHighestTalentAcrossCharacters, getBestActiveCharacter, getBaseTalentBonus, isActiveCharacter, getApocalypseCount, ownTalentLine } from './talents';
 import {
   calcCardBonus,
   getCardBonusByEffect,
@@ -1435,7 +1435,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
           percent('Statue', statueBonus),
           percent('Meal', mealBonus),
           percent('Vial', vialBonus),
-          percent('Inner Peace talent', talentBonus2),
+          ownTalentLine(character, 'INNER_PEACE', percent('Inner Peace talent', talentBonus2)),
           percent('Task', 10 * (account?.tasks?.[2]?.[4]?.[4] ?? 0)),
           percent('Skill mastery', 25 * masteryBonus),
           percent('Star sign', starSignBonus),
@@ -1874,12 +1874,12 @@ export const getAllSkillsExp = (character: any, characters: any[], account: any)
     percent('Arcade', arcadeBonus),
     percent('Golden food', goldenFoodBonus),
     percent('Bubonic green tube', bubonicGreen * Math.min(1, greenTubeEnhancement ? bubonicGreen : 0)),
-    percent('Lucky Charm (Maestro)', luckyCharmBonus),
+    ownTalentLine(character, 'LUCKY_CHARMS', percent('Lucky Charm (Maestro)', luckyCharmBonus)),
     percent('Shrine', shrineBonus),
     percent('Statue', statueBonus),
     percent('Prayers', unendingEnergyBonus + balanceOfEffBonus - skilledDimwitCurse - theRoyalSamplerCurse),
     percent('Gear', equipmentBonus),
-    percent('Maestro Transfusion', maestroTransfusionTalentBonus),
+    ownTalentLine(character, 'MAESTRO_TRANSFUSION', percent('Maestro Transfusion', maestroTransfusionTalentBonus)),
     percent('Salt lick', saltLickBonus),
     percent('Dungeon', dungeonSkillExpBonus),
     percent('Post office', myriadPostOfficeBox),
@@ -2799,7 +2799,7 @@ export const getDropRate = (character: any, account: any, characters: any) => {
           percent('Santa Snake', fourthCompanionDropRate),
           percent('Clammie', fifthCompanionDropRate),
           percent('Lucky Slug', sixthCompanionDropRate),
-          percent('Graded Rate (Royal Guardian)', gradedRateDropRate),
+          ownTalentLine(character, 'GRADED_RATE', percent('Graded Rate (Royal Guardian)', gradedRateDropRate)),
           percent('Mama Troll', mamaTrollDropRate),
           percent('Equinox', equinoxDropRateBonus),
           getStampNode(account, { effect: '+{%_Drop_Rate' }, stampBonus),
@@ -3305,7 +3305,7 @@ export const getPlayerCrystalChance = (character: any, account: any, idleonData:
     productGroup(NUMBERED_GROUP, [
       flat('Base chance', 100 / CRYSTAL_SPAWN_DIVISOR, { formatted: `${100 / CRYSTAL_SPAWN_DIVISOR}%` }),
       productGroup(NUMBERED_GROUP, [
-        multiplier('Cmon Out Crystals', 1 + cmonOutCrystalsBonus / 100),
+        ownTalentLine(character, 'CMON_OUT_CRYSTALS', multiplier('Cmon Out Crystals', 1 + cmonOutCrystalsBonus / 100)),
         additiveGroup(NUMBERED_GROUP, [
           percent('Crystal Shrine Crescent', crystalShrineBonus),
           percent('Post Office', nonPredatoryBoxBonus),
@@ -3400,9 +3400,9 @@ export const getPlayerSpeedInfo = (character: any, characters: any, account: any
     percent('Base', 100),
     percent('AGI', 100 * agiMulti / 2.2),
     percent('Food', foodBonus),
-    percent(sourceName('Talent', 'FEATHERWEIGHT'), featherWeight),
-    percent(sourceName('Talent', 'FEATHER_FLIGHT'), featherFlight),
-    percent(sourceName('Talent', 'STRAFE'), strafe),
+    ownTalentLine(character, 'FEATHERWEIGHT', percent(sourceName('Talent', 'FEATHERWEIGHT'), featherWeight)),
+    ownTalentLine(character, 'FEATHER_FLIGHT', percent(sourceName('Talent', 'FEATHER_FLIGHT'), featherFlight)),
+    ownTalentLine(character, 'STRAFE', percent(sourceName('Talent', 'STRAFE'), strafe)),
     getStampNode(account, { effect: 'Movement_Speed' }, stampBonus, character),
     percent(sourceName('Statue', account?.statues?.[1]?.name), statuePower),
     percent('Star Sign', speedStarSign),
@@ -3899,7 +3899,7 @@ const getNonConsumeChance = (character: any, account: any) => {
       productGroup('Uncapped chance', [
         multiplier(jewelName, jewelMath),
         sumGroup(NUMBERED_GROUP, [
-          percent(sourceName('Talent', 'FREE_MEAL'), freeMealBonus),
+          ownTalentLine(character, 'FREE_MEAL', percent(sourceName('Talent', 'FREE_MEAL'), freeMealBonus)),
           percent(sourceName('Post Office', 'Carepack_From_Mum'), carePackFromMumBonus),
           percent(sourceName('Card', 'Crabcake'), crabCakeBonus),
           percent('Star Sign', starSingBonus),
@@ -3970,7 +3970,7 @@ export const getPlayerConstructionSpeedParts = (character: any, account: any, ch
     multiplier('Summoning winner bonus', 1 + getWinnerBonus(account, '<x Construct SPD') / 100),
     multiplier('Gaming palette', 1 + getPaletteBonus(account, 25) / 100),
     multiplier('Turtle vial', 1 + getVialsBonusByStat(account?.alchemy?.vials, '6turtle') / 100),
-    multiplier(sourceName('Talent', 'REDOX_RATES'), redox)
+    ownTalentLine(character, 'REDOX_RATES', multiplier(sourceName('Talent', 'REDOX_RATES'), redox))
   ];
   return { value, tree };
 }

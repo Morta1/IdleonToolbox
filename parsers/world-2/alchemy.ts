@@ -22,7 +22,7 @@ import {
   getBestActiveCharacter,
   getHighestTalentAcrossCharacters,
   getTalentBonus,
-  mainStatMap
+  mainStatMap, ownTalentLine
 } from '@parsers/talents';
 import { getMeritocracyBonus, getVoteBonus } from '@parsers/world-2/voteBallot';
 import { getLegendTalentBonus } from '@parsers/world-7/legendTalents';
@@ -771,8 +771,8 @@ export const getCharacterBrewSpeed = (character: any, account: any, characters: 
           flat('Alchemy level', alchemyLevel),
           multiplier('Wisdom', wisdomMulti),
           additiveGroup(NUMBERED_GROUP, [
-            percent('Busy Brewin\' (Talent)', busyBrewin),
-            percent('Broken Time (Talent)', brokenTime),
+            ownTalentLine(character, "BUSY_BREWIN'", percent('Busy Brewin\' (Talent)', busyBrewin)),
+            ownTalentLine(character, 'BROKEN_TIME', percent('Broken Time (Talent)', brokenTime)),
             percent('Star signs', starSign)
           ])
         ], { unit: 'percent' })
