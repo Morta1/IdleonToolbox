@@ -5,6 +5,15 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.37',
+    'gameVer': '2.3.564',
+    'date': '25/12/2026',
+    'features': [],
+    'fixes': [
+      'Spelunking: the Power and Efficiency breakdowns list each Chapter bonus on its own line'
+    ]
+  },
+  {
     'ver': '4.0.36',
     'gameVer': '2.3.564',
     'date': '24/12/2026',

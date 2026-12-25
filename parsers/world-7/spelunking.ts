@@ -41,6 +41,8 @@ export const getSpelunkingChapterName = (groupIndex: number): string => {
   return cleanUnderscore(title) || `Chapter ${groupIndex + 1}`;
 };
 
+const CHAPTERS_LINK = { link: { url: '/account/world-7/spelunking', tab: 'Lore', nestedTab: 'Chapters' } };
+
 // game: a cave stops giving Grand Discoveries after the 10th
 export const MAX_GRAND_DISCOVERIES = 10;
 
@@ -848,7 +850,12 @@ const getPower = (account: any, _unused1?: any) => {
           multiplier('Ore muncher', getOreMuncherMulti(account, 1, 2)),
           multiplier('Merit (Tasks)', 1 + meritBonus / 100),
           multiplier('Gem Item', gemItemBonus),
-          multiplier('Chapters', chapterBonus1_2 * chapterBonus4_2 * chapterBonus5_0 * chapterBonus6_2),
+          productGroup('Chapters', [
+            multiplier(getSpelunkingChapterName(1), chapterBonus1_2, CHAPTERS_LINK),
+            multiplier(getSpelunkingChapterName(4), chapterBonus4_2, CHAPTERS_LINK),
+            multiplier(getSpelunkingChapterName(5), chapterBonus5_0, CHAPTERS_LINK),
+            multiplier(getSpelunkingChapterName(6), chapterBonus6_2, CHAPTERS_LINK)
+          ]),
           multiplier('Boomy Mine', Math.max(1, companion143)),
           multiplier('Discovering the POW', 1 + shopUpg1 / 100),
           multiplier('Dancing Coral', 1 + dancingCoralBonus / 100),
@@ -1118,14 +1125,17 @@ export const getSpelunkingEfficiencyParts = (character: any, characters: any, ac
   const tree = [
     sumGroup(names.base, [
       flat('Base', 10),
-      flat('Chapter bonuses', chapterBonus00 + chapterBonus10)
+      sumGroup('Chapters', [
+        flat(getSpelunkingChapterName(0), chapterBonus00, CHAPTERS_LINK),
+        flat(getSpelunkingChapterName(1), chapterBonus10, CHAPTERS_LINK)
+      ])
     ]),
     productGroup(names.bonuses, [
       // game: max(1, 1 + (AllEfficiencies - 1) / 20) - a twentieth of the usual all-efficiency bonus
       multiplier('All skill efficiency (1/20th)', Math.max(1, 1 + (allEff - 1) / 20)),
       multiplier('Skill mastery', 1 + (30 * riftBonus) / 100),
       multiplier('Shop upgrade', 1 + shopUpg56 / 100),
-      multiplier('Chapter bonus', 1 + chapterBonus01 / 100),
+      multiplier(`Chapter: ${getSpelunkingChapterName(0)}`, 1 + chapterBonus01 / 100, CHAPTERS_LINK),
       multiplier("Pit O' Pages talent", Math.max(1, talentBonus)),
       additiveGroup(NUMBERED_GROUP, [
         getStampNode(account, { stat: 'spelunkeff' }, stampBonus, character),

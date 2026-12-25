@@ -155,8 +155,6 @@ catherine
 cauldron cap
 cavern resource stamp
 chaotic troll card
-chapter
-chapter bonu
 chapter bonuse
 chapter: decay surround
 chapter: kelp primeval
