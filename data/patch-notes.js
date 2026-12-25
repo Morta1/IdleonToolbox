@@ -9,7 +9,8 @@ export const patchNotes = [
     'gameVer': '2.3.564',
     'date': '25/12/2026',
     'features': [
-      'Character stat breakdowns no longer list talents from classes the character cannot have'
+      'Character stat breakdowns no longer list talents from classes the character cannot have',
+      'Royal Armory: Kingdom Sovereignty now lists which unit each level recruits, by world'
     ],
     'fixes': [
       'Spelunking: the Power and Efficiency breakdowns list each Chapter bonus on its own line'

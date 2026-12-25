@@ -251,8 +251,8 @@ export const INFO_SX = {
 };
 
 // The outline i after a label: what a number or a rule means, in one to three sentences (Info board).
-const InfoButton = ({ label, children, maxWidth, sx, underTile }) => (
-  <NoteTrigger note={children} label={`About ${label}`} maxWidth={maxWidth} underTile={underTile}
+const InfoButton = ({ label, children, maxWidth, table, sx, underTile }) => (
+  <NoteTrigger note={children} label={`About ${label}`} maxWidth={maxWidth} table={table} underTile={underTile}
                sx={[INFO_SX, ...(Array.isArray(sx) ? sx : [sx])]}>
     <IconInfoCircle size={16}/>
   </NoteTrigger>

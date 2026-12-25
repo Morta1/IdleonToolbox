@@ -1,10 +1,13 @@
 import React from 'react';
-import { Stack } from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
+import { gameTables } from '@website-data';
 import { formatDuration, formatNum } from '@utility/helpers';
 import { formatGame } from '@utility/gameNotation';
 import { cleanText, gameText } from '@utility/goals/registry/names';
 import { getArmoryTotalUpgradeCost, ROYAL_RESOURCE_NAMES } from '@parsers/class-specific/royalGuardian';
 import MasterclassUpgradeCard, { formatNextLevelBonus } from '../MasterclassUpgradeCard';
+import DataTable from '@components/common/DataTable';
+import InfoButton from '@components/common/InfoButton';
 import CardGrid from '@components/common/cards/CardGrid';
 import Toolbar from '@components/common/Toolbar';
 import useToolbarState from '@hooks/useToolbarState';
@@ -15,6 +18,45 @@ import UpgradeHelpIcon from '@components/common/UpgradeHelpIcon';
 // shared "Hide maxed/locked upgrades" keys ticked four pages at once.
 const ARMORY_TOOLBAR = { search: '', sort: null, hideMaxed: false, hideLocked: false };
 const SORT_VALUE = { cost: (upgrade) => upgrade.cost || 0, level: (upgrade) => upgrade.level || 0 };
+
+// Kingdom Sovereignty recruits one set unit per level: the levels that give each unit, by the World it is for
+const KINGDOM_SOVEREIGNTY = 68;
+const { role: RECRUIT_ROLES, world: RECRUIT_WORLDS } = gameTables.royalRecruitOrder;
+const RECRUITS = RECRUIT_ROLES.map((role, index) => ({ role, world: RECRUIT_WORLDS[index], level: index + 1 }));
+const RECRUIT_ROWS = [...new Set(RECRUIT_WORLDS)].toSorted((a, b) => a - b).map((world) => ({ world }));
+
+// The levels already bought read green, the next one bold
+const RecruitLevels = ({ recruits, level }) => <Box component={'span'} sx={{ whiteSpace: 'nowrap' }}>
+  {recruits.map((recruit, index) => <React.Fragment key={recruit.level}>
+    {index > 0 ? ', ' : null}
+    <Box component={'span'} sx={recruit.level <= level ? { color: 'text.success' }
+      : recruit.level === level + 1 ? { fontWeight: 700, textDecoration: 'underline' } : null}>{recruit.level}</Box>
+  </React.Fragment>)}
+</Box>;
+
+const RecruitOrder = ({ level }) => <Stack gap={0.5}>
+  <Typography variant={'groupLabel'} component={'div'}>Level that recruits each unit</Typography>
+  <DataTable
+    fits
+    rows={RECRUIT_ROWS}
+    rowKey={'world'}
+    // Nothing here is tapped, so a phone keeps the desktop's short rows
+    sx={{ '& tr.row': { height: 'auto' } }}
+    // A column per unit, not per World: three fit a phone
+    columns={[
+      { key: 'world', label: 'World', render: ({ world }) => `World ${world}` },
+      ...gameTables.royalRecruitClasses.map((name, role) => ({
+        key: name,
+        label: name,
+        render: ({ world }) => <RecruitLevels level={level}
+                                              recruits={RECRUITS.filter((recruit) => recruit.role === role && recruit.world === world)}/>
+      }))
+    ]}
+  />
+  {level > 0 ? <Typography variant={'caption'} color={'text.secondary'} component={'div'}>
+    {level < RECRUITS.length ? 'Green: recruited. Underlined: next.' : 'Green: recruited.'}
+  </Typography> : null}
+</Stack>;
 
 // The icon follows the upgrade id (RAupg{id}.png), the cost's the shelf's currency (RGres{n}.png), as the game draws them.
 // costing: the page's Levels ahead and Daily Shopping Spree (its Page settings). sectionFailed: the shelves at zero by
@@ -63,7 +105,9 @@ const Armory = ({ account, upgrades, resourceStorage, resourcePerHour, costing, 
           return <MasterclassUpgradeCard key={index}
                                          name={name}
                                          icon={`RAupg${index}`}
-                                         helpIcon={<UpgradeHelpIcon label={cleanText(name)} panel="armory" index={index}/>}
+                                         helpIcon={index === KINGDOM_SOVEREIGNTY
+                                           ? <InfoButton label={'Recruit order'} table sx={{ ml: 0.5 }}><RecruitOrder level={level}/></InfoButton>
+                                           : <UpgradeHelpIcon label={cleanText(name)} panel="armory" index={index}/>}
                                          level={level}
                                          maxLevel={capped ? maxLevel : Infinity}
                                          // The parser turns the game's @ into line breaks: one line each
