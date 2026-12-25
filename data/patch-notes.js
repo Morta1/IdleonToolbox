@@ -10,7 +10,8 @@ export const patchNotes = [
     'date': '25/12/2026',
     'features': [
       'Character stat breakdowns no longer list talents from classes the character cannot have',
-      'Royal Armory: Kingdom Sovereignty now lists which unit each level recruits, by world'
+      'Royal Armory: Kingdom Sovereignty now lists which unit each level recruits, by world',
+      'Compass: Medallions can be filtered by the Tempest bow or ring they drop'
     ],
     'fixes': [
       'Spelunking: the Power and Efficiency breakdowns list each Chapter bonus on its own line'

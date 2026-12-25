@@ -14,7 +14,7 @@ import useToolbarState from '@hooks/useToolbarState';
 
 // A saved checkbox from before resets once ("Hide coined monsters", "Show wind walker drops": the drops are in each
 // medallion's details now)
-const MEDALLIONS_TOOLBAR = { search: '', found: 'all', dust: 'all' };
+const MEDALLIONS_TOOLBAR = { search: '', found: 'all', dust: 'all', drop: 'all' };
 
 // abominations: the section's list, whose weaknesses name the elements (the parser keeps its element names to itself).
 // sectionFailed: the catalog at zero by name, with no found state, no coin and no Toolbar.
@@ -24,15 +24,21 @@ const iconValue = (src, text) => <Stack component={'span'} direction={'row'} ali
 </Stack>;
 
 const Medallions = ({ medallions, totalAcquiredMedallions, abominations, sectionFailed }) => {
-  const [view, setView, resetView] = useToolbarState('compass-medallions', MEDALLIONS_TOOLBAR);
+  const [saved, setView, resetView] = useToolbarState('compass-medallions', MEDALLIONS_TOOLBAR);
   const catalog = medallions ?? [];
   const elementName = (index) => abominations?.find(({ weakness }) => weakness?.index === index)?.weakness?.name;
   const found = catalog.filter(({ acquired }) => acquired).length;
   const dustTypes = Object.keys(dustNames).filter((type) => catalog.some(({ dustType }) => `${dustType}` === type));
+  // Tempest bows, then rings, each in the game's order. A saved pick this account has no mob for reads as all drops
+  const dropNames = new Map(catalog.flatMap(({ drops }) => drops ?? []).map(({ rawName, displayName }) => [rawName, cleanUnderscore(displayName ?? rawName)]));
+  const dropTypes = [...dropNames.keys()].sort();
+  const hasDrop = (drops, type) => Boolean(drops?.some(({ rawName }) => rawName === type));
+  const view = { ...saved, drop: dropNames.has(saved?.drop) ? saved?.drop : 'all' };
   // Search reads the medallion's monster and where it is found
   const search = (view?.search ?? '').trim().toLowerCase();
-  const shown = sectionFailed ? catalog : catalog.filter(({ acquired, dustType, Name, rawName, description }) => (view?.found === 'found' ? acquired
+  const shown = sectionFailed ? catalog : catalog.filter(({ acquired, dustType, drops, Name, rawName, description }) => (view?.found === 'found' ? acquired
     : view?.found === 'missing' ? !acquired : true) && (view?.dust === 'all' || `${dustType}` === view?.dust)
+    && (view?.drop === 'all' || hasDrop(drops, view?.drop))
     && (!search || cleanUnderscore(`${Name ?? rawName ?? ''} ${description ?? ''}`).toLowerCase().includes(search)));
   return <Stack gap={3}>
     <Stack direction={'row'} gap={1} flexWrap={'wrap'}>
@@ -46,6 +52,8 @@ const Medallions = ({ medallions, totalAcquiredMedallions, abominations, section
         ['missing', 'Not found', catalog.length - found]]}/>
       <Toolbar.Show name={'dust'} label={'Dusts'} options={[['all', 'All dusts', catalog.length],
         ...dustTypes.map((type) => [type, cleanUnderscore(dustNames[type]), catalog.filter(({ dustType }) => `${dustType}` === type).length])]}/>
+      <Toolbar.Show name={'drop'} label={'Drops'} options={[['all', 'All drops', catalog.length],
+        ...dropTypes.map((type) => [type, dropNames.get(type), catalog.filter(({ drops }) => hasDrop(drops, type)).length])]}/>
     </Toolbar>}
     {/* Dust, weakness and drops in plain view, each by its game icon, as the cards had them before the redesign: behind a
         tile's tap they read as gone */}
