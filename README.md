@@ -39,6 +39,11 @@ toolbox is designed to assist you in your adventures.
 This project is licensed under the [GNU General Public License v3.0](LICENSE). You may use, modify, and distribute
 the code, provided derivative works are released under the same license.
 
+### Using Toolbox code or data
+
+If you distribute a project that uses or adapts code from this repository, keep it under GPL-3.0, share the source, and
+mark what you changed. Please also credit IdleonToolbox with a link, both in your project and next to the adapted code.
+
 ## Community
 
 Join our community on Discord for assistance, suggestions, and bug reports. Connect with other Idleon players and
