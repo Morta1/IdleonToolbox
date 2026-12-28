@@ -690,9 +690,10 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
   options?: BreakdownOptions
 } | undefined => {
   const mainStat = mainStatMap?.[character?.class];
-  // giveEXP hands breeding, sailing, gaming, farming and summoning EXP to every character at once, and
-  // Ninja("xp") runs for every ninja, all on the logged-in client: their getbonus2, GetTalentNumber,
-  // star sign (DNSM.StarSigns) and statue talent lookups read that character, not the one being viewed.
+  // Ninja("xp") runs for every ninja on the logged-in client: its getbonus2 and star sign lookups read that
+  // character, not the one being viewed. Breeding, sailing, gaming, farming and summoning EXP also go to
+  // every character at the logged-in one's multi, but each character here shows its own, as the in-game skill
+  // tab does while it is played. For the rate being earned now, pass the logged-in character.
   const loggedInCharacter = getBestActiveCharacter(characters) ?? character;
   const allSkillExp = getAllSkillsExp(character, characters, account);
   const happyDudeTalentBonus = getTalentBonus(character?.flatTalents, 'HAPPY_DUDE');
@@ -1178,20 +1179,20 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
     }
   }
   else if (skillName === 'breeding') {
-    const talentBonus = getHighestTalentAcrossCharacters(characters, 'SHINING_BEACON_OF_EGG', loggedInCharacter);
+    const talentBonus = getHighestTalentAcrossCharacters(characters, 'SHINING_BEACON_OF_EGG', character);
     const sapphireRhombol = getJewelBonus(account?.lab?.jewels, 5)
     const mealBonus = getMealsBonusByEffectOrStat(account, null, 'BrExp');
     const cardBonus = getCardBonusByEffect(account?.cards, 'Breeding_EXP_(Passive)')
     const stampBonus = getStampsBonusByEffect(account, 'Breeding_EXP_Gain');
     const vialBonus = getVialsBonusByStat(account?.alchemy?.vials, 'BreedXP');
-    const statueBonus = getStatueBonus(account, 21, loggedInCharacter?.flatTalents);
+    const statueBonus = getStatueBonus(account, 21, character?.flatTalents);
     const masteryBonus = isMasteryBonusUnlocked(account?.rift, account?.totalSkillsLevels?.breeding?.rank, 0);
     const voteBonus = getVoteBonus(account, 16);
     const upgradeVaultBonus = getUpgradeVaultBonus(account?.upgradeVault?.upgrades, 59);
 
 
     // game: SkillStats("AllSkillxpMULTI") * (...)
-    const allSkillExpMulti = getAllSkillExpMultiplier(account, loggedInCharacter);
+    const allSkillExpMulti = getAllSkillExpMultiplier(account, character);
     const value = Math.max(0.1, allSkillExpMulti * (1 + (talentBonus
       + sapphireRhombol
       + (mealBonus
@@ -1208,7 +1209,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
       value,
       tree: [
         productGroup(NUMBERED_GROUP, [
-          getAllSkillExpMultiplierBreakdown(account, loggedInCharacter)
+          getAllSkillExpMultiplierBreakdown(account, character)
         ]),
         additiveGroup(NUMBERED_GROUP, [
           percent('Talent', talentBonus),
@@ -1321,12 +1322,12 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
     }
   }
   else if (skillName === 'sailing') {
-    const talentBonus = getHighestTalentAcrossCharacters(characters, 'EXPERTLY_SAILED', loggedInCharacter);
+    const talentBonus = getHighestTalentAcrossCharacters(characters, 'EXPERTLY_SAILED', character);
     const vialBonus = getVialsBonusByStat(account?.alchemy?.vials, 'SailXP');
     const masteryBonus = isMasteryBonusUnlocked(account?.rift, account?.totalSkillsLevels?.sailing?.rank, 0);
     const guildBonus = getGuildBonusBonus(account?.guild?.guildBonuses, 14);
     const vaultBonus = getUpgradeVaultBonus(account?.upgradeVault?.upgrades, 66);
-    const allSkillExpMulti = getAllSkillExpMultiplier(account, loggedInCharacter);
+    const allSkillExpMulti = getAllSkillExpMultiplier(account, character);
 
     // game: Sailing("SailingExpMulti"), the value the in-game Sailing tab shows. Trips grant sailing EXP as
     // giveEXP(13, CaptainEXPgain * Math.min(1, SailingExpMulti)), so above 1 it changes nothing.
@@ -1339,7 +1340,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
       value,
       tree: [
         productGroup(NUMBERED_GROUP, [
-          getAllSkillExpMultiplierBreakdown(account, loggedInCharacter)
+          getAllSkillExpMultiplierBreakdown(account, character)
         ], { note: SAILING_EXP_CAP_NOTE }),
         additiveGroup(NUMBERED_GROUP, [
           percent('Talent', talentBonus),
@@ -1453,15 +1454,15 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
     const stampBonus = getStampsBonusByEffect(account, 'Gaming_EXP_Gain');
     // 'BrExp' is the breeding meal (Spaghetti); gaming has its own (Giant Tomato)
     const mealBonus = getMealsBonusByEffectOrStat(account, null, 'GamingExp');
-    const talentBonus = getHighestTalentAcrossCharacters(characters, '1000_HOURS_PLAYED', loggedInCharacter);
-    // game: GetTalentNumber(1, 104), the logged-in character's own talent
-    const talentBonus2 = getTalentBonus(loggedInCharacter?.flatTalents, 'TEMPESTUOUS_EMOTIONS');
+    const talentBonus = getHighestTalentAcrossCharacters(characters, '1000_HOURS_PLAYED', character);
+    // game: GetTalentNumber(1, 104), the character's own talent
+    const talentBonus2 = getTalentBonus(character?.flatTalents, 'TEMPESTUOUS_EMOTIONS');
     const vialBonus = getVialsBonusByStat(account?.alchemy?.vials, 'GameXP');
     const masteryBonus = isMasteryBonusUnlocked(account?.rift, account?.totalSkillsLevels?.gaming?.rank, 0);
     const guildBonus = getGuildBonusBonus(account?.guild?.guildBonuses, 14);
     const vaultBonus = getUpgradeVaultBonus(account?.upgradeVault?.upgrades, 69);
     const taskBonus = 10 * (account?.tasks?.[2]?.[4]?.[4] ?? 0);
-    const allSkillExpMulti = getAllSkillExpMultiplier(account, loggedInCharacter);
+    const allSkillExpMulti = getAllSkillExpMultiplier(account, character);
 
     // game: GamingStatType("GamingExpPCT"), applied in GardenETC as AllSkillxpMULTI * (1 + pct / 100)
     const expPercent = stampBonus + mealBonus + vialBonus + talentBonus + talentBonus2
@@ -1471,7 +1472,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
     return {
       value,
       tree: [
-        getAllSkillExpMultiplierBreakdown(account, loggedInCharacter, 'Not included in the in-game Gaming tab'),
+        getAllSkillExpMultiplierBreakdown(account, character, 'Not included in the in-game Gaming tab'),
         additiveGroup(NUMBERED_GROUP, [
           getStampNode(account, { effect: 'Gaming_EXP_Gain' }, stampBonus),
           percent('Meal', mealBonus),
@@ -1494,23 +1495,23 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
     const arcadeBonus = getArcadeBonus(account?.arcade?.shop, 'Farming_EXP')?.bonus;
     const winnerBonus = getWinnerBonus(account, '<x Farming EXP');
     const vialBonus = getVialsBonusByEffect(account?.alchemy?.vials, null, '6FarmEXP');
-    const statueBonus = getStatueBonus(account, 25, loggedInCharacter?.flatTalents);
+    const statueBonus = getStatueBonus(account, 25, character?.flatTalents);
     const cardBonus = getCardBonusByEffect(account?.cards, 'Farming_EXP_(Passive)');
     const charmBonus = getCharmBonus(account, 'Rock_Candy');
     const labBonus = getLabBonus(account?.lab?.labBonuses, 16);
-    const starSignBonus = getStarSignBonus(loggedInCharacter, account, 'Farming_EXP');
+    const starSignBonus = getStarSignBonus(character, account, 'Farming_EXP');
     const guildBonus = getGuildBonusBonus(account?.guild?.guildBonuses, 14);
     const achievementBonus = getAchievementStatus(account?.achievements, 360);
     const achievementBonus2 = getAchievementStatus(account?.achievements, 356);
     const voteBonus = getVoteBonus(account, 29);
     const shinyBonus = getShinyBonus(account?.breeding?.pets, 'Farming_EXP_gain');
-    const landRankBonus = getLandRankTotalBonus(account, 4, characters, loggedInCharacter);
-    const talentBonus = getHighestTalentAcrossCharacters(characters, 'AGRICULTURAL_\'PRECIATION', loggedInCharacter);
+    const landRankBonus = getLandRankTotalBonus(account, 4, characters, character);
+    const talentBonus = getHighestTalentAcrossCharacters(characters, 'AGRICULTURAL_\'PRECIATION', character);
     const vaultBonus77 = getUpgradeVaultBonus(account?.upgradeVault?.upgrades, 77);
     const exotic21 = getExoticMarketBonus(account, 21);
     const exotic22 = getExoticMarketBonus(account, 22);
     const taskBonus = 2 * (account?.tasks?.[2]?.[5]?.[2] ?? 0);
-    const allSkillExpMulti = getAllSkillExpMultiplier(account, loggedInCharacter);
+    const allSkillExpMulti = getAllSkillExpMultiplier(account, character);
 
     // game: FarmingStuffs("FarmingEXP")
     let value = Math.max(1, marketBonus)
@@ -1551,7 +1552,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
       formattedValue,
       tree: [
         multiplier('EXP GMO (Market)', Math.max(1, marketBonus)),
-        getAllSkillExpMultiplierBreakdown(account, loggedInCharacter),
+        getAllSkillExpMultiplierBreakdown(account, character),
         multiplier('Farmer Knowhow (Exotic)', 1 + exotic22 / 100),
         multiplier('Summoning', 1 + winnerBonus / 100),
         multiplier('Land Rank', 1 + landRankBonus / 100),
@@ -1687,7 +1688,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
     }
   }
   else if (skillName === 'summoning') {
-    const talentBonus = getHighestTalentAcrossCharacters(characters, 'PASSION_OF_THE_SUMMON', loggedInCharacter);
+    const talentBonus = getHighestTalentAcrossCharacters(characters, 'PASSION_OF_THE_SUMMON', character);
     const vialBonus = getVialsBonusByStat(account?.alchemy?.vials, '6SummEXP');
     const cardBonus = getCardBonusByEffect(account?.cards, 'Summoning_EXP_(Passive)');
     const mealBonus = getMealsBonusByEffectOrStat(account, null, 'zSummonExp');
@@ -1696,11 +1697,11 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
     const shinyBonus = getShinyBonus(account?.breeding?.pets, 'Summoning_EXP_gain');
     const skillMasteryBonus = isMasteryBonusUnlocked(account?.rift, account?.totalSkillsLevels?.summoning?.rank, 0);
     const stampBonus = getStampsBonusByEffect(account, 'Summoning_EXP_Gain');
-    const starSignBonus = getStarSignBonus(loggedInCharacter, account, 'Summoning_EXP');
+    const starSignBonus = getStarSignBonus(character, account, 'Summoning_EXP');
     const guildBonus = getGuildBonusBonus(account?.guild?.guildBonuses, 14);
     const voteBonus = getVoteBonus(account, 28)
     const vaultBonus84 = getUpgradeVaultBonus(account?.upgradeVault?.upgrades, 84);
-    const allSkillExpMulti = getAllSkillExpMultiplier(account, loggedInCharacter);
+    const allSkillExpMulti = getAllSkillExpMultiplier(account, character);
     const companionBonus = isCompanionBonusActive(account, 121) ? (account?.companions?.list?.at(121)?.bonus ?? 0) : 0;
 
     // game: "SummEXPgain"
@@ -1723,7 +1724,7 @@ const getSkillExpMultiParts = (skillName: string, character: any, characters: an
       value,
       tree: [
         multiplier('Passion of the Summon talent', Math.max(1, talentBonus)),
-        getAllSkillExpMultiplierBreakdown(account, loggedInCharacter),
+        getAllSkillExpMultiplierBreakdown(account, character),
         multiplier(companionLineName(121), 1 + companionBonus),
         multiplier('Arcade', 1 + arcadeBonus / 100),
         additiveGroup(NUMBERED_GROUP, [

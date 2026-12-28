@@ -67,16 +67,22 @@ describe('skill EXP verified against the live game', () => {
     expect(boosts.note).toBe(SAILING_EXP_CAP_NOTE);
   });
 
-  // The logged-in client computes these for every character with its own lookups (Ninja("xp") per
-  // ninja, giveEXP handing the rest to everyone), so the viewed character must not change them.
-  // Live: every ninja but Morojo's read the same Ninja("xp") per base EXP.
-  it.each(['sneaking', 'breeding', 'sailing', 'gaming', 'farming', 'summoning'])('%s EXP multi is the same for every character', (skill) => {
-    const others = characters.filter(({ name }) => skill !== 'sneaking' || name !== 'Morojo');
+  // The logged-in client runs Ninja("xp") for every ninja with its own lookups, so the viewed character must
+  // not change it. Live: every ninja but Morojo's read the same Ninja("xp") per base EXP.
+  it('sneaking EXP multi is the same for every character', () => {
+    const others = characters.filter(({ name }) => name !== 'Morojo');
     expect(others.length).toBeGreaterThan(1);
     others.forEach((character) => {
-      const multi = getSkillExpMulti(skill, character, characters, account, getMaxDamage(character, characters, account));
-      expect(perBaseExp(skill, multi) / GAME_SKILL_EXP[skill], character.name).toBeCloseTo(1, 9);
+      const multi = getSkillExpMulti('sneaking', character, characters, account, getMaxDamage(character, characters, account));
+      expect(perBaseExp('sneaking', multi) / GAME_SKILL_EXP.sneaking, character.name).toBeCloseTo(1, 9);
     });
+  });
+
+  // Each character shows its own multi, as the in-game skill tab does while it is played
+  it.each(['breeding', 'sailing', 'gaming', 'farming', 'summoning'])('%s EXP multi does not follow the last played character', (skill) => {
+    const newest = Math.max(...characters.map(({ afkTime }) => afkTime));
+    const morojoPlayed = characters.map((character) => character.name === 'Morojo' ? { ...character, afkTime: newest + 1 } : character);
+    expect(getSkillExpMulti(skill, hunter, morojoPlayed, account, playerInfo).value / GAME_SKILL_EXP[skill]).toBeCloseTo(1, 9);
   });
 
   it('all skill EXP and all base skill efficiency', () => {

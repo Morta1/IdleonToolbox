@@ -7,6 +7,7 @@ import {
   getSkillExpMulti,
   initializeCharacter
 } from './character';
+import { getBestActiveCharacter } from './talents';
 import { getCards } from './cards';
 import { getMultiCharDoorLock } from './portals';
 import { getObols } from './obols';
@@ -458,7 +459,7 @@ const serializeData = (idleonData: IdleonData, serverVars: ServerVars, staticDat
   if (accountData.summoning) {
     (accountData.summoning as any).essenceGain = safeSection<any>('summoning.essenceGain', [], () => getEssenceGain(accountData, charactersData));
     (accountData.summoning as any).familiarExp = safeSection<any>('summoning.familiarExp', null, () =>
-      getFamiliarExp(accountData, getSkillExpMulti('summoning', charactersData?.[0], charactersData, accountData)));
+      getFamiliarExp(accountData, getSkillExpMulti('summoning', getBestActiveCharacter(charactersData) ?? charactersData?.[0], charactersData, accountData)));
   }
   // Last: stealth reads emperor, sushi, jelly, tome and caverns, all parsed above.
   accountData.sneaking.detection = safeSection<any>('sneakingDetection', null, () => getSneakingDetection(idleonData, accountData, charactersData));

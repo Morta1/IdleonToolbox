@@ -5,6 +5,15 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.38',
+    'gameVer': '2.3.564',
+    'date': '28/12/2026',
+    'features': [],
+    'fixes': [
+      'Characters: Breeding, Sailing, Gaming, Farming and Summoning EXP multi now use the character you are viewing, not the last one played'
+    ]
+  },
+  {
     'ver': '4.0.37',
     'gameVer': '2.3.564',
     'date': '25/12/2026',
