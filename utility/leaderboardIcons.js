@@ -86,6 +86,7 @@ const METRIC_ICONS = {
   mineheadOpponentsDefeated: 'data/MineHead0',
   monstersKilled: 'data/ObolPinkKill',
   monumentAfkGain: 'data/Bravery_Monument_x1',
+  totalMonumentHours: 'data/Wisdom_Monument_x1',
   mp: 'data/UISkillIcon1',
   nulloSaltRank: 'data/Refinery6',
   orbOfRemembranceLevel: 'data/UISkillIcon168',

@@ -5,6 +5,15 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.39',
+    'gameVer': '2.3.564',
+    'date': '29/12/2026',
+    'features': [
+      'Leaderboards: added a Total Monument Hours board under Caverns'
+    ],
+    'fixes': []
+  },
+  {
     'ver': '4.0.38',
     'gameVer': '2.3.564',
     'date': '28/12/2026',
