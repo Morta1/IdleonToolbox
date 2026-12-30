@@ -33,6 +33,7 @@ const buildTracker = (configType, section, name, tracker, baseTracker, edits) =>
       dependsOn: optionMeta.dependsOn ?? null,
       foldInto: optionMeta.foldInto ?? null,
       itemIcons: optionMeta.itemIcons ?? null,
+      itemLabels: optionMeta.itemLabels ?? null,
       edited: edits[`${path}.${option.name}`] !== undefined,
       defaultValue: baseOption?.props?.value,
       defaultChecked: Boolean(baseOption?.checked)

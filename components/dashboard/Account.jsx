@@ -667,6 +667,13 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
               {alerts?.['World 5']?.hole?.grotto ?
                 <Alert target={'World 5.hole.grotto'} title={`You can kill the monarch`}
                        iconPath={'etc/Grotto'}/> : null}
+              {alerts?.['World 5']?.hole?.lampWishes?.length > 0 ?
+                <Alert target={'World 5.hole.lampWishes'}
+                  ariaLabel={`You can afford ${counted(alerts['World 5'].hole.lampWishes.length, 'Lamp wish', 'Lamp wishes')}`}
+                  title={<AlertList
+                    headline={`You can afford ${counted(alerts['World 5'].hole.lampWishes.length, 'Lamp wish', 'Lamp wishes')}`}
+                    entries={alerts['World 5'].hole.lampWishes.map(({ name, cost, icon }) => ({ key: icon, text: `${cleanUnderscore(name)}: costs ${formatNum(cost, 'whole')}` }))}/>}
+                  iconPath={'etc/Lamp'}/> : null}
               {alerts?.['World 5']?.hole?.gambit ?
                 <Alert target={'World 5.hole.gambit'} title={`Your daily Gambit attempt is ready`}
                        iconPath={'etc/Gambit_0'}/> : null}

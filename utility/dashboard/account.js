@@ -1434,6 +1434,7 @@ export const getWorld5Alerts = (account, fields, options, characters) => {
       theHarp,
       theHive,
       grotto,
+      lampWishes,
       gambit,
       villagersLevelUp,
       jars,
@@ -1489,6 +1490,12 @@ export const getWorld5Alerts = (account, fields, options, characters) => {
     }
     if (grotto?.checked && account?.hole?.caverns?.grotto?.mushroomKillsLeft <= 0) {
       hole.grotto = true;
+    }
+    const affordableWishes = (caverns?.theLamp?.wishes ?? [])
+      .map(({ name, cost, daysToAfford }, index) => ({ name, cost, daysToAfford, icon: `HoleLampUpg${index}` }))
+      .filter(({ cost, daysToAfford, icon }) => cost > 0 && daysToAfford === 0 && lampWishes?.props?.value?.[icon]);
+    if (lampWishes?.checked && affordableWishes.length > 0) {
+      hole.lampWishes = affordableWishes.map(({ name, cost, icon }) => ({ name, cost, icon }));
     }
     if (gambit?.checked && account?.hole?.caverns?.gambit?.attemptReady) {
       hole.gambit = true;

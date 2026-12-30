@@ -7,6 +7,7 @@ import { ORBLET_UPGRADE_KEYS } from '@parsers/class-specific/royalGuardian';
 import { ATOM_KEYS } from '@parsers/world-3/atomCollider';
 import { bellOptions } from '@utility/migrations';
 import { getOreMuncherUpgradeIcons } from '@parsers/world-1/oreMunchers';
+import { LAMP_WISH_ICONS } from '@parsers/world-5/caverns/the-lamp';
 
 export const baseTrackers = {
   version: 83,
@@ -520,6 +521,11 @@ export const baseTrackers = {
           },
           { name: 'theHive', checked: true },
           { name: 'grotto', checked: true },
+          {
+            // Only the Opals wish starts on: most others are cheap enough to be affordable nearly all the time
+            name: 'lampWishes', type: 'array', checked: true,
+            props: { value: Object.fromEntries(Object.keys(LAMP_WISH_ICONS).map((icon) => [icon, icon === 'HoleLampUpg2'])), type: 'img' }
+          },
           { name: 'gambit', checked: true },
           {
             name: 'justicePercent',

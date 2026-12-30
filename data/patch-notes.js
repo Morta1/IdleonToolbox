@@ -8,7 +8,9 @@ export const patchNotes = [
     'ver': '4.0.40',
     'gameVer': '2.3.564',
     'date': '30/12/2026',
-    'features': [],
+    'features': [
+      'Dashboard: alert for when you can afford a Lamp wish, with a toggle for each wish (only Opals is on by default)'
+    ],
     'fixes': [
       'Spelunking: Amber on the Rocks now shows its real Amber drop chance'
     ]

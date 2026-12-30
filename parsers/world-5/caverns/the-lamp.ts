@@ -12,6 +12,15 @@ const WISH_CHOICES: Record<number, string> = {
   3: 'Bravery,_Justice_or_Wisdom_Monument'
 };
 
+// Wishes for content the game doesn't have yet cost 999 plus 999 a level
+const PLACEHOLDER_COST = 999;
+
+// Icon name -> wish name, for every wish worth an alert
+export const LAMP_WISH_ICONS: Record<string, string> = Object.fromEntries((lampWishes as any[])
+  .map((wish, index) => [`HoleLampUpg${index}`, wish])
+  .filter(([, wish]: any) => wish.x1 !== PLACEHOLDER_COST)
+  .map(([icon, wish]: any) => [icon, wish.name.replace(/_/g, ' ')]));
+
 export const getLamp = (holesObject: any, accountData: any, unlockedCaverns: any) => {
   const { value: wishPerDay, breakdown: wishPerDayBreakdown } = getWishPerDay(holesObject, accountData, unlockedCaverns);
   const currentWishes = holesObject?.extraCalculations?.[25];

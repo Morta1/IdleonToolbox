@@ -1,6 +1,7 @@
 import '../../polyfills';
 import { describe, expect, it } from 'vitest';
 import { getOptions, getWorld5Alerts } from '../../utility/dashboard/account';
+import { baseTrackers } from '../../utility/dashboard/baseTrackers';
 import { migrateConfig } from '../../utility/migrations';
 import { getBellReadyUses } from '../../parsers/world-5/caverns/the-bell';
 
@@ -65,6 +66,24 @@ describe('hole bell alert', () => {
     const once = migrateConfig(base, storedV80(true));
     const twice = migrateConfig(base, { ...once, version: 81 });
     expect(twice.account['World 5'].hole.options.filter(({ name }) => name === 'bellRing')).toHaveLength(1);
+  });
+});
+
+describe('lamp wish alert', () => {
+  it('lists the affordable selected wishes, only Opals by default', () => {
+    const section = { hole: structuredClone(baseTrackers.account['World 5'].hole) };
+    const wish = (name, daysToAfford, cost = 5) => ({ name, cost, daysToAfford });
+    const wishAlert = (wishes) => getWorld5Alerts({
+      finishedWorlds: { World4: true },
+      hole: { villagers: [], studies: { studies: [] }, caverns: { theWell: { sediments: [] }, theLamp: { wishes } } }
+    }, section, getOptions(section), [])?.hole?.lampWishes?.map(({ name }) => name);
+    const ready = [wish('More', 0), wish('Try', 0), wish('Opals', 0)];
+    expect(wishAlert(ready)).toEqual(['Opals']);
+    expect(wishAlert([ready[0], ready[1], wish('Opals', 3)])).toBeUndefined();
+    // No save: the cost is NaN
+    expect(wishAlert([ready[0], ready[1], wish('Opals', 0, NaN)])).toBeUndefined();
+    section.hole.options.find(({ name }) => name === 'lampWishes').props.value.HoleLampUpg0 = true;
+    expect(wishAlert(ready)).toEqual(['More', 'Opals']);
   });
 });
 

@@ -81,9 +81,10 @@ export const PickerTiles = ({ option, tracker, onAction, disabled }) => {
   // Tiles are icons only, and a phone has no hover: the line under them names the item last
   // hovered, focused or tapped.
   const [named, setNamed] = useState(null);
+  const labelOf = (key) => option.itemLabels?.[key] ?? pickerItemLabel(key);
   return <Stack gap={0.75}>
   <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center">
-    {entries.map(([key, on]) => <ButtonBase key={key} aria-label={pickerItemLabel(key)} aria-pressed={on} disabled={disabled}
+    {entries.map(([key, on]) => <ButtonBase key={key} aria-label={labelOf(key)} aria-pressed={on} disabled={disabled}
                                             onMouseEnter={() => setNamed(key)} onFocus={() => setNamed(key)}
                                             onClick={() => {
                                               setNamed(key);
@@ -104,7 +105,7 @@ export const PickerTiles = ({ option, tracker, onAction, disabled }) => {
     <Button size="small" sx={{ minWidth: 0, minHeight: { xs: 44, sm: 'auto' } }} disabled={disabled} onClick={() => onAction('setPickerAll', tracker, option.name, false)}>None</Button>
   </Stack>
     <Typography variant="caption" color="text.secondary" aria-live="polite">
-      {named ? `${pickerItemLabel(named)}: ${option.props.value?.[named] ? 'watched' : 'not watched'}` : 'Hover or tap an item to see its name'}
+      {named ? `${labelOf(named)}: ${option.props.value?.[named] ? 'watched' : 'not watched'}` : 'Hover or tap an item to see its name'}
     </Typography>
   </Stack>;
 };

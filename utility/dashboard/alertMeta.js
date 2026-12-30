@@ -1,4 +1,5 @@
 import { getOreMuncherUpgradeIcons } from '@parsers/world-1/oreMunchers';
+import { LAMP_WISH_ICONS } from '@parsers/world-5/caverns/the-lamp';
 
 // Alert data keys that differ from the option controlling them. resolveSettingsTarget reads the
 // key off the alert, so without this the settings link lands on the tracker, not the option.
@@ -706,6 +707,13 @@ export const alertMeta = {
       },
       theHive: { label: 'Hive layer ready to break', group: 'Resource caverns', page: { query: { t: 'Explore', nt: 'The hive' }, label: 'The Hive' } },
       grotto: { label: 'Monarch ready to fight', group: 'Other caverns', page: { query: { t: 'Explore', nt: 'Grotto' }, label: 'Grotto' } },
+      lampWishes: {
+        label: 'Lamp wishes affordable',
+        help: 'Alerts when you have enough wishes for one of the selected Lamp wishes.',
+        group: 'Other caverns',
+        page: { query: { t: 'Explore', nt: 'The Lamp' }, label: 'The Lamp' },
+        itemLabels: LAMP_WISH_ICONS
+      },
       gambit: { label: 'Gambit attempt ready', group: 'Other caverns', page: { query: { t: 'Explore', nt: 'Gambit' }, label: 'Gambit' } },
       justicePercent: {
         label: 'Justice court case ready',
