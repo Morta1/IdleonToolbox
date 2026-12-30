@@ -1217,8 +1217,8 @@ const replacePlaceholders = (description: any, upgradeId: any, mockData: any = {
       break;
 
     case 7: // Amber on the Rocks
-      // ~ = drop chance (1 decimal, using baseBonus), $ = amber gain (formatted based on value)
-      const dropChance = Math.floor(10 * mockData.baseBonus) / 10;
+      // ~ = drop chance (1 decimal, the scaled bonus: ShopUpgBonus(7, 0)), $ = amber gain (formatted based on value)
+      const dropChance = Math.floor(10 * bonus) / 10;
       text = text.replace(/~/g, '' + dropChance);
 
       const amberGain = mockData?.amberGain;

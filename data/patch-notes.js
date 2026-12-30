@@ -5,6 +5,15 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.40',
+    'gameVer': '2.3.564',
+    'date': '30/12/2026',
+    'features': [],
+    'fixes': [
+      'Spelunking: Amber on the Rocks now shows its real Amber drop chance'
+    ]
+  },
+  {
     'ver': '4.0.39',
     'gameVer': '2.3.564',
     'date': '29/12/2026',
