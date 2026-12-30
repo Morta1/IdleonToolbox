@@ -1145,11 +1145,11 @@ export const getTotalMealSpeed = (kitchens: any) => {
 
 // game: ActorEvents_510 cooking tick. AFK and ladle time goes to each cooking kitchen (status 2) for its own meal only,
 // so a meal's speed is the sum of the kitchens cooking it. A meal no kitchen cooks gets every kitchen's speed: its time
-// if all of them cooked it (`allKitchens`).
+// if all of them cooked it. `cooking` is how many kitchens cook it now.
 export const getMealSpeed = (kitchens: any, mealIndex: any) => {
   const cooking = kitchens?.filter((kitchen: any) => kitchen?.status === 2 && kitchen?.meal?.index === mealIndex) ?? [];
-  if (cooking.length === 0) return { speed: getTotalMealSpeed(kitchens), allKitchens: true };
-  return { speed: cooking.reduce((sum: number, { mealSpeed }: any) => sum + (mealSpeed ?? 0), 0), allKitchens: false };
+  if (cooking.length === 0) return { speed: getTotalMealSpeed(kitchens), cooking: 0 };
+  return { speed: cooking.reduce((sum: number, { mealSpeed }: any) => sum + (mealSpeed ?? 0), 0), cooking: cooking.length };
 }
 
 export const getHighestOverflowingLadle = (characters: any) => {
@@ -1200,8 +1200,6 @@ export const getNoMealLeftBehindQueue = (meals: any[], mealMaxLevel: any, procCo
 }: any = {}): NoMealLeftBehindProc[] => {
   const levelsPerProc = getNoMealLeftBehindLevels(account);
   if (levelsPerProc === 0) return [];
-  // One speed for every meal, or a meal's own (getMealSpeed)
-  const speedOf = (index: any) => typeof mealSpeed === 'function' ? mealSpeed(index) : mealSpeed;
   // The pick still compares against the meal max level, so a lowest meal at 150 keeps getting picked and gains nothing.
   const levelCap = Math.min(NO_MEAL_LEFT_BEHIND_MAX_LEVEL, Number(mealMaxLevel) || 0);
   const state = meals
@@ -1229,7 +1227,7 @@ export const getNoMealLeftBehindQueue = (meals: any[], mealMaxLevel: any, procCo
     let ladles = 0;
     for (let step = 0; step < gained; step++) {
       const levelCost = getMealLevelCost(target.level + step, achievements, account, equinoxUpgrades);
-      ladles += calcTimeToNextLevel(Math.max(0, levelCost - target.remaining), target.cookReq, speedOf(target.index)) / overflowMulti;
+      ladles += calcTimeToNextLevel(Math.max(0, levelCost - target.remaining), target.cookReq, mealSpeed) / overflowMulti;
       target.remaining = Math.max(0, target.remaining - levelCost);
     }
     queue.push({

@@ -7,7 +7,6 @@ import {
   calcTimeToNextLevel,
   getChipsAndJewels,
   getHighestOverflowingLadle,
-  getMealSpeed,
   getTotalMealSpeed,
   maxNumberOfSpiceClicks,
   RIBBON_MAX_RANK,
@@ -1165,10 +1164,11 @@ export const getWorld4Alerts = (account, fields, options, characters) => {
         ? 1 + getHighestOverflowingLadle(characters).value / 100
         : 1;
       // Meals already affordable have their own alert, so only the ones still costing ladles count.
-      // A meal's ladles count only the kitchens cooking it (all of them for a meal none cooks), as on the Meals tab.
-      const cheapMeals = getTotalMealSpeed(kitchens) > 0 && threshold > 0 ? account?.cooking?.meals?.filter((meal) => {
+      // Every meal is measured at all the kitchens' speed, as on the Meals tab.
+      const totalMealSpeed = getTotalMealSpeed(kitchens);
+      const cheapMeals = totalMealSpeed > 0 && threshold > 0 ? account?.cooking?.meals?.filter((meal) => {
         if (!meal || meal.level >= account?.cooking?.mealMaxLevel || meal.amount >= meal.levelCost) return false;
-        return calcTimeToNextLevel(meal.levelCost - meal.amount, meal.cookReq, getMealSpeed(kitchens, meal.index).speed) / overflowMulti < threshold;
+        return calcTimeToNextLevel(meal.levelCost - meal.amount, meal.cookReq, totalMealSpeed) / overflowMulti < threshold;
       }) : [];
       if (cheapMeals?.length > 0) {
         cooking.mealLadleCost = { count: cheapMeals.length, threshold };

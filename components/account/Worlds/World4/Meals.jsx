@@ -9,6 +9,7 @@ import {
   getNoMealLeftBehindLevels,
   getNoMealLeftBehindQueue,
   getRibbonBonus,
+  getTotalMealSpeed,
   NO_MEAL_LEFT_BEHIND_MIN_LEVEL
 } from '@parsers/world-4/cooking';
 import { cleanUnderscore, formatNum, shownDifference } from 'utility/helpers';
@@ -100,10 +101,13 @@ const singleKitchenText = (ladles, mealSpeed) => {
 // A meal card's foot: the ladle with its count beside it, as the cards had it before the redesign, so the number players
 // look for sits by its icon. Ladles and hours are the same number (1 ladle = 1 hour of cook
 // time). The one-kitchen line under it is a planning number, not a footnote: behind the Details pill players took it
-// for gone (#80). Its note says which kitchens the count is for: a ladle only feeds the kitchens cooking the meal.
+// for gone (#80). The count is at all the kitchens, so every card compares with the next; a meal some of them cook now
+// also says its ladles at those, since a ladle only feeds the kitchens cooking the meal.
 const ladleFooter = (hours, mealSpeed) => {
   const ladles = Number(hours);
   const single = singleKitchenText(ladles, mealSpeed);
+  const { cooking, cookingSpeed, speed } = mealSpeed;
+  const now = ladles > 0 && cooking > 0 && cookingSpeed > 0 && cookingSpeed < speed ? ladles * speed / cookingSpeed : null;
   return <Stack direction={'row'} alignItems={'center'} gap={1.5}>
     <GameIcon src={'data/Ladle.png'} size={32} alt={'Ladles'}/>
     <Box>
@@ -113,10 +117,12 @@ const ladleFooter = (hours, mealSpeed) => {
       {single ? <Typography variant={'body2'} color={'text.secondary'} component={'div'}
                             sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
         1 kitchen: {single}
-        <InfoButton label={'1 kitchen'}>{mealSpeed?.allKitchens
-          ? 'No kitchen cooks this meal, so the count above is for all your kitchens cooking it. '
-          : 'The count above is for the kitchens cooking this meal now: a ladle only feeds those. '}
-          1 kitchen: the ladles if only one kitchen cooks it, your fastest kitchen first, your slowest second.</InfoButton>
+        <InfoButton label={'1 kitchen'}>The count above is for all your kitchens cooking this meal. 1 kitchen: the ladles
+          if only one kitchen cooks it, your fastest kitchen first, your slowest second.{now
+            ? ' Cooking now: the ladles at the kitchens cooking it now, a ladle only feeds those.' : ''}</InfoButton>
+      </Typography> : null}
+      {now ? <Typography variant={'body2'} color={'text.secondary'} component={'div'}>
+        Cooking now, {formatNum(cooking)} {cooking === 1 ? 'kitchen' : 'kitchens'}: {exactNote(formatNum(Math.ceil(now)), formatNum(now, 'exact'))}
       </Typography> : null}
     </Box>
   </Stack>;
@@ -153,30 +159,30 @@ const Meals = ({
   const sortKey = toolbar?.sort?.key ?? null;
   const target = sortTarget(sortKey);
 
-  // A ladle advances each kitchen by an hour of its own meal, so a meal's figure is at the speed of the kitchens cooking
-  // it (all of them when none does). One kitchen alone gets only its share of that speed per ladle.
+  // Every meal is measured at all the kitchens' speed, cooked now or not, so the sort, the slider and the total compare
+  // like with like. One kitchen alone, or the ones cooking the meal now, get only their share of that speed per ladle.
+  const totalSpeed = getTotalMealSpeed(kitchens);
   const kitchenSpeeds = kitchens?.filter((kitchen) => kitchen?.status !== 3 && kitchen?.mealSpeed > 0)
     ?.map(({ mealSpeed: speed }) => speed) ?? [];
   const mealSpeedOf = (mealIndex) => {
-    const { speed, allKitchens } = getMealSpeed(kitchens, mealIndex);
+    const { speed: cookingSpeed, cooking } = getMealSpeed(kitchens, mealIndex);
     return kitchenSpeeds.length > 1
-      ? { speed, allKitchens, fastest: Math.max(...kitchenSpeeds), slowest: Math.min(...kitchenSpeeds) }
-      : { speed, allKitchens };
+      ? { speed: totalSpeed, cookingSpeed, cooking, fastest: Math.max(...kitchenSpeeds), slowest: Math.min(...kitchenSpeeds) }
+      : { speed: totalSpeed, cookingSpeed, cooking };
   };
-  // A meal's speed at the tab's settings (the Amethyst Rhinestone what-if)
-  const tabSpeedOf = (mealIndex) => mealSpeedOf(mealIndex).speed * amethystMulti;
+  // The speed at the tab's settings (the Amethyst Rhinestone what-if)
+  const tabSpeed = totalSpeed * amethystMulti;
 
   // Every meal's time to its next level and to each breakpoint, at the tab's speed, food lust and ladle settings
   const calcMeals = (list) => (list ?? []).filter(Boolean).map((meal) => {
     const { amount, level, cookReq } = meal;
-    const speed = tabSpeedOf(meal.index);
     const levelCost = getMealLevelCost(level, achievements, account, equinox);
-    const timeTillNextLevel = (amount >= levelCost ? 0 : calcTimeToNextLevel(levelCost - amount, cookReq, speed)) / overflowDivisor;
+    const timeTillNextLevel = (amount >= levelCost ? 0 : calcTimeToNextLevel(levelCost - amount, cookReq, tabSpeed)) / overflowDivisor;
     const breakpointTimes = [{ bpCost: levelCost, bpLevel: 0, timeToBp: timeTillNextLevel },
       ...BREAKPOINT_LEVELS.map((breakpoint) => ({
         bpCost: (breakpoint - level) * levelCost,
         bpLevel: breakpoint,
-        timeToBp: calcMealTime(breakpoint, meal, speed, achievements, equinox, account) / overflowDivisor
+        timeToBp: calcMealTime(breakpoint, meal, tabSpeed, achievements, equinox, account) / overflowDivisor
       }))];
     return { ...meal, levelCost, timeTillNextLevel, breakpointTimes };
   });
@@ -237,7 +243,7 @@ const Meals = ({
       achievements,
       account,
       equinoxUpgrades: equinox,
-      mealSpeed: tabSpeedOf,
+      mealSpeed: tabSpeed,
       overflowMulti: overflowDivisor
     })
     : [];

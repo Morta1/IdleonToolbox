@@ -12,7 +12,8 @@ export const patchNotes = [
       'Dashboard: alert for when you can afford a Lamp wish, with a toggle for each wish (only Opals is on by default)'
     ],
     'fixes': [
-      'Spelunking: Amber on the Rocks now shows its real Amber drop chance'
+      'Spelunking: Amber on the Rocks now shows its real Amber drop chance',
+      'Meals: sorting by time now compares every meal at all your kitchens, and meals being cooked also show the ladles at their current kitchens'
     ]
   },
   {
