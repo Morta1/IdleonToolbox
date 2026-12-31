@@ -1,5 +1,6 @@
 import { getOreMuncherUpgradeIcons } from '@parsers/world-1/oreMunchers';
 import { LAMP_WISH_ICONS } from '@parsers/world-5/caverns/the-lamp';
+import { REEF_ICONS } from '@parsers/world-7/coralReef';
 
 // Alert data keys that differ from the option controlling them. resolveSettingsTarget reads the
 // key off the alert, so without this the settings link lands on the tracker, not the option.
@@ -1008,6 +1009,18 @@ export const alertMeta = {
     page: { pathname: '/account/world-3/construction', label: 'Construction' },
     options: {
       jeweledCogs: { label: 'Jeweled cog pulls left' }
+    }
+  },
+  'account.World 7.coralReef': {
+    label: 'Coral Reef',
+    icon: 'data/Coral0',
+    page: { pathname: '/account/world-7/coral-reef', query: { t: 'Reef Upgrades' }, label: 'Reef Upgrades' },
+    options: {
+      reefUpgrades: {
+        label: 'Affordable reef upgrades',
+        help: 'Alerts when you can afford a ticked reef upgrade.',
+        itemLabels: REEF_ICONS
+      }
     }
   },
   'account.World 7.minehead': {

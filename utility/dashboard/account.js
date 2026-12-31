@@ -47,6 +47,7 @@ import { getResearchGridBonus } from '@parsers/world-7/research';
 import { isSuperbitUnlocked } from '@parsers/world-5/gaming';
 import { getPetMartGems, getRegistrationNeeds } from '@parsers/world-7/tournament';
 import { MINE_CURRENCY_UPGRADE_INDICES } from '@parsers/world-7/minehead';
+import { REEF_ICONS } from '@parsers/world-7/coralReef';
 import { isHatRackEligible } from '@parsers/world-3/hatRack';
 import { isCapeVineEligible } from '@parsers/world-4/capeVine';
 import { getGoldCostToMaxLevel, getStampsPerDay } from '@parsers/world-1/stamps';
@@ -2306,6 +2307,17 @@ export const getWorld7Alerts = (account, fields, options, characters) => {
     }
     if (Object.keys(construction).length > 0) {
       alerts.construction = construction;
+    }
+  }
+  if (fields?.coralReef?.checked && options?.coralReef?.reefUpgrades?.checked) {
+    // canAfford already excludes maxed reefs and corals not found yet
+    const selected = options.coralReef.reefUpgrades.props?.value;
+    const reefUpgrades = Object.entries(REEF_ICONS)
+      .map(([icon, name], index) => ({ ...account?.coralReef?.reefUpgrades?.[index], icon, name }))
+      .filter(({ icon, canAfford }) => canAfford && selected?.[icon])
+      .map(({ icon, name, level, cost }) => ({ icon, name, level, cost }));
+    if (reefUpgrades.length > 0) {
+      alerts.coralReef = { reefUpgrades };
     }
   }
   if (fields?.minehead?.checked) {

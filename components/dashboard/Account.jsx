@@ -990,6 +990,12 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
                     ? 's'
                     : ''} left (${formatNum(alerts?.['World 7']?.construction?.jeweledCogs?.current)}/${formatNum(alerts?.['World 7']?.construction?.jeweledCogs?.max)})`}
                   iconPath={'data/CogCry0'}/> : null}
+              {alerts?.['World 7']?.coralReef?.reefUpgrades?.map(({ icon, name, level, cost }) => <Alert
+                target={'World 7.coralReef.reefUpgrades'}
+                items={[{ key: icon, label: name }]}
+                key={`reef-upgrade-${icon}`}
+                title={`You can afford ${name} Lv ${formatNum(level + 1)} (${formatGame(Math.ceil(cost), 'Thingies.ReefCost', { whole: true })})`}
+                iconPath={`data/${icon}`}/>)}
               {alerts?.['World 7']?.minehead?.dailyTries ?
                 <Alert target={'World 7.minehead.dailyTries'}
                   title={`You have ${formatNum(alerts?.['World 7']?.minehead?.dailyTries?.left)} minehead attempt${alerts?.['World 7']?.minehead?.dailyTries?.left === 1 ? '' : 's'} left (${formatNum(alerts?.['World 7']?.minehead?.dailyTries?.left)}/${formatNum(alerts?.['World 7']?.minehead?.dailyTries?.max)})`}

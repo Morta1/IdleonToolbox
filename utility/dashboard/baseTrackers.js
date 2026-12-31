@@ -3,6 +3,7 @@ import { getRawRefinerySalts } from '@parsers/misc';
 import { getPrinterExclusions } from '@parsers/world-3/printer';
 import { getClassTalentPicker, getCrystalCountdownSkills } from '@parsers/talents';
 import { MINE_CURRENCY_UPGRADE_INDICES } from '@parsers/world-7/minehead';
+import { REEF_ICONS } from '@parsers/world-7/coralReef';
 import { ORBLET_UPGRADE_KEYS } from '@parsers/class-specific/royalGuardian';
 import { ATOM_KEYS } from '@parsers/world-3/atomCollider';
 import { bellOptions } from '@utility/migrations';
@@ -829,6 +830,18 @@ export const baseTrackers = {
       construction: {
         checked: true,
         options: [{ name: 'jeweledCogs', checked: true }]
+      },
+      coralReef: {
+        checked: true,
+        options: [
+          {
+            name: 'reefUpgrades',
+            type: 'array',
+            category: 'Alert when you can afford these reef upgrades',
+            props: { value: Object.fromEntries(Object.keys(REEF_ICONS).map((icon) => [icon, true])), type: 'img' },
+            checked: true
+          }
+        ]
       },
       minehead: {
         checked: true,

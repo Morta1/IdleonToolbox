@@ -5,6 +5,15 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.41',
+    'gameVer': '2.3.564',
+    'date': '31/12/2026',
+    'features': [
+      'Dashboard: alert for when you can afford a Coral Reef upgrade, with a toggle for each coral'
+    ],
+    'fixes': []
+  },
+  {
     'ver': '4.0.40',
     'gameVer': '2.3.564',
     'date': '30/12/2026',

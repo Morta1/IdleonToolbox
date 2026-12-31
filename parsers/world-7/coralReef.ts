@@ -70,6 +70,13 @@ export const getCoralKidBaseDescription = (index: number): string => generalSpel
 // Reef upgrade image letters: Reef<letter>1.png, by upgrade index
 export const REEF_IMAGE_LETTERS = ['z', 'A', 'B', 'C', 'D', 'E'];
 
+// The names are drawn into the game's panel art, so no data file holds them. The sixth reef isn't in the game yet
+const REEF_NAMES = ['Brain Coral', 'Carnation Coral', 'Anemone Coral', 'Pillar Coral', 'Paragorgia Coral'];
+
+// Icon name -> coral name, for every reef worth an alert
+export const REEF_ICONS: Record<string, string> = Object.fromEntries(REEF_NAMES
+  .map((name, index) => [`Reef${REEF_IMAGE_LETTERS[index]}1`, name]));
+
 export const getCoralReef = (idleonData: any, account: any, charactersData: any) => {
   const rawSpelunking = saveField(idleonData, 'Spelunk') || {};
   const rawTowerInfo = idleonData?.TowerInfo || saveField(idleonData, 'Tower');
@@ -163,6 +170,7 @@ const parseCoralReef = (rawSpelunking: any, account: any, coralReefLevels: any, 
   });
 
   const grindTimeDaily = getGrindTimeDaily(account, coralReefLevels);
+  const ownedCorals = rawSpelunking?.[4]?.[5] ?? 0;
   const reefUpgrades = coralReef.map((reefData: any, index: any) => {
     const level = coralReefLevels?.[index] ?? 0;
     // game: event_Reef rewrites CoralReef[3][1] from "12" to "15" once Menagerie unlock 9 is owned
@@ -189,6 +197,10 @@ const parseCoralReef = (rawSpelunking: any, account: any, coralReefLevels: any, 
       extraData = specialUpgrades?.map((upgrade: any) => ({ ...upgrade, unlocked: level >= upgrade?.unlockOrder }));
     }
 
+    const cost = getReefCost(account, index, level || 0);
+    // game: a reef shows and sells only once its coral is found in the world (Spelunk[12])
+    const found = Number(rawSpelunking?.[12]?.[index]) === 1;
+
     return {
       index,
       level: level || 0,
@@ -196,7 +208,9 @@ const parseCoralReef = (rawSpelunking: any, account: any, coralReefLevels: any, 
       x1: maxLevel,
       description,
       extraData,
-      cost: getReefCost(account, index, level || 0),
+      cost,
+      found,
+      canAfford: found && level < maxLevel && ownedCorals >= cost,
       bonus: index === 0 ? grindTimeDaily : index === 4 ? 0 : 0
     };
   });
@@ -211,7 +225,7 @@ const parseCoralReef = (rawSpelunking: any, account: any, coralReefLevels: any, 
     reefUpgrades,
     grindTimeDaily,
     unlockedCorals,
-    ownedCorals: rawSpelunking?.[4]?.[5] ?? 0,
+    ownedCorals,
     reefDayGains: getReefDayGains(account) // Default to first reef
   };
 }
