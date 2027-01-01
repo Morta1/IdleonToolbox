@@ -2229,8 +2229,9 @@ export const getClassExpMulti = (character: any, account: any, characters: any) 
     * (1 + zenithMarketBonus / 100)
     * santaSnakeMulti);
 
-  // EtcBonuses(84), CardBonusREAL(100)=unused, ArcadeBonus(60), Vial 7classexp
+  // EtcBonuses(84), CardBonusREAL(100), ArcadeBonus(60), Vial 7classexp
   const { value: equipBonus84 } = getStatsFromGear(character, 84, account);
+  const classExpMultiCard = getCardBonusByEffect(character?.cards?.equippedCards, 'Class_EXP_Multi');
   const arcadeBonus60 = getArcadeBonus(account?.arcade?.shop, 'Class_XP_multi')?.bonus ?? 0;
   const vial7classexp = getVialsBonusByStat(account?.alchemy?.vials, '7classexp');
 
@@ -2239,6 +2240,7 @@ export const getClassExpMulti = (character: any, account: any, characters: any) 
   const totalTitanKills = account?.compass?.totalKilledAbominations ?? 0;
 
   expGainLUK5 *= (1 + equipBonus84 / 100)
+    * (1 + classExpMultiCard / 100)
     * (1 + arcadeBonus60 / 100)
     * (1 + vial7classexp / 100)
     * Math.pow(Math.max(1, slayerAbominatorTalent), totalTitanKills);
@@ -2333,6 +2335,7 @@ export const getClassExpMulti = (character: any, account: any, characters: any) 
   const luckExpGain = expGainLUK * (1 + forthTalentBonus / 100) / 1.8;
   const { value: equipBonus78, newBreakdown: equipBonusBreakdown78 } = getStatsFromGear(character, 78, account);
   const { value: equipBonus4, newBreakdown: equipBonusBreakdown4 } = getStatsFromGear(character, 4, account);
+  const obolsBonus4 = getEtcObolsBonus(character, account, 4);
   const postOfficeBonus = getPostOfficeBonus(character?.postOffice, 'Box_of_Unwanted_Stats', 2);
   const foodBonus = getFoodBonus(character, account, 'ClassEXP', true)
   const starSignBonus = getStarSignBonus(character, account, 'Class_EXP_Gain');
@@ -2369,7 +2372,7 @@ export const getClassExpMulti = (character: any, account: any, characters: any) 
     * expGainLUK5
     * (1 + equipBonus78 / 100)
     * (luckExpGain
-      + (equipBonus4 +
+      + (equipBonus4 + obolsBonus4 +
         (postOfficeBonus
           + (foodBonus
             + starSignBonus
@@ -2425,6 +2428,7 @@ export const getClassExpMulti = (character: any, account: any, characters: any) 
       multiplier('Zenith Market', 1 + zenithMarketBonus / 100),
       multiplier(companionLineName(50), santaSnakeMulti, { note: 'Capped at ×1.01' }),
       multiplier('Class EXP Multi Equip', 1 + equipBonus84 / 100),
+      multiplier('Card (Class EXP Multi)', 1 + classExpMultiCard / 100),
       multiplier('Arcade (Class XP Multi)', 1 + arcadeBonus60 / 100),
       multiplier('Vial (Class EXP)', 1 + vial7classexp / 100),
       multiplier('Talent (Slayer Abominator)', Math.pow(Math.max(1, slayerAbominatorTalent), totalTitanKills)),
@@ -2446,6 +2450,7 @@ export const getClassExpMulti = (character: any, account: any, characters: any) 
     additiveGroup(NUMBERED_GROUP, [
       percent('Luck', 100 * luckExpGain, { note: 'Boosted by the Lucky Charms talent' }),
       gearGroup(equipBonusBreakdown4),
+      percent('Obols', obolsBonus4),
       percent('Post Office', postOfficeBonus),
       percent('Food', foodBonus),
       percent('Star Sign', starSignBonus),
@@ -2574,6 +2579,9 @@ export const getDropRate = (character: any, account: any, characters: any) => {
   const bossBattleTalentBonus = getTalentBonus(character?.flatStarTalents, 'BOSS_BATTLE_SPILLOVER');
   const obols = getEtcObolsBonus(character, account, 2);
   const { value: dropRateBonuses, newBreakdown: newDropRateBonusesBreakdown } = getStatsFromGear(character, 2, account);
+  // game: EtcBonuses(102), "% Drop Chance": the wording rolls on keychains and obols use, added to the drop rate ones
+  const obolsDropChance = getEtcObolsBonus(character, account, 102);
+  const { value: dropChanceBonuses, newBreakdown: newDropChanceBonusesBreakdown } = getStatsFromGear(character, 102, account);
   const bubbleBonus = getBubbleBonus(account, 'DROPPIN_LOADS', false);
   const cardBonus = getCardBonusByEffect(character?.cards?.equippedCards, 'Total_Drop_Rate');
   const cardMulti = getCardBonusByEffect(character?.cards?.equippedCards, 'Drop_Rate_Multi');
@@ -2648,7 +2656,7 @@ export const getDropRate = (character: any, account: any, characters: any) => {
   const additive =
     robbingHoodTalentBonus +
     postOfficeBonus +
-    (dropRateBonuses + obols) +
+    (dropRateBonuses + obols + dropChanceBonuses + obolsDropChance) +
     bubbleBonus +
     cardBonus +
     lootyCurseTalentBonus +
@@ -2785,7 +2793,8 @@ export const getDropRate = (character: any, account: any, characters: any) => {
             + bossBattleTalentBonus * (account?.accountOptions?.[OPT.weeklyBossBestSkulls] ?? 0)),
           percent('Post Office', postOfficeBonus),
           gearGroup(newDropRateBonusesBreakdown),
-          percent('Obols', obols),
+          gearGroup(newDropChanceBonusesBreakdown),
+          percent('Obols', obols + obolsDropChance),
           percent(bubbleLineName('DROPPIN_LOADS'), bubbleBonus),
           percent('Cards', cardBonus + cardSetBonus + passiveCardBonus),
           percent('Shrine', shrineBonus),
@@ -3393,8 +3402,9 @@ export const getPlayerSpeedInfo = (character: any, characters: any, account: any
   // const speedFromStatue = 1 + (speedBonusFromPotions + (statuePower) / 2.2);
   const speedStarSign = getStarSignBonus(character, account, 'Movement_Speed');
   const { value: equipmentSpeedEffectBonus } = getStatsFromGear(character, 1, account);
+  const obolsBonus = getEtcObolsBonus(character, account, 1);
   const cardBonus = getCardBonusByEffect(character?.cards?.equippedCards, 'Move_Spd');
-  finalSpeed = (baseMath + (statuePower + ((speedStarSign) + (equipmentSpeedEffectBonus + (cardBonus + featherFlight))))) / 100; // 1.708730398284699
+  finalSpeed = (baseMath + (statuePower + ((speedStarSign) + (equipmentSpeedEffectBonus + obolsBonus + (cardBonus + featherFlight))))) / 100; // 1.708730398284699
   finalSpeed = 1 + (finalSpeed + (agiMulti) / 2.2); // 2.829035843985983
   const tipToeQuickness = getTalentBonus(character?.flatStarTalents, 'TIPTOE_QUICKNESS');
   const lines = [
@@ -3408,6 +3418,7 @@ export const getPlayerSpeedInfo = (character: any, characters: any, account: any
     percent(sourceName('Statue', account?.statues?.[1]?.name), statuePower),
     percent('Star Sign', speedStarSign),
     percent('Equipment', equipmentSpeedEffectBonus),
+    percent('Obols', obolsBonus),
     percent('Cards', cardBonus)
   ];
   // Before the game rounds down and caps it, in percent
@@ -3890,7 +3901,7 @@ const getNonConsumeChance = (character: any, account: any) => {
   const jewelMath = Math.max(1, nonConsumeJewelBonus);
   const freeMealBonus = getTalentBonus(flatTalents, 'FREE_MEAL');
   const carePackFromMumBonus = getPostOfficeBonus(postOffice, 'Carepack_From_Mum', 0);
-  const crabCakeBonus = getEquippedCardBonus(cards?.equippedCards, 'B3' as any);
+  const crabCakeBonus = getEquippedCardBonus(cards, 'B3' as any);
   const starSingBonus = getStarSignByEffect(starSigns, account, 'chance_to_not');
   const value = Math.min(bubbleMath, jewelMath * (freeMealBonus + (carePackFromMumBonus + (crabCakeBonus + starSingBonus + biteButNotChewBubbleBonus))));
   const jewelName = sourceName('Jewel', 'Pyrite_Navette');

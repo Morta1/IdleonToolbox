@@ -113,6 +113,10 @@ export const getMaxDamage = (character: Character, characters: Character[], acco
       statBubbleBonus = getBubbleBonus(account, 'QUICKDRAW_QUIVER', false, mainStat === 'agility');
     } else if (mainStat === 'wisdom') {
       statBubbleBonus = getBubbleBonus(account, 'SMARTER_SPELLS', false, mainStat === 'wisdom');
+    } else if (mainStat === 'luck') {
+      // game: AlchBubbles W6 + A6 + M6. The Beginner classes get all three, without a class boost
+      statBubbleBonus = getBubbleBonus(account, 'FARQUAD_FORCE') + getBubbleBonus(account, 'QUICKDRAW_QUIVER')
+        + getBubbleBonus(account, 'SMARTER_SPELLS');
     }
     const damageFromStat = ((character?.stats as any)?.[mainStat] || 0) * (1 + (strTalentBonus
       + (intTalentBonus

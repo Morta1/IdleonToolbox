@@ -27,7 +27,7 @@ const statGroups = (stats, rawName, type) => {
   if (stats.lvReqToEquip) add(requirements, 'Level', stats.lvReqToEquip);
 
   // The power a weapon grants depends on what it is: mining, fishing, choppin and so on.
-  if (stats.Weapon_Power) add(values, getPowerType(stats.UQ1txt || rawName, type), stats.Weapon_Power);
+  if (stats.Weapon_Power) add(values, getPowerType(rawName || stats.UQ1txt || '', type), stats.Weapon_Power);
   if (stats.Speed) add(values, 'Speed', stats.Speed);
   if (stats.Reach) add(values, 'Reach', stats.Reach);
   for (const stat of ['STR', 'AGI', 'WIS', 'LUK']) {

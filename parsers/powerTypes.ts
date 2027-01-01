@@ -28,12 +28,9 @@ export const getPowerType = (type: string, itemType?: string): string => {
   if (itemType && POWER_BY_ITEM_TYPE[itemType]) return POWER_BY_ITEM_TYPE[itemType];
   let fixedType = type.toLowerCase();
   if (!fixedType) return 'Weapon Power';
-  if (fixedType.includes('obolbronzeworship')) {
-    return 'Worship Power';
-  }
-  if (fixedType.includes('obolbronzetrapping')) {
-    return 'Trapping Power';
-  }
+  // Obols of every tier. Other items can name a trapping or worship bonus without holding that power
+  if (/^obol.*worship/.test(fixedType)) return 'Worship Power';
+  if (/^obol.*trapping/.test(fixedType)) return 'Trapping Power';
   if (fixedType.includes('mining')) {
     return 'Mining Power';
   } else if (fixedType.includes('fishin')) {

@@ -158,7 +158,7 @@ const ItemDisplay = ({
             : null}
         {(allowNegativeValues || Speed >= 0) && Speed ? <ItemLine title={'Speed'} value={Speed}/> : null}
         {(allowNegativeValues || Weapon_Power >= 0) && Weapon_Power ? <ItemLine
-          title={getPowerType(UQ1txt || rawName, Type)} value={Weapon_Power}/> : null}
+          title={getPowerType(rawName || UQ1txt || '', Type)} value={Weapon_Power}/> : null}
         {(allowNegativeValues || STR >= 0) && STR ? <ItemLine titleStyle={{ color: 'identity.stats.STR' }} title={'STR'}
                                                                    value={STR}/> : null}
         {(allowNegativeValues || AGI >= 0) && AGI ? <ItemLine titleStyle={{ color: 'identity.stats.AGI' }} title={'AGI'}

@@ -14,7 +14,12 @@ export const patchNotes = [
       'The Well: added a breakdown for Bucket Fill Rate, with the share of each source'
     ],
     'fixes': [
-      'Royal Guardian: resource emptying times on the Resources tab, dashboard alerts and timer now count the time banked since you last opened the kingdom map, and alerts no longer list extra resources as your save gets older'
+      'Royal Guardian: resource emptying times on the Resources tab, dashboard alerts and timer now count the time banked since you last opened the kingdom map, and alerts no longer list extra resources as your save gets older',
+      'Obols: their class EXP, movement speed and gathering skill power now count in your totals, and trapping and worship obols show the right power',
+      'Drop rate: now counts the Drop Chance rolls on gear and obols',
+      'Class EXP: now counts the Class EXP Multi card',
+      'Damage: luck-based classes now get their stat bubbles',
+      'Skill efficiency and food: the Chaotic Troll and Crabcake cards now count, and Well Dressed no longer boosts base stats'
     ]
   },
   {

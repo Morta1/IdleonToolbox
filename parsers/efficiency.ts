@@ -39,7 +39,8 @@ import { TOOLS } from '@utility/consts';
 import { getStatueBonus } from '@parsers/world-1/statues';
 import { getStampLineName, getStampNode, getStampsBonusByEffect, getStampsBonusByStat } from '@parsers/world-1/stamps';
 import { getShinyBonus } from '@parsers/world-4/breeding';
-import { getEtcObolsBonus } from '@parsers/world-7/menagerie';
+import { getEtcObolsBonus, getMenagerieObolMulti } from '@parsers/world-7/menagerie';
+import { getObolsBonus } from '@parsers/obols';
 import { isArtifactAcquired } from '@parsers/world-5/sailing';
 import { getAtomBonus } from '@parsers/world-3/atomCollider';
 import { cleanUnderscore, lavaLog, notateNumber, titleCaseName } from '@utility/helpers';
@@ -165,7 +166,7 @@ export const getAllEffBreakdown = (character: any, characters: any, account: any
   const option422 = Number(account?.accountOptions?.[OPT.hoopsSkillEfficiencyBonus]) || 0;
   const masteryBonus = getSkillMasteryBonusByIndex(account?.totalSkillsLevels, account?.rift, 2)
   const schematicBonus = getSchematicBonus({ holesObject: account?.hole?.holesObject, t: 49, i: 15 });
-  const chaoticTrollBonus = getEquippedCardBonus(character?.cards, 'Boss4B' as any);
+  const chaoticTrollBonus = getEquippedCardBonus(character?.cards, 'Z11' as any);
   const companionBonus = isCompanionBonusActive(account, 5) ? account?.companions?.list?.at(5)?.bonus : 0;
   const winnerBonus = getWinnerBonus(account, '<x Skill Effncy.');
 
@@ -233,8 +234,19 @@ interface SkillPowerOptions {
   extraLines?: BreakdownLine[];
 }
 
+// The stat name the game files a tool's power under, which is also how it files the obols that grant it
+const TOOL_POWER_STATS: Record<number, string> = {
+  [TOOLS.PICKAXE]: 'Mining_Power',
+  [TOOLS.HATCHET]: 'Choppin_Power',
+  [TOOLS.ROD]: 'Fishing_Power',
+  [TOOLS.NET]: 'Catching_Power',
+  [TOOLS.TRAP]: 'Trapping_Power',
+  [TOOLS.SKULL]: 'Worship_Power'
+};
+
 // game: the start of every gathering skill's SkillStats: the tool's Weapon_Power scaled by its bubble, a flat
-// amount, then TotalStats("<Skill>_Power"), which adds the tool again, a statue and the slab and endgame bubbles.
+// amount, then TotalStats("<Skill>_Power"), which adds the tool again, the obols, a statue and the slab and
+// endgame bubbles.
 const getSkillPowerLines = (character: any, account: any, options: SkillPowerOptions): BreakdownLine[] => {
   const effFromTool = character?.tools?.[options.tool]?.Weapon_Power || 0;
   const slabItems = Math.floor((account?.looty?.rawLootedItems ?? 0) / 100);
@@ -243,6 +255,7 @@ const getSkillPowerLines = (character: any, account: any, options: SkillPowerOpt
     flat(options.toolLabel, effFromTool * options.toolMultiplier),
     flat('Base', options.flatBase),
     flat('Tool', effFromTool),
+    flat('Obols', getObolsBonus(character?.obols, TOOL_POWER_STATS[options.tool]) * getMenagerieObolMulti(account)),
     flat('Statue', getStatueBonus(account, options.statueIndex, character?.flatTalents)),
     flat(bubbleLabel(options.slabBubble), getBubbleBonus(account, options.slabBubble, false, options.classBubbleMultiplier) * slabItems),
     flat(bubbleLabel(options.endgameBubble), getBubbleBonus(account, options.endgameBubble, false, options.classBubbleMultiplier) * endgameLevels),

@@ -8,7 +8,9 @@ import { getPowerType } from './powerTypes';
 // from './powerTypes': obols.ts reaches items.ts and from there the parser graph.
 export { getPowerType };
 
-const obolStats: string[] = ['STR', 'AGI', 'WIS', 'LUK', 'Weapon_Power', 'Defence', 'UQ1txt', 'UQ2txt'];
+// Mining, choppin, fishing and catching obols hold their own power stat; trapping and worship ones hold Weapon_Power
+const obolStats: string[] = ['STR', 'AGI', 'WIS', 'LUK', 'Weapon_Power', 'Mining_Power', 'Choppin_Power', 'Fishing_Power',
+  'Catching_Power', 'Defence', 'UQ1txt', 'UQ2txt'];
 
 
 export const getObols = (idleonData: IdleonData, account: boolean = true): Record<string, any> => {
@@ -63,7 +65,7 @@ const getStatsFromObols = (obols: any[], account: boolean): Record<string, any> 
       if (uqSlot && statValue === 0) return;
       let realStatName = uqSlot ? statValue : statName;
       if (statName === 'Weapon_Power' && statValue > 0) {
-        realStatName = getPowerType(obol?.UQ1txt || obol?.rawName).replace(/ /, '_');
+        realStatName = getPowerType(obol?.rawName ?? '').replace(/ /, '_');
       }
       const value = Number(uqSlot ? obol?.[`UQ${uqSlot}val`] : statValue) || 0;
       // The game sums an obol's stat only when it is positive, so a reroll that took a stat below

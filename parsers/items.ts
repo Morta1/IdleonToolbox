@@ -102,7 +102,8 @@ export const getStatsFromGear = (character: any, bonusIndex: any, account: any, 
     // The Silkrode chips double the slot's UQ/etc bonus only - TotalStats applies them inside the
     // UQ branch, never to an item's base stats.
     const chipMultiplier = isEtcBonus && ((index === 3 && silkroadProcessor) || (index === 10 && silkroadMotherboard) || (index === 9 && silkroadSoftware)) ? 2 : 1;
-    const researchMultiplier = index === 15 ? wellDressedMulti : 1;
+    // Well Dressed scales the misc bonuses only, like the chips above
+    const researchMultiplier = isEtcBonus && index === 15 ? wellDressedMulti : 1;
     return total + (statValue * chipMultiplier * researchMultiplier);
   }, 0) || 0;
 
