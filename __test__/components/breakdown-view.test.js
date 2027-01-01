@@ -295,6 +295,9 @@ describe('share and gain', () => {
     ['the lines of a base its multipliers multiply as their share of that base', 'product',
       [sumGroup('Size', [flat('Base', 2), flat('Talent', 6)]), multiplier('Bundle', 3)],
       { Bundle: 100, Base: 25, Talent: 75 }],
+    ['a product beside other amounts, its base at what it makes unmultiplied', 'sum',
+      [productGroup('Boosted', [sumGroup('Size', [flat('Base', 10), flat('Talent', 30)]), multiplier('Fish', 2)], { unit: 'flat' }), flat('Merit', 20)],
+      { Boosted: 80, Size: 40, Base: 10, Talent: 30, Fish: 40, Merit: 20 }],
     ['nothing on a min root, where one value is picked', 'min', [flat('Uncapped', 3), flat('Cap', 50)], {}]
   ])('shares %s', (_name, combine, nodes, expected) => {
     expect(byName(computeShares(nodes, combine))).toEqual(expected);

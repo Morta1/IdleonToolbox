@@ -23,39 +23,52 @@ const additivePoints = (node: BreakdownNode) => getBreakdownNodeUnit(node) === '
 /**
  * Each node's share of the total, in percent. A product splits its share by ln(factor), so the shares of
  * stacked multipliers add up to their group's share, and a divide splits it the same way over what it
- * divides by; additive groups and sums split it by value. What a product multiplies or a divide divides
- * gets no share, unless every factor is ×1 and a single amount group is left to carry it. Lists get no
+ * divides by; additive groups and sums split it by value. What the total's own product multiplies or a divide
+ * divides gets no share, unless every factor is ×1 and a single amount group is left to carry it. A product that
+ * is one amount among others (Boosted stamina beside a merit) gives its base the part it makes unmultiplied, and
+ * its multipliers only what they add to it. Lists get no
  * share; a min passes its share to the child it picked. A min root gets none: it picks one value, so a share of 100%
  * says nothing.
  */
 export const computeShares = (tree: BreakdownNode[], rootCombine: BreakdownCombine) => {
   const shares = new Map<BreakdownNode, number>();
-  const split = (children: BreakdownNode[], weights: number[], budget: number) => {
+  const split = (children: BreakdownNode[], weights: number[], budget: number, isAmount = true) => {
     // Over a net total a penalty pushes every bonus past 100% (Damage's softcap) or flips every sign once it
     // outweighs them, so any penalty splits by size: bonuses stay positive, penalties negative, none past 100%
     const scale = weights.some((weight) => weight < 0)
       ? weights.reduce((sum, weight) => sum + Math.abs(weight), 0)
       : weights.reduce((sum, weight) => sum + weight, 0);
     if (!Number.isFinite(scale) || scale < 1e-12) return false;
-    children.forEach((child, index) => assign(child, budget * weights[index] / scale));
+    children.forEach((child, index) => assign(child, budget * weights[index] / scale, isAmount));
     return true;
   };
-  // Over the multipliers, or handed to the one amount group when no multiplier takes any of it
-  const splitByFactor = (nodes: BreakdownNode[], budget: number) => {
+  const splitWithBase = (nodes: BreakdownNode[], budget: number) => {
+    const bases = nodes.filter((child) => getBreakdownNodeUnit(child) !== 'multiplier');
     const factors = nodes.filter(isFactor);
-    if (split(factors, factors.map((child) => Math.log(evaluateBreakdownNode(child))), budget)) return;
-    const amounts = nodes.filter((child) => isBreakdownGroup(child) && !factors.includes(child));
-    if (amounts.length === 1) assign(amounts[0], budget);
+    if (bases.length !== 1 || factors.length !== nodes.length - 1) return false;
+    const logs = factors.map((child) => Math.log(evaluateBreakdownNode(child)));
+    const logTotal = logs.reduce((sum, log) => sum + log, 0);
+    // What the multipliers add, over the base: near ×1 in all, each one adds about its own ln
+    const perLog = Math.abs(logTotal) < 1e-12 ? 1 : Math.expm1(logTotal) / logTotal;
+    return split([bases[0], ...factors], [1, ...logs.map((log) => log * perLog)], budget);
   };
-  const assign = (node: BreakdownNode, budget: number) => {
+  // Over the multipliers, or handed to the one amount group when no multiplier takes any of it
+  const splitByFactor = (nodes: BreakdownNode[], budget: number, isAmount: boolean) => {
+    const factors = nodes.filter(isFactor);
+    if (split(factors, factors.map((child) => Math.log(evaluateBreakdownNode(child))), budget, false)) return;
+    const amounts = nodes.filter((child) => isBreakdownGroup(child) && !factors.includes(child));
+    if (amounts.length === 1) assign(amounts[0], budget, isAmount);
+  };
+  // isAmount: the budget is a part of an amount, not of what a multiplier does to it
+  const assign = (node: BreakdownNode, budget: number, isAmount: boolean) => {
     if (!Number.isFinite(budget)) return;
     shares.set(node, budget);
     if (!isBreakdownGroup(node)) return;
     const children = operandsOf(node);
     if (node.combine === 'product') {
-      splitByFactor(children, budget);
+      if (!isAmount || !splitWithBase(children, budget)) splitByFactor(children, budget, true);
     } else if (node.combine === 'divide') {
-      splitByFactor(children.slice(1), budget);
+      splitByFactor(children.slice(1), budget, false);
     } else if (node.combine === 'additive') {
       split(children, children.map(additivePoints), budget);
     } else if (node.combine === 'sum') {
@@ -63,16 +76,16 @@ export const computeShares = (tree: BreakdownNode[], rootCombine: BreakdownCombi
     } else if (node.combine === 'min' && children.length) {
       const value = evaluateBreakdownNode(node);
       const picked = children.find((child) => evaluateBreakdownNode(child) === value);
-      if (picked) assign(picked, budget);
+      if (picked) assign(picked, budget, isAmount);
     }
   };
   const root = rootOf(tree, rootCombine);
   if (rootCombine === 'list' || rootCombine === 'min') return shares;
-  assign(root, 100);
+  assign(root, 100, false);
   shares.delete(root);
   // The base a top level of multipliers multiplies has no share of the total, so its lines split the base
   findBaseGroups(tree, rootCombine).forEach((base) => {
-    assign(base, 100);
+    assign(base, 100, true);
     shares.delete(base);
   });
   return shares;
