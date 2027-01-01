@@ -370,7 +370,7 @@ const getDamagePercent = (character: Character, characters: Character[], account
 
   const atomBonus = getAtomBonus(account, 'Neon_-_Damage_N\'_Cheapener') ?? 0;
   const shinyBonus = getShinyBonus(account?.breeding?.pets, 'Total_Damage');
-  const superbitBonus = isSuperbitUnlocked(account, 'MSA_Skill_EXP')?.bonus ?? 0;
+  const superbitBonus = isSuperbitUnlocked(account, 'MSA_Totalizer')?.bonus ?? 0;
   const shimmerBonus = Number(account?.accountOptions?.[OPT.shimmerTotalDmgLevel]) * (account?.islands?.allShimmerBonus || 0) || 0;
   const cropScBonus = account?.farming?.cropDepot?.damage?.value || 0;
   const vaultUpg41 = (getUpgradeVaultBonus(account?.upgradeVault?.upgrades, 41) || 0) * lavaLog(Number(account?.accountOptions?.[OPT.vaultBugsCaught]) || 0);
@@ -608,7 +608,7 @@ const getDamagePercent = (character: Character, characters: Character[], account
         percent('Crystal Steak', artifactBonus),
         percent('Atom', atomBonus),
         percent('Shiny', shinyBonus),
-        percent('Superbit', superbitBonus),
+        percent('MSA Totalizer', superbitBonus),
         percent('Shimmer', shimmerBonus),
         percent('Crop Depot', cropScBonus),
         percent('Vault (Bug Power)', vaultUpg41)

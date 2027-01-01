@@ -772,7 +772,7 @@ const getNinjaJadeCoinsBreakdown = (account: any, characters: any[], playerIndex
     multiplier('Crop Scientist', 1 + num(account?.farming?.cropDepot?.jadeCoin?.value) / 100),
     multiplier('Summoning winner bonus', 1 + num(getWinnerBonus(account, '<x Jade Gain')) / 100),
     additiveGroup(NUMBERED_GROUP, [
-      percent('MSA', num(account?.msaTotalizer?.jadeCoin?.value)),
+      percent('MSA Totalizer', num(account?.msaTotalizer?.jadeCoin?.value)),
       percent(sourceName('Sigil', 'COOL_COIN'), num(getSigilBonus(account?.alchemy?.p2w?.sigils, 'COOL_COIN'))),
       percent('Arcade', num(getArcadeBonus(account?.arcade?.shop, 35)?.bonus)),
       percent('Upgrade Vault', num(getUpgradeVaultBonus(account?.upgradeVault?.upgrades, 81)))

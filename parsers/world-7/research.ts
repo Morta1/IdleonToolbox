@@ -775,7 +775,7 @@ function getResearchEXPmulti(account: any, research: any, characters: any) {
       percent('All Night Studying', grid110),
       percent('See \'Em All', grid112_2),
       percent('Zenith', zenith),
-      percent('MSA', msaBonus),
+      percent('MSA Totalizer', msaBonus),
       percent('Slab', slab),
       percent('Tome', tomeLoreEpi),
       percent('Card', cardBonus),

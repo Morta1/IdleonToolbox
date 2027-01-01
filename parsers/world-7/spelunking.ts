@@ -875,7 +875,7 @@ const getPower = (account: any, _unused1?: any) => {
           additiveGroup(NUMBERED_GROUP, [
             percent('Crop Depot', cropDepot),
             percent('Slab', slabBonus),
-            percent('Gaming', gamingBonus),
+            percent('MSA Totalizer', gamingBonus),
             percent('Meal', mealBonus)
           ]),
           multiplier('Depthing the POW', 1 + shopUpg2 / 100),

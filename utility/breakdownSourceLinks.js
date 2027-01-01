@@ -87,6 +87,7 @@ const SOURCES = {
   'death note': page(`${W3}/death-note`),
   'celestial skull': page(`${W3}/death-note`),
   worship: page(`${W3}/worship`),
+  'msa totalizer': page(`${W3}/worship`),
   totem: page(`${W3}/worship`, 'Totems'),
   prayer: page(`${W3}/prayers`),
   trap: page(`${W3}/traps`),

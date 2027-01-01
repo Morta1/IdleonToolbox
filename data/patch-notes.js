@@ -19,7 +19,9 @@ export const patchNotes = [
       'Drop rate: now counts the Drop Chance rolls on gear and obols',
       'Class EXP: now counts the Class EXP Multi card',
       'Damage: luck-based classes now get their stat bubbles',
-      'Skill efficiency and food: the Chaotic Troll and Crabcake cards now count, and Well Dressed no longer boosts base stats'
+      'Skill efficiency and food: the Chaotic Troll and Crabcake cards now count, and Well Dressed no longer boosts base stats',
+      'Breakdowns now name the MSA Totalizer as the source of its bonuses, with a link to Worship',
+      'Damage now counts the MSA Totalizer bonus without needing the MSA Skill EXP superbit'
     ]
   },
   {
