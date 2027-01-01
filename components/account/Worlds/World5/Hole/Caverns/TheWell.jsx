@@ -29,6 +29,7 @@ const fillLines = (sediment, rates) => flatLines(fillTimes(sediment, rates).map(
   name: `${count + 1} ${count ? 'buckets' : 'bucket'}`, value: Number.isFinite(seconds) ? seconds : 0,
   formatted: Number.isFinite(seconds) ? formatDuration(seconds) : '-'
 })));
+const rateText = (rate) => `${formatGame(rate ?? 0, 'Holes.BucketFillRate')}/hr`;
 const sedimentText = (value) => formatGame(Math.max(0, value ?? 0), 'Holes.SedimentMax', { whole: true });
 // A sediment by its place in the parser's list: the rock layer first, then the sediments by their sprite
 const sedimentName = (index) => (index === 0 ? 'Rocks' : `Sediment ${index}`);
@@ -38,6 +39,9 @@ const TheWell = ({ hole }) => {
   const rates = theWell?.bucketRates ?? [];
   const golden = theWell?.goldenBucketsOwned ?? 0;
   const buckets = theWell?.buckets ?? [];
+  // An ordinary bucket's rate, and a golden one's in its own tab
+  const fillRates = [theWell?.fillRateBreakdown, theWell?.goldenFillRateBreakdown].filter(Boolean)
+    .map((breakdown) => ({ ...breakdown, totalValue: rateText(breakdown.totalValue) }));
 
   // Decision 5 (b): a bucket keeps the game's picture, its fill over the bucket. A tile with its fill rate, as the old page
   // had them in a row; its name and sediment in its note. A card each took two rows of five for a line of numbers.
@@ -45,7 +49,7 @@ const TheWell = ({ hole }) => {
     const fill = sediment === theWell?.rockLayerIndex ? 0 : sediment + 1;
     const isGolden = index < golden;
     const name = `${isGolden ? 'Golden bucket' : 'Bucket'} ${index + 1}`;
-    const rate = `${formatGame(rates[index] ?? 0, 'Holes.BucketFillRate')}/hr`;
+    const rate = rateText(rates[index]);
     return <IconTile key={`bucket-${index}`} height={BUCKET_TILE_HEIGHT} alt={name} value={rate}
                      icon={<GameIcon src={`data/HoleWellFill${fill}.png`} frame={bucketIcon(isGolden)} size={56} alt={name}/>}
                      details={<Stack gap={0.5}>
@@ -95,6 +99,7 @@ const TheWell = ({ hole }) => {
         <ItemCard.Cost icon={'data/HoleWellFill1.png'} iconAlt={sedimentName(1)} need={theWell?.opalCost ?? 0}
                        have={theWell?.opalCostOwned ?? 0} game={'Holes.WellOpal_cost'}/>
       </StatTile>
+      {fillRates.length ? <StatTile label={'Bucket fill rate'} value={fillRates[0].totalValue} breakdown={fillRates}/> : null}
       {opalsFoundTile(hole, 0)}
       <StatTile label={'Total bar expansions'} value={getHoleLeaderboardTotals(hole).barExpansions} kind={'amount'}/>
     </Stack>

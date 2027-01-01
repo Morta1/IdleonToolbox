@@ -1,12 +1,15 @@
-import { fillArrayToLength, lavaLog } from '@utility/helpers';
-import { holesInfo } from '@website-data';
+import { cleanUnderscore, fillArrayToLength, lavaLog, titleCaseName } from '@utility/helpers';
+import { holesBuildings, holesInfo } from '@website-data';
+import {
+  type BreakdownNode, createBreakdown, evaluateBreakdown, flat, multiplier, productGroup, sourceName, sumGroup
+} from '@parsers/breakdown';
 import { getMonumentBonus } from '@parsers/world-5/caverns/bravery';
 import { getLampBonus } from '@parsers/world-5/caverns/the-lamp';
 import { getMeasurementBonus, getStudyBonus } from '@parsers/world-5/hole';
 import { getBellBonus } from '@parsers/world-5/caverns/the-bell';
 import { getGambitBonus } from '@parsers/world-5/caverns/gambit';
 import { getJarBonus } from '@parsers/world-5/caverns/the-jars';
-import { getStampsBonusByEffect } from '@parsers/world-1/stamps';
+import { getStampLineName, getStampsBonusByEffect } from '@parsers/world-1/stamps';
 import { getFountainBonusTotal } from '@parsers/world-5/caverns/the-fountain';
 import { getCglunkoBonus } from '@parsers/world-5/caverns/crystal-glunko-cove';
 
@@ -22,7 +25,16 @@ export const getTheWell = (holesObject: any, accountData: any) => {
   const goldenBucketsOwned = Math.round(Math.max(0, Math.min(1, goldenBonus))
     + Math.min(getSchematicBonus({ holesObject, t: 104, i: 1 }), 1));
   const goldenBucketMulti = goldenBucketsOwned > 0 ? Math.max(1, 1 + goldenBonus / 100) : 1;
-  const baseFillRate = getBucketFillRate(holesObject, accountData);
+  const fillRateTree = getBucketFillRateTree(holesObject, accountData);
+  const fillRateBreakdown = createBreakdown('Bucket fill rate', 0, fillRateTree, { combine: 'sum', label: 'Bucket' });
+  const baseFillRate = evaluateBreakdown(fillRateBreakdown);
+  fillRateBreakdown.totalValue = baseFillRate;
+  const goldenFillRateBreakdown = goldenBucketsOwned > 0
+    ? createBreakdown('Golden bucket fill rate', goldenBucketMulti * baseFillRate, [
+      sumGroup('Bucket fill rate', fillRateTree),
+      multiplier('Fountain (Golden Bucket Boost)', goldenBucketMulti)
+    ], 'Golden bucket')
+    : null;
   const bucketRates = Array.from({ length: numberOfBuckets }, (_, i) =>
     (i < goldenBucketsOwned ? goldenBucketMulti : 1) * baseFillRate
   );
@@ -55,6 +67,8 @@ export const getTheWell = (holesObject: any, accountData: any) => {
     // approximates correctly. New consumers should prefer bucketRates / totalFillRate.
     fillRate: numberOfBuckets > 0 ? totalFillRate / numberOfBuckets : baseFillRate,
     bucketRates,
+    fillRateBreakdown,
+    goldenFillRateBreakdown,
     totalFillRate,
     goldenBucketsOwned,
     goldenBucketMulti,
@@ -158,22 +172,33 @@ export const getSchematicBonus = ({ holesObject, t, i }: any): any => {
                         : i;
 };
 
-const getBucketFillRate = (holesObject: any, accountData: any) => {
+const schematicName = (t: number) => sourceName('Schematic', holesBuildings?.[t]?.name);
+
+// game: "BucketFillRate", for an ordinary bucket
+const getBucketFillRateTree = (holesObject: any, accountData: any): BreakdownNode[] => {
+  const schematic = (t: number, i: number) => getSchematicBonus({ holesObject, t, i });
   const stampBonus = getStampsBonusByEffect(accountData, 'more_Resources_from_all_Caverns') || 0;
-  return getSchematicBonus({ holesObject, t: 58, i: 0 })
-    + getSchematicBonus({ holesObject, t: 59, i: 0 })
-    + (10 + (getSchematicBonus({ holesObject, t: 1, i: 5 })
-      + getSchematicBonus({ holesObject, t: 26, i: 5 })))
-    * (1 + getSchematicBonus({ holesObject, t: 14, i: 0 }) / 100)
-    * (1 + (accountData?.gemShopPurchases?.[2] ?? 0) / 2)
-    * (1 + getMonumentBonus({ holesObject, t: 0, i: 1 }) / 100)
-    * (1 + getLampBonus({ holesObject, t: 99, i: 0, account: accountData }) / 100)
-    * (1 + getGambitBonus(accountData, 3) / 100)
-    * Math.max(1, getSchematicBonus({ holesObject, t: 15, i: 1 })
-      * Math.pow(1.1, holesObject?.extraCalculations[1]))
-    * (1 + getMeasurementBonus({ holesObject, accountData, t: 5 }) / 100)
-    * (1 + getBellBonus({ holesObject, t: 0 }) / 100)
-    * (1 + getJarBonus({ holesObject, i: 8, account: accountData }) / 100)
-    * (1 + stampBonus / 100)
-    * (1 + getCglunkoBonus(accountData, 14) / 100);
+  const violentViolets = titleCaseName(cleanUnderscore(holesInfo?.[67]?.[8]?.split('|')?.[0] ?? 'Collectible'));
+  return [
+    flat(schematicName(58), schematic(58, 0)),
+    flat(schematicName(59), schematic(59, 0)),
+    productGroup('Fill rate', [
+      sumGroup('Base fill rate', [
+        flat('Base', 10),
+        flat(schematicName(1), schematic(1, 5)),
+        flat(schematicName(26), schematic(26, 5))
+      ]),
+      multiplier(schematicName(14), 1 + schematic(14, 0) / 100),
+      multiplier('Gem shop', 1 + (accountData?.gemShopPurchases?.[2] ?? 0) / 2),
+      multiplier('Monument', 1 + getMonumentBonus({ holesObject, t: 0, i: 1 }) / 100),
+      multiplier('Lamp', 1 + getLampBonus({ holesObject, t: 99, i: 0, account: accountData }) / 100),
+      multiplier('Gambit', 1 + getGambitBonus(accountData, 3) / 100),
+      multiplier(schematicName(15), Math.max(1, schematic(15, 1) * Math.pow(1.1, holesObject?.extraCalculations[1]))),
+      multiplier('Measurement', 1 + getMeasurementBonus({ holesObject, accountData, t: 5 }) / 100),
+      multiplier('Bell', 1 + getBellBonus({ holesObject, t: 0 }) / 100),
+      multiplier(`${violentViolets} (Jar)`, 1 + getJarBonus({ holesObject, i: 8, account: accountData }) / 100),
+      multiplier(getStampLineName(accountData, { effect: 'more_Resources_from_all_Caverns' }), 1 + stampBonus / 100),
+      multiplier('Crystal Glunko Cove', 1 + getCglunkoBonus(accountData, 14) / 100)
+    ], { unit: 'flat' })
+  ];
 }
