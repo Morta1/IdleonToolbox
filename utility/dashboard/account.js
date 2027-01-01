@@ -12,7 +12,7 @@ import {
   RIBBON_MAX_RANK,
   RIBBON_SHELF_SLOTS
 } from '@parsers/world-4/cooking';
-import { cleanUnderscore, getNextCompanionClaim, hoursUntilDailyReset, notateNumber, notateProgress, totalHoursBetweenDates } from '../helpers';
+import { cleanUnderscore, getNextCompanionClaim, hoursFromSaveToDailyReset, hoursUntilDailyReset, notateNumber, notateProgress, totalHoursBetweenDates } from '../helpers';
 import { isRiftBonusUnlocked } from '@parsers/world-4/rift';
 import { isGiftUnclaimed } from '@parsers/dailyGifts';
 import { LAYER_BREAKS_PER_DAY } from '@parsers/world-5/caverns/motherlode';
@@ -59,6 +59,7 @@ import {
   getArmoryUpgradeBonus,
   getIdleGuards,
   getMissingWorkers,
+  getNodeRemaining,
   getRetrainedNodeDrain,
   getSpareWorkers,
   orbletUpgradeKey,
@@ -1868,7 +1869,7 @@ export const getWorld7Alerts = (account, fields, options, characters) => {
     // node the outposts wired to it will empty before then gains nothing from one more link. Every
     // alert below that says "rewire" reads freshNodeInReach, so it is narrowed here once. Without
     // Resource Replenish, or on a save older than the reset, any fresh node still counts.
-    const resetHours = account?.royalGuardian?.outpostStats?.restockUnlocked ? hoursUntilDailyReset(account) : null;
+    const resetHours = account?.royalGuardian?.outpostStats?.restockUnlocked ? hoursFromSaveToDailyReset(account) : null;
     const resourceByIndex = new Map((account?.royalGuardian?.resources ?? []).map((node) => [node.index, node]));
     const outlastsReset = (nodeIndex) => {
       const node = resourceByIndex.get(nodeIndex);
@@ -1964,6 +1965,8 @@ export const getWorld7Alerts = (account, fields, options, characters) => {
     const workerHorizonFixed = rgOptions?.overkillWorkers?.checked && !rgOptions?.overkillBeforeReset?.checked;
     const resetHorizon = workerHorizonFixed ? null : hoursUntilDailyReset(account);
     const horizon = resetHorizon ?? (rgOptions?.overkillWorkers?.props?.value ?? 24);
+    // horizon is what the alerts say, from now. A node's time to empty counts from the save, so it is held to this one.
+    const deadline = resetHorizon != null ? hoursFromSaveToDailyReset(account) : horizon;
 
     if (rgOptions?.overkillWorkers?.checked) {
       // Two ways a Worker earns nothing: its resource empties in time without it, or every resource
@@ -1981,7 +1984,7 @@ export const getWorld7Alerts = (account, fields, options, characters) => {
         .map((outpost) => {
           const empty = !outpost.freshNodeInReach
             && (!(outpost.connectedNodes?.length > 0) || outpost.connectedNodes.every(({ exhausted }) => exhausted));
-          return toEntry(outpost, empty ? slotWorkersOf(outpost) : getSpareWorkers(outpost, horizon, workerRateBonus), empty);
+          return toEntry(outpost, empty ? slotWorkersOf(outpost) : getSpareWorkers(outpost, deadline, workerRateBonus), empty);
         })
         .filter(({ workers }) => workers > 0);
       if (overkill.length > 0) {
@@ -2010,7 +2013,7 @@ export const getWorld7Alerts = (account, fields, options, characters) => {
         const need = getMissingWorkers({
           ...outpost,
           connectedNodes: (outpost.connectedNodes ?? []).filter(({ index }) => index === nodeIndex)
-        }, horizon, workerRateBonus, nodeDrain);
+        }, deadline, workerRateBonus, nodeDrain);
         return need != null && need.missing <= need.swappable ? need : null;
       };
       // Resources that miss the deadline and no single outpost can save. Either retraining on all
@@ -2018,14 +2021,14 @@ export const getWorld7Alerts = (account, fields, options, characters) => {
       // Stronghold is the big lever there (it pours SavageCollection times its rate in).
       const shared = resources
         .filter(({ exhausted, empty, drainRate, hoursToEmpty }) => !exhausted && !empty && drainRate > 0
-          && hoursToEmpty > horizon)
+          && hoursToEmpty > deadline)
         .map((node) => {
-          const remaining = Math.max(0, node.maxQuantity - node.collected);
+          const remaining = getNodeRemaining(node);
           const feeders = feedersOf(node.index);
           return {
             node,
             feeders,
-            pooled: remaining / getRetrainedNodeDrain(node.index, collectors, workerRateBonus) <= horizon
+            pooled: remaining / getRetrainedNodeDrain(node.index, collectors, workerRateBonus) <= deadline
           };
         })
         .filter(({ node, feeders, pooled }) => !pooled || !feeders.some((outpost) => soloFix(outpost, node.index) != null));
@@ -2139,7 +2142,7 @@ export const getWorld7Alerts = (account, fields, options, characters) => {
       byNode.forEach((links) => {
         if (links.length < 2) return;
         const { node } = links[0];
-        const remaining = Math.max(0, node.maxQuantity - node.collected);
+        const remaining = getNodeRemaining(node);
         const soloCapable = links.filter(({ node: linked }) => linked.drainRate * horizon >= remaining);
         if (soloCapable.length === 0) return;
         // Keep the fastest of the outposts that can finish it alone; every other link is spare.

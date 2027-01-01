@@ -113,6 +113,12 @@ describe('royal guardian outposts', () => {
 
     // A support camp collects nothing, so it has no deadline at all.
     expect(outpostOn(parsed, 1).hoursToNodeCap).toBe(null);
+
+    // game: CollectAll takes the time banked in RoyalG[3][0] out of the node in one go, so it is that much nearer empty.
+    const royalG = buildRoyalG();
+    const bankedHours = froggy.hoursToNodeCap / 2;
+    royalG[3][0] = bankedHours * 3600;
+    close(outpostOn(parseWith(royalG, buildRoyalMaps()), 2).hoursToNodeCap, froggy.hoursToNodeCap - bankedHours);
   });
 
   it('reads unit deployments and marks the ones doing nothing', () => {

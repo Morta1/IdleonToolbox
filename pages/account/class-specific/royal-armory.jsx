@@ -96,7 +96,8 @@ const RoyalArmory = () => {
                 resources={royalGuardian?.resources} clearingMaps={royalGuardian?.clearingMaps}
                 activeKillClear={royalGuardian?.guardian?.activeKillClear} sectionFailed={sectionFailed}/>
       <Resources resources={royalGuardian?.resources} outposts={royalGuardian?.outposts}
-                 resourcePerHour={royalGuardian?.resourcePerHour} sectionFailed={sectionFailed}/>
+                 resourcePerHour={royalGuardian?.resourcePerHour} restockUnlocked={outpostStats?.restockUnlocked}
+                 sectionFailed={sectionFailed}/>
       <UpgradeOptimizer account={state?.account} character={selectedRoyalGuardian} sectionFailed={sectionFailed}/>
       <RoyalStatues royalStatues={catalog?.royalStatues ?? royalStatues} statueFlair={statueFlair} statueLevels={raw?.[0]}
                     sectionFailed={sectionFailed}/>

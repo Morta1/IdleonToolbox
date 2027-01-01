@@ -9,9 +9,12 @@ export const patchNotes = [
     'gameVer': '2.3.564',
     'date': '01/01/2027',
     'features': [
-      'Spelunking: added a Grand Discovery Chance breakdown to the Lore bosses tab, and corrected the note about which character it uses'
+      'Spelunking: added a Grand Discovery Chance breakdown to the Lore bosses tab, and corrected the note about which character it uses',
+      'Royal Armory: Resources can hide spent nodes, shows how much is left on each node, and marks nodes that will not empty before the daily reset'
     ],
-    'fixes': []
+    'fixes': [
+      'Royal Guardian: resource emptying times on the Resources tab, dashboard alerts and timer now count the time banked since you last opened the kingdom map, and alerts no longer list extra resources as your save gets older'
+    ]
   },
   {
     'ver': '4.0.41',

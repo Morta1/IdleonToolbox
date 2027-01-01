@@ -295,6 +295,8 @@ export interface RoyalResource {
   // What every outpost wired to it takes out per hour, summed, and how long until that spends it.
   // Null when nothing drains it or it is already spent.
   drainRate?: number;
+  // What the node still holds once the banked collection time lands (getNodeRemaining).
+  remaining?: number;
   hoursToEmpty?: number | null;
 }
 
@@ -351,6 +353,7 @@ export interface OutpostNode {
   // the two differ on every mode but Resource Depot.
   collectionRate: number;
   drainRate: number;
+  remaining?: number;
 }
 
 // One of an outpost's two connections, as the game's reach test sees it. Live is false for a link
@@ -1366,11 +1369,6 @@ export const getRoyalGuardian = (idleonData: IdleonData, account: Account, chara
     // A Savage Stronghold pours savageMulti times what it collects into its own node, so its node
     // fills that much faster, while a Support Camp never touches its nodes at all.
     const connectedNodes = outpostNodes(mapRaw, resourceRate, mode);
-    const nodeHours = connectedNodes
-      .filter(({ exhausted }) => !exhausted)
-      .map(({ collected, maxQuantity, drainRate }) =>
-        (drainRate > 0 ? (maxQuantity - collected) / drainRate : Infinity))
-      .filter((hours) => Number.isFinite(hours));
     const militaryBar = rankBars[3];
     const nodeRankNeeds: OutpostNodeRankNeed[] = onKingdomMap
       ? resources
@@ -1450,7 +1448,8 @@ export const getRoyalGuardian = (idleonData: IdleonData, account: Account, chara
       baseRange,
       militaryRangePerRank,
       nodeRankNeeds,
-      hoursToNodeCap: nodeHours.length > 0 ? Math.min(...nodeHours) : null,
+      // Set once every outpost's drain is known, below.
+      hoursToNodeCap: null,
       freshNodeInReach
     };
   });
@@ -1507,13 +1506,15 @@ export const getRoyalGuardian = (idleonData: IdleonData, account: Account, chara
     }
   }
 
+  // game: RoyalG[3][0] runs until the kingdom map is opened, then CollectAll pays all of it in one go.
+  const bankedSeconds = Math.max(0, toNum(progression?.[0]));
+
   // game: the collect loop pays UnitSpecEffect(4) per hour to a clearing map for every job-4 unit
   // sent at it, and only while the map has exactly one RoyalMaps entry (clearingMaps' own filter).
   const detailedClearingMaps: RoyalClearingMap[] = clearingMaps.map((clearingMap) => {
     const militiaUnits = deployments
       .filter(({ job, mapIndex }) => job === UNIT_JOB_CLEAR && mapIndex === clearingMap.mapIndex).length;
     const militiaRate = militiaUnits * militiaClearRate;
-    const bankedSeconds = Math.max(0, toNum(progression?.[0]));
     const bankedKills = militiaRate * bankedSeconds / 3600;
     // Banked kills are already owed, so they come off what is left before the ETA.
     const remaining = Math.max(0, clearingMap.killsRequired - clearingMap.kills - bankedKills);
@@ -1534,13 +1535,22 @@ export const getRoyalGuardian = (idleonData: IdleonData, account: Account, chara
   }));
   const detailedResources: RoyalResource[] = resources.map((node) => {
     const drainRate = nodeDrain[node.index] ?? 0;
+    const remaining = node.exhausted ? 0 : Math.max(0, node.maxQuantity - node.collected - drainRate * bankedSeconds / 3600);
     return {
       ...node,
       drainRate,
-      hoursToEmpty: !node.exhausted && drainRate > 0
-        ? Math.max(0, node.maxQuantity - node.collected) / drainRate
-        : null
+      remaining,
+      hoursToEmpty: !node.exhausted && drainRate > 0 ? remaining / drainRate : null
     };
+  });
+  // The outposts' own copies of their nodes get the same remaining amount, and their time to run out follows it.
+  const remainingByNode = new Map(detailedResources.map(({ index, remaining }) => [index, remaining]));
+  detailedOutposts.forEach((outpost) => {
+    outpost.connectedNodes = outpost.connectedNodes.map((node) => ({ ...node, remaining: remainingByNode.get(node.index) }));
+    const nodeHours = outpost.connectedNodes
+      .filter(({ exhausted, drainRate }) => !exhausted && drainRate > 0)
+      .map((node) => getNodeRemaining(node) / node.drainRate);
+    outpost.hoursToNodeCap = nodeHours.length > 0 ? Math.min(...nodeHours) : null;
   });
 
   const collectionRate = detailedOutposts.reduce((sum, { resourceRate }) => sum + resourceRate, 0);
@@ -1661,6 +1671,11 @@ const getRoyalStatueOdds = (index: number, level: number): number => {
   return 1 / (10 * Math.ceil(((25 + 15 * Math.pow(index, 2)) * Math.max(1, 1 + (level - 1) / 4)) / 10));
 };
 
+// What a node still holds. The save's collected amount stops at the last visit to the kingdom map, so the parser takes
+// the banked collection time off too (`remaining`).
+export const getNodeRemaining = ({ remaining, collected, maxQuantity }: { remaining?: number; collected: number; maxQuantity: number }): number =>
+  remaining ?? Math.max(0, maxQuantity - collected);
+
 // How many of an outpost's slot Workers could be swapped for a Trader while every node it is wired
 // to still empties inside `horizonHours`. Workers are the only unit in the collection rate (game:
 // "OutpostResourceRate" multiplies by UnitSpecEffect(0) * TotalUnitsz(map, 0)), so dropping k of
@@ -1677,10 +1692,9 @@ export const getSpareWorkers = (outpost: Outpost, horizonHours: number, workerBo
   const totalWorkers = outpost?.unitCounts?.[0] ?? 0;
   const current = 1 + (workerBonus * totalWorkers) / 100;
   // The tightest node sets the floor: all of them still have to cap inside the horizon.
-  const needed = Math.max(...live.map(({ collected, maxQuantity, drainRate }) =>
-    (Math.max(0, maxQuantity - collected) / horizonHours) / drainRate));
-  // Already too slow to cap in time, so every Worker on it is pulling its weight.
-  if (!(needed > 0) || needed > 1) return 0;
+  const needed = Math.max(...live.map((node) => (getNodeRemaining(node) / horizonHours) / node.drainRate));
+  // Already too slow to cap in time, so every Worker on it is pulling its weight. At 0 the banked time alone empties it.
+  if (!(needed >= 0) || needed > 1) return 0;
 
   const minWorkers = Math.max(0, Math.ceil(((current * needed - 1) * 100) / workerBonus - 1e-9));
   return Math.max(0, Math.min(slotWorkers, totalWorkers - minWorkers));
@@ -1704,8 +1718,9 @@ export const getMissingWorkers = (
   const current = 1 + (workerBonus * totalWorkers) / 100;
   const slow = (outpost?.connectedNodes ?? [])
     .filter(({ exhausted, drainRate }) => !exhausted && drainRate > 0)
-    .map(({ index, collected, maxQuantity, drainRate }) => {
-      const remaining = Math.max(0, maxQuantity - collected);
+    .map((node) => {
+      const { index, drainRate } = node;
+      const remaining = getNodeRemaining(node);
       const totalDrain = Math.max(drainRate, nodeDrain[index] ?? 0);
       const deficit = remaining / horizonHours - totalDrain;
       const perWorker = (drainRate * workerBonus) / (100 * current);

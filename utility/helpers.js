@@ -678,6 +678,12 @@ export const hoursUntilDailyReset = (account, now = Date.now()) => {
   return remaining > 0 ? remaining / 3600 : null;
 };
 
+// The same deadline counted from the save, for times the parsers also count from it (a node's time to empty): against
+// hours from now, a node would look later the older the save gets. Null once that reset has passed.
+export const hoursFromSaveToDailyReset = (account, now = Date.now()) => (hoursUntilDailyReset(account, now) == null
+  ? null
+  : hoursUntilDailyReset(account, account.timeAway.GlobalTime * 1000));
+
 // Timestamp (ms) of the daily reset the save was counting down to; in the past once the save
 // outlived it. `fallbackSavedAt` stands in for GlobalTime on saves without one. NaN without ShopRestock.
 export const getDailyResetAt = (account, fallbackSavedAt = Date.now()) => {
