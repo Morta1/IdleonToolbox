@@ -19,10 +19,19 @@ const DISCOVERY_TILE = 40;
 const DISCOVERY_GRID_SX = { gap: 0.5 };
 const LORE_BOSSES_TOOLBAR = { missingOnly: false };
 
+// "1 in N" is the odds kind and the game's own Comma line (GrandDiscoveries_FindChance). It rides after the percent
+// only under 50% ("88.3% (1 in 1)" said nothing more) and not for a chance that prints 0% (a guest's 1 in 25,000).
+const chanceText = (chance) => {
+  const percent = formatNum(chance * 100, 'pct');
+  return chance < 0.5 && percent !== '0%' ? `${percent} (${formatNum(chance, 'odds')})` : percent;
+};
+
 const LoreBosses = ({ loreBosses, account }) => {
   const amberDenominator = getAmberDenominator(account);
   const amberIndex = getAmberIndex(account);
   const manicUnlocked = account?.spelunking?.manicUnlocked;
+  const { grandDiscoveriesChance = 0, grandDiscoveriesBreakdown } = account?.spelunking || {};
+  const grandChanceText = chanceText(grandDiscoveriesChance);
   const { depths = 0, manicDepths = 0 } = account?.spelunking?.saveTotals || {};
   // The game's amber line, as the haul's own print (Spelunk[2]): over the denominator, commas under 1e9, Big past it
   const amberText = (value) => formatGame((value ?? 0) / amberDenominator, 'Spelunk.AmberDenominator', { whole: true });
@@ -39,18 +48,15 @@ const LoreBosses = ({ loreBosses, account }) => {
     const grand = found >= MAX_GRAND_DISCOVERIES
       ? ['Grand discoveries', <StatusText key={'grand'} status={'maxed'}>{`${MAX_GRAND_DISCOVERIES} / ${MAX_GRAND_DISCOVERIES}`}</StatusText>]
       : boss.grandDiscoveryChance > 0 ? ['Grand discoveries', `${formatNum(found)} / ${MAX_GRAND_DISCOVERIES}`] : null;
-    // "1 in N" is the odds kind and the game's own Comma line (GrandDiscoveries_FindChance). It rides after the percent
-    // only under 50% ("88.3% (1 in 1)" said nothing more) and not for a chance that prints 0% (a guest's 1 in 25,000).
     const chance = boss.grandDiscoveryChance;
-    const percent = formatNum(chance * 100, 'pct');
     const discovered = boss.discoveriesCount ?? 0;
     const discoveries = ['Discoveries', discovered >= boss.maxDiscoveries && discovered > 0
       ? <StatusText key={'discoveries'} status={'maxed'}>{`${formatNum(discovered)} / ${formatNum(boss.maxDiscoveries)}`}</StatusText>
       : `${formatNum(discovered)} / ${formatNum(boss.maxDiscoveries ?? 0)}`];
     const nextGrand = chance > 0 && found < MAX_GRAND_DISCOVERIES ? ['Next grand discovery',
       <Stack key={'next'} component={'span'} direction={'row'} alignItems={'center'} gap={0.5}>
-        {chance < 0.5 && percent !== '0%' ? `${percent} (${formatNum(chance, 'odds')})` : percent}
-        <InfoButton label={'Next grand discovery'}>Uses your highest Spelunking character and leaves out every elixir bonus.</InfoButton>
+        {chanceText(chance)}
+        <InfoButton label={'Next grand discovery'}>Uses your last played character's Spelunking level and leaves out every elixir bonus.</InfoButton>
       </Stack>] : null;
     return <ItemCard key={boss.index} title={gameLines(boss.description).join(' ')} dimmed={!hasAnyDiscovery}
                      icon={<GameIcon src={`data/CaveBoss${boss.index}.png`} size={56} alt={''}
@@ -87,6 +93,9 @@ const LoreBosses = ({ loreBosses, account }) => {
         {manicUnlocked || manicDepths > 0
           ? <StatTile label={'Total best manic depth'} value={manicDepths} kind={'amount'}/>
           : null}
+        <StatTile label={'Grand Discovery Chance'} icon={'data/CaveShopUpg43.png'} value={grandChanceText}
+                  breakdown={grandDiscoveriesBreakdown ? { ...grandDiscoveriesBreakdown, totalValue: grandChanceText } : undefined}
+                  info={'The chance of a tunnel\'s first Grand Discovery: each one you find there halves it. Uses your last played character\'s Spelunking level and leaves out every elixir bonus.'}/>
       </Stack>
       <Box>
         <Toolbar state={toolbar} defaults={LORE_BOSSES_TOOLBAR} onChange={setToolbar} onReset={resetToolbar}

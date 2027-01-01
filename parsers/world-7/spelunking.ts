@@ -30,7 +30,7 @@ import { sumSaveArray } from '@parsers/world-7/saveTotals';
 import { getOutpostRogBonus } from '@parsers/class-specific/royalGuardian';
 import { getBestActiveCharacter, getHighestTalentAcrossCharacters } from '@parsers/talents';
 import { efficiencyGroupNames, getAllEff } from '@parsers/efficiency';
-import { NUMBERED_GROUP, additiveGroup, createBreakdown, evaluateBreakdownNode, flat, multiplier, percent, productGroup, sumGroup } from '@parsers/breakdown';
+import { NUMBERED_GROUP, additiveGroup, createBreakdown, evaluateBreakdownNode, flat, multiplier, percent, productGroup, sourceName, sumGroup } from '@parsers/breakdown';
 import { saveField } from '@parsers/saveField';
 import { OPT } from '@parsers/accountOptions';
 
@@ -42,6 +42,7 @@ export const getSpelunkingChapterName = (groupIndex: number): string => {
 };
 
 const CHAPTERS_LINK = { link: { url: '/account/world-7/spelunking', tab: 'Lore', nestedTab: 'Chapters' } };
+const UPGRADES_LINK = { link: { url: '/account/world-7/spelunking', tab: 'Upgrades' } };
 
 // game: a cave stops giving Grand Discoveries after the 10th
 export const MAX_GRAND_DISCOVERIES = 10;
@@ -170,26 +171,7 @@ const parseSpelunking = (account: any, characters: any, rawSpelunking: any, rawT
   const bestToolIndex = [4, 3, 2, 1].find((tool) => getSpelunkingBonus(account, 13 + tool) >= 1) ?? 0;
   const prismaDropChance = getPrismaDropChance(account, rawSpelunking);
   const exaltedDropChance = getExaltedDropChance(account, rawSpelunking);
-  // Royal Guardian GRAND_VEIN (talent 238, mode 1 = getbonus2(1,238,-1)) and shop upgrade 55.
-  const grandVeinTalentBonus = Math.max(1, getHighestTalentAcrossCharacters(characters, 'GRAND_VEIN', activeCharacter));
-  const shopUpg55 = getSpelunkingBonus(account, 55);
-  // game: GA.Lv0[19], the logged-in character's spelunking level
-  const loggedInSpelunkingLevel = getLoggedInSkillLevel(characters, 'spelunking');
-  // game: "Spelunk:GrandDiscoveries_FindChance" (both branches)
-  const sharedGrandDiscoveryFactors = (1 + getZenithBonus(account, 6, 0) / 100)
-    * (1 + getChapterBonus(updatedAccount, 4, 0) / 100)
-    * (1 + getJellyBonus(account, 31) / 100)
-    * (1 + (loggedInSpelunkingLevel * (getMineheadBonusQTY(account, 14) + getSushiBonus(account, 21))) / 100)
-    * (1 + getCglunkoBonus(account, 20) / 100) // Grandioso (Crystal Glunko Cove)
-    * grandVeinTalentBonus
-    * (1 + shopUpg55 / 100)
-    * Math.max(1, getChapterBonus(updatedAccount, 6, 1));
-  // Shop tooltip chance (upgrade 43)
-  const grandDiscoveriesChance = 4e-5 * (1 + getSpelunkingBonus(account, 43, 0) / 100) * sharedGrandDiscoveryFactors;
-  // Actual base chance when destroying a rock. Patch 2.3.525 realigned this branch's shop index
-  // from 32 to 43 - both branches now read the same upgrade, so this is numerically identical to
-  // grandDiscoveriesChance; kept as a separate variable since downstream (loreBosses) depends on it.
-  const grandDiscoveryActualBase = 4e-5 * (1 + getSpelunkingBonus(account, 43, 0) / 100) * sharedGrandDiscoveryFactors;
+  const { value: grandDiscoveriesChance, breakdown: grandDiscoveriesBreakdown } = getGrandDiscoveryChance(updatedAccount, characters);
 
   upgrades = upgrades.map((upgrade, index) => {
     const baseBonus = baseBonuses?.[index] ?? 0;
@@ -243,7 +225,7 @@ const parseSpelunking = (account: any, characters: any, rawSpelunking: any, rawT
     const grandDiscoveriesFound = rawSpelunking?.[44]?.[index] ?? 0;
     const grandDiscoveryChance = grandDiscoveriesFound >= MAX_GRAND_DISCOVERIES
       ? 0
-      : grandDiscoveryActualBase / Math.pow(2, grandDiscoveriesFound);
+      : grandDiscoveriesChance / Math.pow(2, grandDiscoveriesFound);
     return {
       description,
       index: index,
@@ -324,6 +306,7 @@ const parseSpelunking = (account: any, characters: any, rawSpelunking: any, rawT
     sneakingSlots: rawSpelunking?.[14],
     totalGrandDiscoveries,
     grandDiscoveriesChance,
+    grandDiscoveriesBreakdown,
     exaltedFragmentFound,
     prismaFragmentFound,
     highestSpelunkingLevelCharacter,
@@ -456,6 +439,36 @@ const getPrismaDropChance = (account: any, rawSpelunking: any) => {
 
 const getExaltedDropChance = (account: any, rawSpelunking: any) => {
   return 1 / (1 / (60 * Math.pow(8, rawSpelunking?.[4]?.[3] ?? 0)) * (1 + getSpelunkingBonus(account, 27) / 100));
+}
+
+// game: Spelunk("GrandDiscoveries_FindChance"), the chance of a tunnel's first Grand Discovery (each one found halves it).
+// The game's 5x elixir only counts during a delve, so it is left out.
+const GRAND_DISCOVERY_BASE_CHANCE = 4e-5;
+
+const getGrandDiscoveryChance = (account: any, characters: any) => {
+  // game: getbonus2(1, 238, -1), the highest across the account
+  const grandVein = Math.max(1, getHighestTalentAcrossCharacters(characters, 'GRAND_VEIN', getBestActiveCharacter(characters)));
+  // game: GA.Lv0[19], the logged-in character's spelunking level
+  const spelunkingLevel = getLoggedInSkillLevel(characters, 'spelunking');
+  const tree = [
+    flat('Base chance', GRAND_DISCOVERY_BASE_CHANCE, { formatted: `${Number((GRAND_DISCOVERY_BASE_CHANCE * 100).toPrecision(3))}%` }),
+    multiplier('Grand Discoveries', 1 + getSpelunkingBonus(account, 43) / 100, UPGRADES_LINK),
+    multiplier('Manic Discoveries', 1 + getSpelunkingBonus(account, 55) / 100, UPGRADES_LINK),
+    productGroup('Chapters', [
+      multiplier(getSpelunkingChapterName(4), 1 + getChapterBonus(account, 4, 0) / 100, CHAPTERS_LINK),
+      multiplier(getSpelunkingChapterName(6), Math.max(1, getChapterBonus(account, 6, 1)), CHAPTERS_LINK)
+    ]),
+    additiveGroup('Spelunking level', [
+      percent('Minehead', spelunkingLevel * getMineheadBonusQTY(account, 14)),
+      percent('Sushi Station', spelunkingLevel * getSushiBonus(account, 21))
+    ]),
+    multiplier('Zenith Market', 1 + getZenithBonus(account, 6) / 100),
+    multiplier('Jelly Operator', 1 + getJellyBonus(account, 31) / 100),
+    multiplier('Crystal Glunko Cove', 1 + getCglunkoBonus(account, 20) / 100),
+    multiplier(sourceName('Talent', 'GRAND_VEIN'), grandVein)
+  ];
+  const value = tree.reduce((total, node) => total * evaluateBreakdownNode(node), 1);
+  return { value, breakdown: createBreakdown('Grand Discovery Chance', value, tree) };
 }
 
 export const getDiscoveryPowerReq = (account: any, allRocks: any, discovery: any, currentDepth = 0) => {

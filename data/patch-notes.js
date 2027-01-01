@@ -5,6 +5,15 @@ import { replayWhatsNew } from '@utility/whatsNew';
 /* eslint-disable react/jsx-key */
 export const patchNotes = [
   {
+    'ver': '4.0.42',
+    'gameVer': '2.3.564',
+    'date': '01/01/2027',
+    'features': [
+      'Spelunking: added a Grand Discovery Chance breakdown to the Lore bosses tab, and corrected the note about which character it uses'
+    ],
+    'fixes': []
+  },
+  {
     'ver': '4.0.41',
     'gameVer': '2.3.564',
     'date': '31/12/2026',
