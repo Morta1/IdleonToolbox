@@ -79,6 +79,12 @@ export const alertMeta = {
     icon: 'data/CharSlot',
     options: {
       dungeonTraits: { label: 'Dungeon trait not selected', group: 'Account', page: { pathname: '/account/misc/dungeons', query: { t: 'Traits' }, label: 'Dungeons' } },
+      weeklyDungeonBoost: {
+        label: 'Weekly 20x dungeon run not done',
+        help: 'Once a week, a dungeon run during a happy hour uses up to 20 passes at once for up to 20x rewards. Alerts until you use it, while you have at least 3 passes.',
+        group: 'Account',
+        page: { pathname: '/account/misc/dungeons', label: 'Dungeons' }
+      },
       randomEvents: { label: 'No random event done today', group: 'Daily', page: { pathname: '/account/misc/random-events', label: 'Random events' } },
       dailyGift: { label: 'Daily gift not claimed', group: 'Daily', page: { pathname: '/account/misc/daily-gifts', label: 'Daily Gifts' } },
       unopenedGifts: { label: 'Gifts not opened', group: 'Daily', page: { pathname: '/account/misc/daily-gifts', label: 'Daily Gifts' } },

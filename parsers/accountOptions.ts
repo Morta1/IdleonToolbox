@@ -18,6 +18,8 @@ export const OPT = {
   arcadeGoldBalls: 75,
   breedingEggTimer: 87,
   highestArenaWave: 89,
+  // 1 until a happy hour dungeon run uses this week's 20x; the weekly reset sets it back to 1
+  dungeonWeeklyBoostReady: 93,
   daysSinceSlush: 96,
   daysSinceMush: 98,
   dailySpiceClaims: 100,

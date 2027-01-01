@@ -12,6 +12,7 @@ import { getStampsBonusByEffect } from './world-1/stamps';
 import { getBribeBonus } from './world-1/bribes';
 import { getVialsBonusByStat } from './world-2/alchemy';
 import { getAchievementStatus } from './achievements';
+import { OPT } from './accountOptions';
 import type { IdleonData, Account } from './types';
 
 export const INSIDE_UPGRADE_MAX_LEVEL = 100;
@@ -106,6 +107,15 @@ export const getBallBonus = (account: Account): number => {
   const taskArcadeBonus = (account as any)?.tasks?.[2]?.[1]?.[7] ?? 0;
   const stampArcadeBonus = Math.min(50, getStampsBonusByEffect(account, 'Arcade_Ball_recharge_rate'));
   return ballBonus + vialArcadeBonus + (5 * taskArcadeBonus) + stampArcadeBonus;
+}
+
+// game: once a week a happy hour run spends min(20, passes - 1) passes at once, for that many times the rewards
+const MAX_WEEKLY_BOOST = 20;
+
+// The multiplier the unused weekly happy hour run would give, 0 once it is used
+export const getWeeklyDungeonBoost = (account: Account): number => {
+  if (account?.accountOptions?.[OPT.dungeonWeeklyBoostReady] !== 1) return 0;
+  return Math.max(1, Math.min(MAX_WEEKLY_BOOST, ((account as any)?.dungeons?.boostedRuns ?? 0) - 1));
 }
 
 const SECONDS_IN_WEEK = 60 * 60 * 24 * 7;

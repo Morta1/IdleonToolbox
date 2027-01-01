@@ -36,6 +36,7 @@ import {
   GREENSTACK_ALERT_SHOWN
 } from '@utility/dashboard/account';
 import useAlerts from '@hooks/useAlerts';
+import useFormatDate from '@hooks/useFormatDate';
 import { useGoals } from '@components/goals/GoalsProvider';
 import { useMaterialTrackerMigration } from '@components/goals/useMaterialTrackerMigration';
 import { resolveGoal } from '@utility/goals/resolve';
@@ -43,6 +44,7 @@ import useBossRespawns from '@hooks/useBossRespawns';
 import { BOSS_RESPAWN_ALERTS } from '@utility/dashboard/bossRespawns';
 import { monsterSprite } from '@utility/spriteImages';
 import { pickerItemLabel } from '@utility/dashboard/quickEdit';
+import { calcHappyHours } from '@parsers/dungeons';
 import { formatArcadeEffect } from '@parsers/world-2/arcade';
 import { BASE_MAX_SHINY_LEVEL } from '@parsers/world-4/breeding';
 import { LAYER_BREAKS_PER_DAY } from '@parsers/world-5/caverns/motherlode';
@@ -84,6 +86,7 @@ const alertsMap = {
 
 const Account = ({ account, characters, trackers, lastUpdated }) => {
   const { defecausStatus, babaUp } = useBossRespawns({ account, characters, lastUpdated });
+  const formatDate = useFormatDate();
   const { goals } = useGoals();
   // The Goals section runs it too, but it can be hidden and the material alert reads the migrated goals
   useMaterialTrackerMigration();
@@ -111,6 +114,8 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
   // page's note. The salt balance reads a dozen sections' bonuses, so any failed one makes its deficits false.
   const failed = (section) => isSectionFailed(account, section);
   const anyFailed = account?.failedSections?.length > 0;
+  const weeklyDungeonText = `You haven't used this week's ${formatNum(alerts?.General?.etc?.weeklyDungeonBoost)}x dungeon run`;
+  const nextHappyHour = calcHappyHours(account?.serverVars?.HappyHours)?.[0];
   const rowIcons = {
     General: <>
               {alerts?.General?.etc?.familyObols ?
@@ -216,6 +221,16 @@ const Account = ({ account, characters, trackers, lastUpdated }) => {
                     headline={`You haven't selected a trait for ${counted(alerts?.General?.etc?.dungeonTraits?.length, 'dungeon')}`}
                     entries={alerts?.General?.etc?.dungeonTraits?.map((traitName) => ({ key: traitName, text: traitName }))}/>}
                   iconPath={`data/DungTraitB0`}/>
+                : null}
+              {alerts?.General?.etc?.weeklyDungeonBoost ?
+                <Alert target={'General.etc.weeklyDungeonBoost'}
+                  ariaLabel={weeklyDungeonText}
+                  title={<AlertList headline={weeklyDungeonText}
+                    entries={[
+                      { key: 'party', text: 'Needs a happy hour and a party of 3 or more' },
+                      ...(nextHappyHour ? [{ key: 'next', text: `Next happy hour starts: ${formatDate(nextHappyHour, { showSeconds: false })}` }] : [])
+                    ]}/>}
+                  iconPath={'etc/Happy_Hour'}/>
                 : null}
               {alerts?.General?.shops?.items?.length > 0 ?
                 alerts?.General?.shops?.items?.map((shop, index) => shop?.length > 0 ?

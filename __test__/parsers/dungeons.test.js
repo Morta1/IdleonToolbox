@@ -1,6 +1,6 @@
 import '../../polyfills';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { calcHappyHours, getDungeons } from '@parsers/dungeons';
+import { calcHappyHours, getDungeons, getWeeklyDungeonBoost } from '@parsers/dungeons';
 import { liveCount } from '@parsers/catalog';
 import { dungeonCreditShop, dungeonStats, dungeonFlurboStats, randomList } from '@website-data';
 import { tryToParse } from '@utility/helpers';
@@ -165,5 +165,13 @@ describe('calcHappyHours', () => {
     // Guards the test itself: if process.env.TZ stopped taking effect every case would be UTC and
     // the assertions above would pass without proving anything.
     expect(offsets.size).toBeGreaterThan(1);
+  });
+});
+
+describe('getWeeklyDungeonBoost', () => {
+  const boost = (ready, boostedRuns) => getWeeklyDungeonBoost({ accountOptions: { 93: ready }, dungeons: { boostedRuns } });
+
+  it('spends all passes but one, up to 20, until the weekly run is used', () => {
+    expect([boost(1, 500), boost(1, 13), boost(1, 0), boost(0, 500)]).toEqual([20, 12, 1, 0]);
   });
 });

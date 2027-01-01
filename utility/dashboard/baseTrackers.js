@@ -36,6 +36,7 @@ export const baseTrackers = {
         checked: true,
         options: [
           { name: 'dungeonTraits', checked: true },
+          { name: 'weeklyDungeonBoost', checked: true },
           { name: 'randomEvents', checked: true },
           { name: 'dailyGift', checked: true },
           { name: 'unopenedGifts', checked: true },

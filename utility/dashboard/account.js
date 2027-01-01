@@ -1,4 +1,4 @@
-import { getArcadeBallsToClaim } from '@parsers/dungeons';
+import { getArcadeBallsToClaim, getWeeklyDungeonBoost } from '@parsers/dungeons';
 import { ARCADE_MAX_LEVEL, ARCADE_OMEGA_LEVEL, ARCADE_SUPER_LEVEL, isArcadePlaceholder } from '@parsers/world-2/arcade';
 import { getBuildCost } from '@parsers/world-3/construction';
 import { getIdleShrines } from '@parsers/world-3/shrines';
@@ -242,6 +242,13 @@ export const getGeneralAlerts = (account, fields, options, characters, lastUpdat
       }, []);
       if (traits?.length > 0) {
         etc.dungeonTraits = traits;
+      }
+    }
+    if (options?.etc?.weeklyDungeonBoost?.checked && account?.dungeons?.progress > 0) {
+      const boost = getWeeklyDungeonBoost(account);
+      // 1x is a normal run: too few passes for the weekly run to be worth anything
+      if (boost > 1) {
+        etc.weeklyDungeonBoost = boost;
       }
     }
     if (options?.etc?.randomEvents?.checked) {
