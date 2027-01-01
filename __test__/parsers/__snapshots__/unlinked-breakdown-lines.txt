@@ -986,6 +986,7 @@ vials - fur refresher + orange malt
 vigouroot i
 vigouroot ii
 village majik
+violent violet
 vitality stamp
 void axe stamp
 void plate chef
