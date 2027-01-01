@@ -808,6 +808,7 @@ speed bubble
 speed gmo
 speed level
 spelunking discoverie
+spelunking level
 spelunking shop
 spelunking specialty talent
 spheres of gold

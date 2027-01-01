@@ -253,6 +253,7 @@ export const PAGES = {
             { tab: 'Upgrades' },
             { tab: 'Lore' },
             { tab: 'Elixirs' },
+            { tab: 'Characters' },
             { tab: 'Upgrade Optimizer' }
           ],
           nestedTabs: [

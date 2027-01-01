@@ -11,7 +11,8 @@ export const patchNotes = [
     'features': [
       'Spelunking: added a Grand Discovery Chance breakdown to the Lore bosses tab, and corrected the note about which character it uses',
       'Royal Armory: Resources can hide spent nodes, shows how much is left on each node, and marks nodes that will not empty before the daily reset',
-      'The Well: added a breakdown for Bucket Fill Rate, with the share of each source'
+      'The Well: added a breakdown for Bucket Fill Rate, with the share of each source',
+      'Spelunking: new Characters tab with the stamina, Grand Discovery chance and EXP multi of each character, with breakdowns'
     ],
     'fixes': [
       'Royal Guardian: resource emptying times on the Resources tab, dashboard alerts and timer now count the time banked since you last opened the kingdom map, and alerts no longer list extra resources as your save gets older',

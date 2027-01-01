@@ -15,6 +15,7 @@ import Tabber from '@components/common/Tabber';
 import Upgrades from '@components/account/Worlds/World7/Spelunking/Upgrades';
 import Lore from '@components/account/Worlds/World7/Spelunking/Lore';
 import Elixirs from '@components/account/Worlds/World7/Spelunking/Elixirs';
+import Characters from '@components/account/Worlds/World7/Spelunking/Characters';
 import UpgradeOptimizer from '@components/account/Worlds/World7/Spelunking/UpgradeOptimizer';
 import { OPT } from '@parsers/accountOptions';
 import useTabIndex from '@hooks/useTabIndex';
@@ -119,6 +120,7 @@ const Spelunking = () => {
       />
       <Elixirs elixirs={elixirs} ownedElixirs={ownedElixirs} ownedSlots={ownedSlots} maxElixirDuplicates={maxElixirDuplicates}
                slotsCap={elixirSlotsCap} duplicatesCap={elixirDuplicatesCap} />
+      {sectionFailed ? null : <Characters characters={state?.characters} account={state?.account} emptyAccount={state?.emptyAccount}/>}
       {sectionFailed ? null : <UpgradeOptimizer character={state?.characters?.[0]} account={state?.account} />}
     </Tabber>
   </SummaryFailed>

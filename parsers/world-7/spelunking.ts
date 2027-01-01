@@ -13,7 +13,7 @@ import { getCardBonusByEffect, getCardLevel } from '@parsers/cards';
 import { getArcadeBonus } from '@parsers/world-2/arcade';
 import { getGrimoireBonus } from '@parsers/class-specific/grimoire';
 import { getArmorSetBonus } from '@parsers/world-3/armorSmithy';
-import { getAdviceFishBonus, getLoggedInSkillLevel, isCompanionBonusActive, isMasteryBonusUnlocked } from '@parsers/misc';
+import { companionLineName, getAdviceFishBonus, isCompanionBonusActive, isMasteryBonusUnlocked } from '@parsers/misc';
 import { getLampBonus } from '@parsers/world-5/caverns/the-lamp';
 import { getCglunkoBonus } from '@parsers/world-5/caverns/crystal-glunko-cove';
 import { getStampNode, getStampsBonusByEffect, getStampsBonusByStat } from '@parsers/world-1/stamps';
@@ -30,7 +30,7 @@ import { sumSaveArray } from '@parsers/world-7/saveTotals';
 import { getOutpostRogBonus } from '@parsers/class-specific/royalGuardian';
 import { getBestActiveCharacter, getHighestTalentAcrossCharacters } from '@parsers/talents';
 import { efficiencyGroupNames, getAllEff } from '@parsers/efficiency';
-import { NUMBERED_GROUP, additiveGroup, createBreakdown, evaluateBreakdownNode, flat, multiplier, percent, productGroup, sourceName, sumGroup } from '@parsers/breakdown';
+import { NUMBERED_GROUP, additiveGroup, createBreakdown, evaluateBreakdown, evaluateBreakdownNode, flat, multiplier, percent, productGroup, sourceName, sumGroup } from '@parsers/breakdown';
 import { saveField } from '@parsers/saveField';
 import { OPT } from '@parsers/accountOptions';
 
@@ -171,7 +171,8 @@ const parseSpelunking = (account: any, characters: any, rawSpelunking: any, rawT
   const bestToolIndex = [4, 3, 2, 1].find((tool) => getSpelunkingBonus(account, 13 + tool) >= 1) ?? 0;
   const prismaDropChance = getPrismaDropChance(account, rawSpelunking);
   const exaltedDropChance = getExaltedDropChance(account, rawSpelunking);
-  const { value: grandDiscoveriesChance, breakdown: grandDiscoveriesBreakdown } = getGrandDiscoveryChance(updatedAccount, characters);
+  const { value: grandDiscoveriesChance, breakdown: grandDiscoveriesBreakdown } = getGrandDiscoveryChance(updatedAccount, characters, activeCharacter);
+  const charactersGrandDiscovery = (characters ?? []).map((character: any) => getGrandDiscoveryChance(updatedAccount, characters, character));
 
   upgrades = upgrades.map((upgrade, index) => {
     const baseBonus = baseBonuses?.[index] ?? 0;
@@ -307,6 +308,7 @@ const parseSpelunking = (account: any, characters: any, rawSpelunking: any, rawT
     totalGrandDiscoveries,
     grandDiscoveriesChance,
     grandDiscoveriesBreakdown,
+    charactersGrandDiscovery,
     exaltedFragmentFound,
     prismaFragmentFound,
     highestSpelunkingLevelCharacter,
@@ -403,12 +405,26 @@ const getCharacterStamina = (account: any, characters: any, upgrades: any, rawCu
 
     // game: "StaminaMax" - the BigFish and Glowfish multipliers bind only to the last group, so
     // Maxima-Track (61), the merit and the flat Glowfish term are added after them, unmultiplied.
-    const characterStamina = Math.floor(
-      shopUpg61 + meritBonus + 10 * companion148
-      + (14 + spelunkingLevel + (shopUpg4 * Math.floor(spelunkingLevel / 10)) + chapterBonus2 + riftSkillBonus + shopUpg5 + chapterBonus3 + rgTalent236)
-      * (1 + bigFishBonus / 100)
-      * (1 + companion148 / 100)
-    );
+    const breakdown = createBreakdown('Max Stamina', '', [
+      productGroup('Boosted stamina', [
+        sumGroup('Base stamina', [
+          flat('Base', 14),
+          flat('Spelunking level', spelunkingLevel),
+          flat('Big Time Stamina', shopUpg4 * Math.floor(spelunkingLevel / 10), UPGRADES_LINK),
+          flat('Stamina Resurgence', shopUpg5, UPGRADES_LINK),
+          flat(getSpelunkingChapterName(2), chapterBonus2, CHAPTERS_LINK),
+          flat(getSpelunkingChapterName(3), chapterBonus3, CHAPTERS_LINK),
+          flat('Skill mastery', riftSkillBonus),
+          flat(sourceName('Talent', 'SPELUNKING_SPECIALTY'), rgTalent236)
+        ]),
+        multiplier('Advice Fish', 1 + bigFishBonus / 100),
+        multiplier(companionLineName(148), 1 + companion148 / 100)
+      ], { unit: 'flat' }),
+      flat('Maxima-Track', shopUpg61, UPGRADES_LINK),
+      flat('Merit', meritBonus),
+      flat(companionLineName(148), 10 * companion148)
+    ], { combine: 'sum', round: 'floor' });
+    const characterStamina = evaluateBreakdown(breakdown);
 
     // Effective current stamina (capped at max for time calculations)
     const effectiveCurrentStamina = currentStamina > characterStamina
@@ -425,6 +441,7 @@ const getCharacterStamina = (account: any, characters: any, upgrades: any, rawCu
 
     return {
       characterStamina,
+      characterStaminaBreakdown: { ...breakdown, totalValue: notateNumber(characterStamina, 'Big') },
       currentStamina, // Show actual current stamina (may exceed max if overstim is active)
       timeToFull,
       isFull
@@ -445,11 +462,12 @@ const getExaltedDropChance = (account: any, rawSpelunking: any) => {
 // The game's 5x elixir only counts during a delve, so it is left out.
 const GRAND_DISCOVERY_BASE_CHANCE = 4e-5;
 
-const getGrandDiscoveryChance = (account: any, characters: any) => {
+// character is the one delving: its spelunking level and added talent levels count
+const getGrandDiscoveryChance = (account: any, characters: any, character: any) => {
   // game: getbonus2(1, 238, -1), the highest across the account
-  const grandVein = Math.max(1, getHighestTalentAcrossCharacters(characters, 'GRAND_VEIN', getBestActiveCharacter(characters)));
+  const grandVein = Math.max(1, getHighestTalentAcrossCharacters(characters, 'GRAND_VEIN', character));
   // game: GA.Lv0[19], the logged-in character's spelunking level
-  const spelunkingLevel = getLoggedInSkillLevel(characters, 'spelunking');
+  const spelunkingLevel = character?.skillsInfo?.spelunking?.level ?? 0;
   const tree = [
     flat('Base chance', GRAND_DISCOVERY_BASE_CHANCE, { formatted: `${Number((GRAND_DISCOVERY_BASE_CHANCE * 100).toPrecision(3))}%` }),
     multiplier('Grand Discoveries', 1 + getSpelunkingBonus(account, 43) / 100, UPGRADES_LINK),

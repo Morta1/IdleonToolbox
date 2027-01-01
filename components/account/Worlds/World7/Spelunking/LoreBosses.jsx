@@ -21,7 +21,7 @@ const LORE_BOSSES_TOOLBAR = { missingOnly: false };
 
 // "1 in N" is the odds kind and the game's own Comma line (GrandDiscoveries_FindChance). It rides after the percent
 // only under 50% ("88.3% (1 in 1)" said nothing more) and not for a chance that prints 0% (a guest's 1 in 25,000).
-const chanceText = (chance) => {
+export const chanceText = (chance) => {
   const percent = formatNum(chance * 100, 'pct');
   return chance < 0.5 && percent !== '0%' ? `${percent} (${formatNum(chance, 'odds')})` : percent;
 };
