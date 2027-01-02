@@ -8,7 +8,7 @@ import RankDelta from '@components/common/RankDelta';
 import { formatNum } from '@utility/helpers';
 import { countPast, countStanding, firstPlaces, topPercentLabel } from './standing';
 import { HIGHLIGHT, LABEL_COLOR } from './RankRow';
-import { formatChange, formatMetricValue, rankText } from './format';
+import { formatChange, formatMetricValue, profileUrl, rankText } from './format';
 
 const TILE_SX = { flex: '1 1 96px', width: 'auto', alignItems: 'flex-start', bgcolor: 'background.default' };
 // A short label never folds beside a long list of boards.
@@ -48,9 +48,12 @@ const YouCard = ({ data, kind, index, onClear, clearLabel = 'Clear', changes = n
           {player.mainChar}
         </Box>
       }
-      aside={kind === 'searched' && onClear ? (
-        // The visible word leads the name, so "click Clear" works for voice control.
-        <Button size="small" onClick={onClear} aria-label={`${clearLabel}, stop viewing ${player.mainChar}`}>{clearLabel}</Button>
+      aside={kind === 'searched' ? (
+        // The visible words lead each name, so "click Clear" works for voice control.
+        <Stack direction="row" flexWrap="wrap" justifyContent="flex-end">
+          <Button size="small" href={profileUrl(player.mainChar)} target="_blank" aria-label={`Open profile of ${player.mainChar}`}>Open profile</Button>
+          {onClear ? <Button size="small" onClick={onClear} aria-label={`${clearLabel}, stop viewing ${player.mainChar}`}>{clearLabel}</Button> : null}
+        </Stack>
       ) : null}
       sx={{ height: '100%', boxSizing: 'border-box', border: '2px solid', borderColor: HIGHLIGHT[kind] }}>
       <Stack gap={1.5} sx={{ p: 2 }}>

@@ -117,10 +117,11 @@ describe('Overview You card', () => {
     expect((await screen.findByRole('tooltip')).textContent).toMatch(/not counted as first places/);
   });
 
-  it('offers a way back from a searched player on the card itself', async () => {
+  it('links a searched player to their profile and offers a way back on the card itself', async () => {
     const onClearPlayer = vi.fn();
     renderOverview({ player: { context: { name: 'Baker333', kind: 'searched' }, data }, self: { ...self, name: 'Me' }, onClearPlayer });
     fireEvent.click(await screen.findByRole('button', { name: 'Back to you, stop viewing Baker333' }));
+    expect(screen.getByRole('link', { name: 'Open profile of Baker333' }).getAttribute('href')).toMatch(/\?profile=Baker333$/);
     expect(onClearPlayer).toHaveBeenCalledTimes(1);
   });
 
