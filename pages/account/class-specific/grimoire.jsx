@@ -14,7 +14,7 @@ import { PageHeaderControl } from '@components/common/NavBar/PageHeader';
 import { isParseFailed, isSectionFailed, MissingData } from '@components/common/styles';
 import Upgrades from '@components/account/Misc/class-specific/Grimoire/Upgrades';
 import Monsters from '@components/account/Misc/class-specific/Grimoire/Monsters';
-import { boneNames, getGrimoire, getWraithStats } from '@parsers/class-specific/grimoire';
+import { boneNames, getGrimoire, getWraithBreakdowns, getWraithStats } from '@parsers/class-specific/grimoire';
 import UpgradeOptimizer from '@components/account/Misc/class-specific/Grimoire/UpgradeOptimizer';
 import { checkCharClass, CLASSES } from '@parsers/talents';
 import { getMaxDamage } from '@parsers/damage';
@@ -25,12 +25,12 @@ import FormStats from '@components/account/Misc/class-specific/FormStats';
 
 // The Wraith Form stat panel's rows, in the game's names, each in its game rule (Summoning.Grimoire_*)
 const wraithRows = (stats) => [
-  ['Max HP', formatGame(stats?.hp, 'Summoning.Grimoire_HP')],
-  ['Damage', formatGame(stats?.damage, 'Summoning.Grimoire_DMG')],
-  ['Accuracy', formatGame(stats?.accuracy, 'Summoning.Grimoire_ACC')],
-  ['Defence', formatGame(stats?.defence, 'Summoning.Grimoire_DEF')],
-  ['Crit chance', `${formatGame(stats?.critChance, 'Summoning.Grimoire_CRITPCT')}%`],
-  ['Crit damage', `${formatGame(stats?.critDamage, 'Summoning.Grimoire_CRITDMG')}x`]
+  ['Max HP', formatGame(stats?.hp, 'Summoning.Grimoire_HP'), 'hp'],
+  ['Damage', formatGame(stats?.damage, 'Summoning.Grimoire_DMG'), 'damage'],
+  ['Accuracy', formatGame(stats?.accuracy, 'Summoning.Grimoire_ACC'), 'accuracy'],
+  ['Defence', formatGame(stats?.defence, 'Summoning.Grimoire_DEF'), 'defence'],
+  ['Crit chance', `${formatGame(stats?.critChance, 'Summoning.Grimoire_CRITPCT')}%`, 'critChance'],
+  ['Crit damage', `${formatGame(stats?.critDamage, 'Summoning.Grimoire_CRITDMG')}x`, 'critDamage']
 ];
 // One to three columns of rows, as wide as the page allows
 // A failed section's catalogs at zero, from the parser's own empty save: every upgrade and monster by name
@@ -103,7 +103,8 @@ const Grimoire = () => {
       {boneNames.map((name, index) => <StatTile key={name} label={name} icon={`data/Bone${index}_x1.png`}
                                                 value={shown(formatGame(bones?.[index] ?? 0, 'Summoning.GrimoireUpgCost', { whole: true }))}/>)}
     </PageSummary>
-    <FormStats title={'Wraith Form'} meta={formMeta} rows={wraithRows(wraithStats)} shown={Boolean(selectedCharacter && !sectionFailed)}/>
+    <FormStats title={'Wraith Form'} meta={formMeta} rows={wraithRows(wraithStats)}
+               breakdowns={getWraithBreakdowns(selectedCharacter, state?.account, fishingEfficiency)} shown={Boolean(selectedCharacter && !sectionFailed)}/>
     <Tabber tabs={tabs}>
       <Upgrades account={state?.account} upgrades={catalog?.upgrades ?? upgrades} bones={bones} costing={costing}
                 sectionFailed={sectionFailed}/>

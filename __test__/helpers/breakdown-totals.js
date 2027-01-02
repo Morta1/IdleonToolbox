@@ -10,9 +10,9 @@ import {
   getGoldenFoodMulti,
   getTimeToNextBooks
 } from '@parsers/misc';
-import { getExtraDust } from '@parsers/class-specific/compass';
-import { getExtraBonesBonus } from '@parsers/class-specific/grimoire';
-import { getExtraTachyon, getPrismaMulti } from '@parsers/class-specific/tesseract';
+import { getCompassBreakdowns, getExtraDust } from '@parsers/class-specific/compass';
+import { getExtraBonesBonus, getWraithBreakdowns } from '@parsers/class-specific/grimoire';
+import { getArcanistBreakdowns, getExtraTachyon, getPrismaMulti } from '@parsers/class-specific/tesseract';
 import { getPortalProgressBreakdown } from '@parsers/class-specific/speedrun';
 import { getExaltedStampBonus, getStampsPerDay } from '@parsers/world-1/stamps';
 import { calcTotals, getAnvilTotalsBreakdowns } from '@parsers/world-1/anvil';
@@ -99,6 +99,15 @@ const computedBreakdowns = (account, characters, idleonData) => {
         const { value, breakdown } = getExtra(character, account);
         addOwn(name, breakdown, value);
       });
+    const fishing = getSkillEfficiency('fishing', character, characters, account, playerInfo)?.value;
+    const { upgrades, totalUpgradeLevels } = account?.tesseract ?? {};
+    const forms = {
+      wraith: getWraithBreakdowns(character, account, fishing),
+      tempest: getCompassBreakdowns(character, account),
+      arcanist: getArcanistBreakdowns(upgrades, totalUpgradeLevels, character, account)
+    };
+    Object.entries(forms).forEach(([form, stats]) => Object.entries(stats)
+      .forEach(([stat, breakdown]) => addOwn(`${form}.${stat}`, breakdown, breakdown.totalValue)));
     const shiny = getShinyChanceInfo(account, characters, character);
     addOwn('shinyChance', shiny.breakdown, shiny.multiplier);
     const doubleStatue = getDoubleStatueDrop(account, character, characters);

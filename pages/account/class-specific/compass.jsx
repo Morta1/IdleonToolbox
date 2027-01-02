@@ -17,7 +17,7 @@ import Abominations from '@components/account/Misc/class-specific/Compass/Abomin
 import Medallions from '@components/account/Misc/class-specific/Compass/Medallions';
 import Portals from '@components/account/Misc/class-specific/Compass/Portals';
 import UpgradeOptimizer from '@components/account/Misc/class-specific/Compass/UpgradeOptimizer';
-import { dustNames, getCompass, getCompassStats, getExtraDust, getTempestElement } from '@parsers/class-specific/compass';
+import { dustNames, getCompass, getCompassBreakdowns, getCompassStats, getExtraDust, getTempestElement } from '@parsers/class-specific/compass';
 import { checkCharClass, CLASSES } from '@parsers/talents';
 import useMasterclassCostControls from '@components/account/Misc/class-specific/useMasterclassCostControls';
 import useTabIndex from '@hooks/useTabIndex';
@@ -26,20 +26,20 @@ import FormStats from '@components/account/Misc/class-specific/FormStats';
 // The Tempest Form stat panel's rows in the game panel's order (HP, DMG, attack speed, crit, crit DMG, ACC, DEF, move
 // speed), then the stats it doesn't list, each in its game rule (Windwalker.Compass_*)
 const tempestRows = (stats) => [
-  ['HP', formatGame(stats?.hp, 'Windwalker.Compass_HP')],
-  ['Damage', formatGame(stats?.damage, 'Windwalker.Compass_DMG')],
+  ['HP', formatGame(stats?.hp, 'Windwalker.Compass_HP'), 'hp'],
+  ['Damage', formatGame(stats?.damage, 'Windwalker.Compass_DMG'), 'damage'],
   // The game's stat panel prints 100 plus the bonus; the parser's move speed already holds the 100.
-  ['Attack speed', `${formatGame(100 + (stats?.attackSpeed ?? 0), 'Windwalker.Compass_AttackSpdPCT')}%`],
-  ['Crit chance', `${formatGame(stats?.critPct, 'Windwalker.Compass_CRITPCT')}%`],
-  ['Crit damage', `${formatGame(stats?.critDamage, 'Windwalker.Compass_CRITDMG')}x`],
-  ['Accuracy', formatGame(stats?.accuracy, 'Windwalker.Compass_ACC')],
-  ['Defence', formatGame(stats?.defence, 'Windwalker.Compass_DEF')],
-  ['Move speed', `${formatGame(stats?.moveSpeed, 'Windwalker.Compass_MoveSpeed')}%`],
+  ['Attack speed', `${formatGame(100 + (stats?.attackSpeed ?? 0), 'Windwalker.Compass_AttackSpdPCT')}%`, 'attackSpeed'],
+  ['Crit chance', `${formatGame(stats?.critPct, 'Windwalker.Compass_CRITPCT')}%`, 'critPct'],
+  ['Crit damage', `${formatGame(stats?.critDamage, 'Windwalker.Compass_CRITDMG')}x`, 'critDamage'],
+  ['Accuracy', formatGame(stats?.accuracy, 'Windwalker.Compass_ACC'), 'accuracy'],
+  ['Defence', formatGame(stats?.defence, 'Windwalker.Compass_DEF'), 'defence'],
+  ['Move speed', `${formatGame(stats?.moveSpeed, 'Windwalker.Compass_MoveSpeed')}%`, 'moveSpeed'],
   // game Compass_MASTERY is a fraction, the minimum damage share (0.7 = 70%)
-  ['Mastery', formatNum(100 * (stats?.mastery ?? 0), 'pct')],
-  ['Invulnerable time', `${formatNum(stats?.invulnerableTime, 'amount', { precise: true })}s`],
-  ['Range', formatNum(stats?.range)],
-  ['Multishot', formatNum(stats?.multiShotPct, 'pct')]
+  ['Mastery', formatNum(100 * (stats?.mastery ?? 0), 'pct'), 'mastery'],
+  ['Invulnerable time', `${formatNum(stats?.invulnerableTime, 'amount', { precise: true })}s`, 'invulnerableTime'],
+  ['Range', formatNum(stats?.range), 'range'],
+  ['Multishot', formatNum(stats?.multiShotPct, 'pct'), 'multiShotPct']
 ];
 // A failed section's catalogs at zero, from the parser's own empty save: every upgrade, abomination, medallion and
 // portal by name, with no progress
@@ -130,7 +130,8 @@ const Compass = () => {
                                                        icon={`data/Dust${index}_x1.png`}
                                                        value={shown(formatGame(dusts?.[index]?.value ?? 0, 'Windwalker.CompassUpgCost', { whole: true }))}/>)}
     </PageSummary>
-    <FormStats title={'Tempest Form'} meta={formMeta} rows={tempestRows(tempestStats)} shown={Boolean(selectedWindWalker && !sectionFailed)}/>
+    <FormStats title={'Tempest Form'} meta={formMeta} rows={tempestRows(tempestStats)}
+               breakdowns={getCompassBreakdowns(selectedWindWalker, state?.account)} shown={Boolean(selectedWindWalker && !sectionFailed)}/>
     <Tabber tabs={tabs}>
       <Upgrades dollarFills={dollarFills} account={state?.account} upgrades={catalog?.groupedUpgrades ?? groupedUpgrades} dusts={dusts} costing={costing}
                 sectionFailed={sectionFailed}/>

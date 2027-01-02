@@ -19,7 +19,8 @@ import { getExoticMarketBonus } from '@parsers/world-6/farming';
 import { companionLineName, isCompanionBonusActive } from '@parsers/misc';
 import { getSushiBonus } from '@parsers/world-7/sushiStation';
 import { getJellyBonus } from '@parsers/world-7/jellyOperator';
-import { additiveGroup, createBreakdown, multiplier, NUMBERED_GROUP, percent } from '@parsers/breakdown';
+import { additiveGroup, createBreakdown, flat, multiplier, NUMBERED_GROUP, percent, sumGroup } from '@parsers/breakdown';
+import { formLines } from '@parsers/class-specific/formBreakdown';
 import { OPT } from '@parsers/accountOptions';
 
 export const tachyonNames = {
@@ -546,9 +547,69 @@ export const getArcanistStats = (upgrades: any, totalUpgradeLevels: any, charact
     mastery,
     critPct,
     critDamage,
-    attackSpeed
+    attackSpeed,
+    // game ACzWepAtk: the Arcanist wand's weapon power
+    weaponPower: equipmentWeaponPower
   }
 }
+
+// The breakdown behind each getArcanistStats value, by its key (mastery is a fixed 25%, so it has none). Apart from
+// getArcanistStats, which the optimizer runs for every upgrade it weighs
+export const getArcanistBreakdowns = (upgrades: any, totalUpgradeLevels: any, character: any, account: any) => {
+  const stats = getArcanistStats(upgrades, totalUpgradeLevels, character, account);
+  const options = account?.accountOptions;
+  const bonus = (index: number) => calcTesseractBonus(upgrades, index, 0);
+  const { flatUpgrade, percentUpgrade, multiUpgrade, percentTalent, multiTalent } =
+    formLines(character, upgrades, '/account/class-specific/tesseract', bonus);
+  const gear = (bonusIndex: number) => multiplier('Gear', 1 + getStatsFromGear(character, bonusIndex, account).value / 100);
+  const perHundredLevels = (talentName: string) => multiTalent(talentName,
+    1 + getTalentBonus(character?.flatTalents, talentName) * (totalUpgradeLevels / 100) / 100);
+  const hoarding = (index: number, tachyons: number) => multiUpgrade(index, 1 + bonus(index) * lavaLog(options?.[tachyons] ?? 0) / 100);
+  // 22, 44 and 55 raise accuracy and defence together
+  const accuracyAndDefence = additiveGroup(NUMBERED_GROUP, [22, 44, 55].map((index) => percentUpgrade(index)));
+
+  return {
+    damage: createBreakdown('Arcanist Form damage', stats.damage, [
+      sumGroup('Base damage', [flat('Base', 5), ...[0, 6, 15, 36, 50].map((index) => flatUpgrade(index))]),
+      perHundredLevels('GHASTLY_POWER'),
+      multiTalent('ARCANIST_FORM', 1 + getTalentBonus(character?.flatTalents, 'ARCANIST_FORM') / 100),
+      multiplier('Weapon Power', Math.pow(1.04, Math.max(0, stats.weaponPower))),
+      additiveGroup(NUMBERED_GROUP, [
+        percentUpgrade(12, bonus(12) * lavaLog(options?.[OPT.purpleTachyons] ?? 0)),
+        ...[4, 24, 31, 42, 53].map((index) => percentUpgrade(index))
+      ]),
+      gear(93)
+    ]),
+    accuracy: createBreakdown('Arcanist Form accuracy', stats.accuracy, [
+      sumGroup('Base accuracy', [flat('Base', 2), ...[1, 9, 19, 38, 52].map((index) => flatUpgrade(index))]),
+      perHundredLevels('GHOULISH_POWER'),
+      accuracyAndDefence,
+      hoarding(27, OPT.brownTachyons),
+      gear(94)
+    ]),
+    defence: createBreakdown('Arcanist Form defence', stats.defence, [
+      sumGroup('Base defence', [2, 11, 29, 46].map((index) => flatUpgrade(index))),
+      perHundredLevels('GHOULISH_POWER'),
+      accuracyAndDefence,
+      hoarding(41, OPT.redTachyons)
+    ]),
+    critPct: createBreakdown('Arcanist Form crit chance', stats.critPct, [
+      percent('Base', 5),
+      percentUpgrade(8),
+      percentTalent('LABOTOMIZER', getTalentBonus(character?.flatTalents, 'LABOTOMIZER')
+        * Math.floor((character?.skillsInfo?.laboratory?.level ?? 0) / 10))
+    ], { combine: 'sum' }),
+    critDamage: createBreakdown('Arcanist Form crit damage', stats.critDamage, [
+      percent('Base', 20),
+      percentUpgrade(14)
+    ], { combine: 'additive' }),
+    attackSpeed: createBreakdown('Arcanist Form attack speed', 100 + stats.attackSpeed, [
+      percent('Base', 100),
+      percentUpgrade(21),
+      percentTalent('GHASTLY_POWER', getTalentBonus(character?.flatTalents, 'GHASTLY_POWER', true) * (totalUpgradeLevels / 100))
+    ], { combine: 'sum' })
+  };
+};
 
 // game: { CommaNotation under 1e9, NotateNumber Big past it; } the CommaNotation of its floor from 1M up
 export const formatTesseractBonus = (bonus: number) => gameFill(bonus, bonus < 1e9 ? 'Comma' : 'Big');

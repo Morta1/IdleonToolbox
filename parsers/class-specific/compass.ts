@@ -34,7 +34,9 @@ import { bubbleLineName, getBubbleBonus } from '@parsers/world-2/alchemy';
 import { getLoreBossBonus } from '@parsers/world-7/spelunking';
 import { getMeritocracyBonus } from '@parsers/world-2/voteBallot';
 import { getAllMasterclassDropz } from '@parsers/misc';
-import { additiveGroup, createBreakdown, multiplier, NUMBERED_GROUP, percent } from '@parsers/breakdown';
+import { additiveGroup, createBreakdown, flat, multiplier, NUMBERED_GROUP, percent, productGroup, sumGroup } from '@parsers/breakdown';
+import type { BreakdownLine } from '@parsers/breakdown';
+import { formLines } from '@parsers/class-specific/formBreakdown';
 import { OPT } from '@parsers/accountOptions';
 
 export const dustNames = {
@@ -645,6 +647,110 @@ const getLocalCompassBonus = (upgrades: any[], index: number): any => {
     : 45 === index ? upgrade?.level * upgrade?.x5 * Math.pow(2, Math.floor(upgrade?.level / 50))
       : upgrade?.level * upgrade?.x5;
 }
+
+// Percent lines and what the game's cap takes off their sum, so the lines still add up to the stat
+const cappedLines = (lines: BreakdownLine[], cap: number) => {
+  const uncapped = lines.reduce((total, { value }) => total + value, 0);
+  return [...lines, percent('Cap', Math.min(0, cap - uncapped), { note: `At most ${cap}%` })];
+};
+
+// The breakdown behind each getCompassStats value, by its key. Apart from getCompassStats, which the optimizer runs for
+// every upgrade it weighs
+export const getCompassBreakdowns = (character: any, account: any) => {
+  const { upgrades, totalUpgradeLevels, totalAcquiredMedallions } = account?.compass ?? {};
+  const stats = getCompassStats(character, account);
+  const options = account?.accountOptions;
+  const bonus = (index: number) => getLocalCompassBonus(upgrades, index);
+  const { flatUpgrade, percentUpgrade, multiUpgrade, percentTalent, multiTalent } =
+    formLines(character, upgrades, '/account/class-specific/compass', bonus);
+  const gear = (bonusIndex: number) => getStatsFromGear(character, bonusIndex, account).value;
+  const windborne = multiTalent('WINDBORNE',
+    1 + getTalentBonus(character?.flatTalents, 'WINDBORNE') * (totalUpgradeLevels / 100) / 100);
+  const hoarding = (index: number, dust: number) => multiUpgrade(index, 1 + bonus(index) * lavaLog(options?.[dust] ?? 0) / 100);
+  const medallions = multiUpgrade(6, 1 + bonus(6) * totalAcquiredMedallions / 100);
+  const hpLog = lavaLog(stats.hp);
+
+  return {
+    hp: createBreakdown('Tempest Form HP', stats.hp, [
+      sumGroup('Base HP', [flat('Base', 10), flatUpgrade(28), flatUpgrade(87)]),
+      additiveGroup(NUMBERED_GROUP, [140, 146, 92].map((index) => percentUpgrade(index)))
+    ]),
+    // game Compass_DMG: the 5 is added after every multiplier
+    damage: createBreakdown('Tempest Form damage', stats.damage, [
+      flat('Base', 5),
+      productGroup('Damage', [
+        sumGroup('Base damage', [14, 15, 24, 60, 81].map((index) => flatUpgrade(index))),
+        multiplier('Weapon Power', Math.pow(1.05, stats.weaponPower)),
+        multiplier('Gear', 1 + gear(86) / 100),
+        hoarding(23, OPT.compassCooldust),
+        multiUpgrade(26, Math.pow(1 + bonus(26) / 100, options?.[OPT.ninjaMasteryTier] ?? 0)),
+        medallions,
+        additiveGroup(NUMBERED_GROUP, [
+          ...[119, 10, 121, 122, 123, 126, 127, 129, 130, 132, 135, 64].map((index) => percentUpgrade(index)),
+          percentUpgrade(78, bonus(78) * hpLog),
+          percentUpgrade(85),
+          percentUpgrade(94),
+          percentTalent('TEMPEST_FORM', getTalentBonus(character?.flatTalents, 'TEMPEST_FORM'))
+        ])
+      ], { unit: 'flat' })
+    ], { combine: 'sum' }),
+    attackSpeed: createBreakdown('Tempest Form attack speed', 100 + stats.attackSpeed, [
+      percent('Base', 100),
+      percentUpgrade(21),
+      percentUpgrade(69),
+      percent('Gear', gear(89))
+    ], { combine: 'sum' }),
+    critPct: createBreakdown('Tempest Form crit chance', stats.critPct, [
+      percent('Base', 5),
+      percentUpgrade(16),
+      percentUpgrade(66),
+      percentTalent('PUMPIN\'_POWER', getTalentBonus(character?.flatTalents, 'PUMPIN\'_POWER')
+        * Math.floor(account?.breeding?.totalBreedabilityLv / 25))
+    ], { combine: 'sum' }),
+    critDamage: createBreakdown('Tempest Form crit damage', stats.critDamage, [
+      percent('Base', 20),
+      percentUpgrade(20),
+      percentUpgrade(123),
+      percentUpgrade(75),
+      percent('Gear', gear(88))
+    ], { combine: 'additive' }),
+    accuracy: createBreakdown('Tempest Form accuracy', stats.accuracy, [
+      sumGroup('Base accuracy', [flat('Base', 3), ...[17, 19, 25, 61].map((index) => flatUpgrade(index))]),
+      windborne,
+      hoarding(22, OPT.compassStardust),
+      medallions,
+      additiveGroup(NUMBERED_GROUP, [
+        ...[120, 124, 125, 128, 131, 133, 134, 136, 147].map((index) => percentUpgrade(index)),
+        percentUpgrade(84, bonus(84) * hpLog),
+        percentUpgrade(79),
+        percentUpgrade(90)
+      ])
+    ]),
+    defence: createBreakdown('Tempest Form defence', stats.defence, [
+      sumGroup('Base defence', [flat('Base', 1), flatUpgrade(29), flatUpgrade(63)]),
+      windborne,
+      hoarding(30, OPT.compassMoondust),
+      multiplier('Gear', 1 + gear(87) / 100),
+      additiveGroup(NUMBERED_GROUP, [137, 138, 141, 143, 144, 149, 83, 91].map((index) => percentUpgrade(index)))
+    ]),
+    moveSpeed: createBreakdown('Tempest Form move speed', stats.moveSpeed, [
+      percent('Base', 100),
+      ...[35, 141, 62].map((index) => percentUpgrade(index))
+    ], { combine: 'sum', round: 'floor' }),
+    mastery: createBreakdown('Tempest Form mastery', 100 * stats.mastery,
+      cappedLines([percent('Base', 20), percentUpgrade(70)], 70), { combine: 'sum' }),
+    invulnerableTime: createBreakdown('Tempest Form invulnerable time', stats.invulnerableTime, [
+      flat('Base', 2.1),
+      flatUpgrade(37),
+      flatUpgrade(88)
+    ], { combine: 'sum' }),
+    range: createBreakdown('Tempest Form range', stats.range, [flatUpgrade(32), flatUpgrade(65)], { combine: 'sum' }),
+    multiShotPct: createBreakdown('Tempest Form multishot', stats.multiShotPct, cappedLines([
+      ...[18, 125, 73].map((index) => percentUpgrade(index)),
+      percentTalent('ELEMENTAL_MAYHEM', getTalentBonus(character?.flatTalents, 'ELEMENTAL_MAYHEM', true) * (totalUpgradeLevels / 100))
+    ], 800), { combine: 'sum' })
+  };
+};
 
 export const getExtraDust = (character: any, account: any) => {
   const upgrades = account?.compass?.upgrades;

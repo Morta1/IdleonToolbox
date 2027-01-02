@@ -8,7 +8,9 @@ export const patchNotes = [
     'ver': '4.0.43',
     'gameVer': '2.3.564',
     'date': '02/01/2027',
-    'features': [],
+    'features': [
+      'Grimoire, Compass and Tesseract: the stats of each form now open a breakdown'
+    ],
     'fixes': [
       'Breakdowns: a base that gets multiplied now shows its share of the total, so small multipliers like Advice Fish in Max Stamina no longer look too big'
     ]

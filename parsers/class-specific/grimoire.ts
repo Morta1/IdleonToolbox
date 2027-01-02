@@ -15,7 +15,8 @@ import { getCharmBonus } from '@parsers/world-6/sneaking';
 import { bubbleLineName, getBubbleBonus } from '@parsers/world-2/alchemy';
 import { getLoreBossBonus } from '@parsers/world-7/spelunking';
 import { getMeritocracyBonus } from '@parsers/world-2/voteBallot';
-import { additiveGroup, createBreakdown, multiplier, NUMBERED_GROUP, percent } from '@parsers/breakdown';
+import { additiveGroup, createBreakdown, flat, multiplier, NUMBERED_GROUP, percent, sumGroup } from '@parsers/breakdown';
+import { formLines } from '@parsers/class-specific/formBreakdown';
 import { OPT } from '@parsers/accountOptions';
 
 export const boneNames = [
@@ -247,6 +248,66 @@ export const getWraithStats = (character: any, account: any, fishingEfficiency =
     extraBonesBreakdown: baseExtraBones.breakdown
   };
 }
+
+// The breakdown behind each getWraithStats value, by its key. Apart from getWraithStats, which the optimizer runs for
+// every upgrade it weighs
+export const getWraithBreakdowns = (character: any, account: any, fishingEfficiency = 0) => {
+  const { upgrades, totalUpgradeLevels } = account?.grimoire || {};
+  const stats = getWraithStats(character, account, fishingEfficiency);
+  const options = account?.accountOptions;
+  const bonus = (index: number) => calcGrimoireBonus(upgrades, index);
+  const { flatUpgrade, percentUpgrade, multiUpgrade, percentTalent, multiTalent } =
+    formLines(character, upgrades, '/account/class-specific/grimoire', bonus);
+  const perHundredLevels = (talentName: string) => multiTalent(talentName,
+    1 + getTalentBonus(character?.flatTalents, talentName) * (totalUpgradeLevels / 100) / 100);
+  const hoarding = (index: number, bones: number) => multiUpgrade(index, 1 + bonus(index) * lavaLog(options?.[bones] ?? 0) / 100);
+  const stacks = (index: number, kills: number) => percentUpgrade(index, (options?.[kills] ?? 0) * bonus(index));
+  // 7 and 38 raise HP, accuracy and defence together
+  const allStats = additiveGroup(NUMBERED_GROUP, [percentUpgrade(7), percentUpgrade(38)]);
+  const fishLog = lavaLog(fishingEfficiency);
+
+  return {
+    hp: createBreakdown('Wraith Form max HP', stats.hp, [
+      sumGroup('Base HP', [flat('Base', 10), ...[3, 19, 34, 42].map((index) => flatUpgrade(index))]),
+      allStats,
+      perHundredLevels('BULWARK_STYLE')
+    ]),
+    damage: createBreakdown('Wraith Form damage', stats.damage, [
+      sumGroup('Base damage', [flat('Base', 5), ...[0, 6, 16, 33, 46].map((index) => flatUpgrade(index))]),
+      multiTalent('WRAITH_FORM', 1 + getTalentBonus(character?.flatTalents, 'WRAITH_FORM') / 100),
+      perHundredLevels('MARAUDER_STYLE'),
+      hoarding(18, OPT.grimoireFemurs),
+      additiveGroup(NUMBERED_GROUP, [8, 28, 43, 50].map((index) => percentUpgrade(index))),
+      additiveGroup(NUMBERED_GROUP, [
+        stacks(13, OPT.grimoireKnockouts),
+        stacks(21, OPT.grimoireEliminations),
+        stacks(31, OPT.grimoireAnnihilations)
+      ])
+    ]),
+    accuracy: createBreakdown('Wraith Form accuracy', stats.accuracy, [
+      sumGroup('Base accuracy', [flat('Base', 2), ...[1, 12, 25, 37, 47].map((index) => flatUpgrade(index))]),
+      allStats,
+      hoarding(41, OPT.grimoireCraniums),
+      perHundredLevels('MARAUDER_STYLE')
+    ]),
+    defence: createBreakdown('Wraith Form defence', stats.defence, [
+      sumGroup('Base defence', [2, 15, 30, 40, 49].map((index) => flatUpgrade(index))),
+      allStats,
+      hoarding(27, OPT.grimoireRibcages),
+      perHundredLevels('BULWARK_STYLE')
+    ]),
+    critChance: createBreakdown('Wraith Form crit chance', stats.critChance, [
+      percent('Base', 10),
+      percentUpgrade(10),
+      percentTalent('FAMINE_O\'_FISH', getTalentBonus(character?.flatTalents, 'FAMINE_O\'_FISH') * fishLog)
+    ], { combine: 'sum' }),
+    critDamage: createBreakdown('Wraith Form crit damage', stats.critDamage, [
+      percent('Base', 25),
+      percentUpgrade(20),
+      percentTalent('FAMINE_O\'_FISH', getTalentBonus(character?.flatTalents, 'FAMINE_O\'_FISH', true) * fishLog)
+    ], { combine: 'additive' })
+  };
+};
 
 const getUpgradeCost = ({ index, level, x1, x2, account, forceLegendTalent }: any) => {
   return 3 * Math.pow(1.05, index) * getMasterclassCostReduction(account, forceLegendTalent) * (level + (x1 + level) * Math.pow(x2 + 0.01, level));

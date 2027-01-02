@@ -8,6 +8,7 @@ import { cleanUnderscore, formatNum, getTabs } from '@utility/helpers';
 import { cleanUpgradeName } from '@utility/goals/registry/names';
 import { formatGame } from '@utility/gameNotation';
 import {
+  getArcanistBreakdowns,
   getArcanistStats,
   getExtraTachyon,
   getPrismaFragChance,
@@ -31,15 +32,15 @@ import FormStats from '@components/account/Misc/class-specific/FormStats';
 
 // The Arcanist Form stat panel's rows, in the game's names, each in its game rule (ArcaneType.Arcane_*)
 const arcanistRows = (stats) => [
-  ['Damage', formatGame(stats?.damage, 'ArcaneType.Arcane_DMG')],
-  ['Accuracy', formatGame(stats?.accuracy, 'ArcaneType.Arcane_ACC')],
-  ['Defence', formatGame(stats?.defence, 'ArcaneType.Arcane_DEF')],
+  ['Damage', formatGame(stats?.damage, 'ArcaneType.Arcane_DMG'), 'damage'],
+  ['Accuracy', formatGame(stats?.accuracy, 'ArcaneType.Arcane_ACC'), 'accuracy'],
+  ['Defence', formatGame(stats?.defence, 'ArcaneType.Arcane_DEF'), 'defence'],
   // game: mastery is a fraction, the minimum damage share (0.25 = 25%)
-  ['Mastery', formatNum(100 * (stats?.mastery ?? 0), 'pct')],
-  ['Crit chance', `${formatGame(stats?.critPct, 'ArcaneType.Arcane_CRITPCT')}%`],
-  ['Crit damage', `${formatGame(stats?.critDamage, 'ArcaneType.Arcane_CRITDMG')}x`],
+  ['Mastery', formatNum(100 * (stats?.mastery ?? 0), 'pct'), 'mastery'],
+  ['Crit chance', `${formatGame(stats?.critPct, 'ArcaneType.Arcane_CRITPCT')}%`, 'critPct'],
+  ['Crit damage', `${formatGame(stats?.critDamage, 'ArcaneType.Arcane_CRITDMG')}x`, 'critDamage'],
   // The game's stat panel prints 100 plus the bonus.
-  ['Attack speed', `${formatGame(100 + (stats?.attackSpeed ?? 0), 'ArcaneType.Arcane_AttackSpdPCT')}%`]
+  ['Attack speed', `${formatGame(100 + (stats?.attackSpeed ?? 0), 'ArcaneType.Arcane_AttackSpdPCT')}%`, 'attackSpeed']
 ];
 // One to three columns of rows, as wide as the page allows
 // A failed section's catalog at zero, from the parser's own empty save: every upgrade by name
@@ -116,7 +117,8 @@ const Tesseract = () => {
       {Object.keys(tachyonNames).map((index) => <StatTile key={index} label={tachyonNames[index]} icon={`data/Tach${index}_x1.png`}
                                                           value={shown(formatGame(tachyons?.[index]?.value ?? 0, 'ArcaneType.ArcaneUpgCost', { whole: true }))}/>)}
     </PageSummary>
-    <FormStats title={'Arcanist Form'} meta={formMeta} rows={arcanistRows(arcanistStats)} shown={Boolean(selectedArcanist && !sectionFailed)}/>
+    <FormStats title={'Arcanist Form'} meta={formMeta} rows={arcanistRows(arcanistStats)}
+               breakdowns={getArcanistBreakdowns(upgrades, totalUpgradeLevels, selectedArcanist, state?.account)} shown={Boolean(selectedArcanist && !sectionFailed)}/>
     <Tabber tabs={tabs}>
       <Upgrades account={state?.account} upgrades={catalog?.upgrades ?? upgrades} tachyons={tachyons} costing={costing}
                 prismaChance={sectionFailed ? undefined : prismaChance} character={sectionFailed ? undefined : selectedArcanist} sectionFailed={sectionFailed}/>
